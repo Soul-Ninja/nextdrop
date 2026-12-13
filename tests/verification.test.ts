@@ -91,6 +91,23 @@ test("review, concurrent publication, syndication, correction and conflict histo
     const reasons = await db`select reason from nextdrop.review_queue where state='pending'`;
     assert.deepEqual(new Set(reasons.map(r => r.reason)),
       new Set(["identity","year","region","conflicting","invalid_extraction"]));
+
+    const [evidence] = await db`insert into nextdrop.evidence
+      (source_id,external_id,canonical_url,origin_key,content_hash,fetched_at,permitted_excerpt)
+      values (${source.id},'restage','https://example.invalid','restage','restage',now(),
+        ${JSON.stringify({...fact,title:"Late Fixture",language:undefined})}) returning id`;
+    const [pending] = await stage(worker,evidence.id);
+    const [matched] = await db`insert into nextdrop.titles(title,media_type,release_year)
+      values ('Late Fixture','movie',2099) returning id`;
+    assert.deepEqual(await stage(worker,evidence.id),[pending]);
+    const [repaired] = await db`select title_id,review_state from nextdrop.claims where id=${pending}`;
+    assert.deepEqual(repaired,{title_id:matched.id,review_state:"pending"});
+    const queue = await db`select reason from nextdrop.review_queue where claim_id=${pending} and state='pending'`;
+    assert.deepEqual(queue.map(row=>row.reason),["manual"]);
+    await approve(reviewer,pending);
+    await stage(worker,evidence.id);
+    const [decided] = await db`select title_id,review_state from nextdrop.claims where id=${pending}`;
+    assert.deepEqual(decided,{title_id:matched.id,review_state:"approved"});
   } finally {
     await Promise.all([db.end(),worker.end(),reviewer.end()]);
   }

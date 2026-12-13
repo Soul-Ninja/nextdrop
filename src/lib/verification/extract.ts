@@ -101,9 +101,17 @@ export async function stage(db: Sql, evidenceId: string) {
       await tx`insert into nextdrop.claims ${tx(claim)} on conflict do nothing`;
       const [saved] = await tx`select id from nextdrop.claims where evidence_id=${evidenceId}
         and claim_hash=${hash} and extraction_version='1'`;
-      await tx`insert into nextdrop.review_queue(claim_id,reason)
-        values (${saved.id},${reason}) on conflict do nothing`;
       ids.push(saved.id);
+      // The update locks pending claims against concurrent reviewer decisions.
+      const [pending] = await tx`update nextdrop.claims set title_id=${claim.title_id},
+        provider_id=${claim.provider_id},supersedes=${claim.supersedes}
+        where id=${saved.id} and review_state='pending' returning id`;
+      if (!pending) continue;
+      await tx`update nextdrop.review_queue set state='superseded'
+        where claim_id=${saved.id} and state='pending' and reason<>${reason}`;
+      await tx`insert into nextdrop.review_queue(claim_id,reason) values (${saved.id},${reason})
+        on conflict (claim_id,reason) where claim_id is not null
+        do update set state='pending' where review_queue.state='superseded'`;
     }
     return ids;
   });

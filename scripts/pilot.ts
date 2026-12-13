@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import postgres from "postgres";
-import { ingest } from "../src/lib/ingestion/runner";
+import { ingest, run } from "../src/lib/ingestion/runner";
 import { stage } from "../src/lib/verification/extract";
 import cohort from "../tests/fixtures/pilot/cohort.json";
 import primary from "../tests/fixtures/pilot/primary.json";
@@ -20,26 +20,36 @@ async function pilot(db: postgres.Sql) {
     media_type: "movie", title, release_year: year, tmdb_id: dates.id + index,
   }));
   await db`insert into nextdrop.titles ${db(titles)}`;
-  for (const [name,fixture] of Object.entries({
-    tmdb_release_dates: dates, tmdb_watch_providers: offers,
-  })) {
-    const [source] = await db`insert into nextdrop.sources
+  const sources = await db`insert into nextdrop.sources
       (name,origin,adapter,regions,enabled,permission_status,retention_policy)
-      values (${name},'fixture.invalid','api','{IN}',true,'approved','fixture only') returning id`;
-    try {
-      for (let i = 0; i < titles.length + 1; i++) {
-        const result = await ingest(db,source.id,async url => {
-          const id = Number(url.pathname.split("/")[3]);
-          assert.equal(id,titles[i % titles.length].tmdb_id);
-          const empty = name === "tmdb_watch_providers" && i % 10 === 9;
-          return { status: 200, body: JSON.stringify({ id, results: empty ? {} : fixture.results }) };
-        });
-        assert.equal(result,"success");
-      }
-      assert.equal(await ingest(db,source.id,async () => ({status: 403,body: ""})),"failed");
-    } finally {
-      await db`update nextdrop.sources set enabled=false where id=${source.id}`;
+      values ('tmdb_release_dates','fixture.invalid','api','{IN}',true,'approved','fixture only'),
+        ('tmdb_watch_providers','fixture.invalid','api','{IN}',true,'approved','fixture only') returning id`;
+  const visits = {dates: [] as number[], offers: [] as number[]};
+  const readFixture = async (url: URL) => {
+    const id = Number(url.pathname.split("/")[3]);
+    const providerRequest = url.pathname.endsWith("/watch/providers");
+    const checked = providerRequest ? visits.offers : visits.dates;
+    const index = checked.length % titles.length;
+    assert.equal(id,titles[index].tmdb_id);
+    checked.push(id);
+    const results = providerRequest ? (index % 10 === 9 ? {} : offers.results) : dates.results;
+    return {status:200,body:JSON.stringify({id,results})};
+  };
+  try {
+    const simulatedRuns = 10;
+    for (let count = 0; count < simulatedRuns; count++) {
+      assert.deepEqual(await run(db,readFixture),Array(20).fill("success"));
     }
+    for (const checked of Object.values(visits)) {
+      assert.deepEqual(checked,titles.map(title=>title.tmdb_id));
+    }
+    console.log("Schedule simulation", {runs:simulatedRuns,dates:visits.dates.length,offers:visits.offers.length});
+    for (const source of sources) {
+      assert.equal(await ingest(db,source.id,readFixture),"success");
+      assert.equal(await ingest(db,source.id,async () => ({status:403,body:""})),"failed");
+    }
+  } finally {
+    await db`update nextdrop.sources set enabled=false where id in ${db(sources.map(source=>source.id))}`;
   }
   const [provider] = await db`insert into nextdrop.providers(name,slug)
     values ('JioHotstar','jiohotstar') returning id`;

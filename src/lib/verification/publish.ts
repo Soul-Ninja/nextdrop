@@ -37,11 +37,16 @@ export function resolve(rows: Claim[], now: Date) {
 // Explicit reviewer action. Serialize even the first insert for a title.
 export async function approve(db: Sql, claimId: string) {
   return db.begin(async tx => {
-    const [key] = await tx`select c.* from nextdrop.claims c
-      join nextdrop.review_queue q on q.claim_id=c.id and q.reason='manual'
-      where c.id=${claimId} and c.review_state <> 'rejected'`;
-    if (!key) throw new Error("claim needs identity or evidence review");
-    await tx`select pg_advisory_xact_lock(hashtextextended(${key.title_id},0))`;
+    const [identity] = await tx`select title_id from nextdrop.claims where id=${claimId}`;
+    if (!identity?.title_id) throw new Error("claim needs identity or evidence review");
+    await tx`select pg_advisory_xact_lock(hashtextextended(${identity.title_id},0))`;
+    const [key] = await tx`select * from nextdrop.claims where id=${claimId} for update`;
+    const [review] = await tx`select state,decision from nextdrop.review_queue
+      where claim_id=${claimId} and reason='manual'`;
+    if (key?.title_id !== identity.title_id || !(
+      (key.review_state === "pending" && review?.state === "pending") ||
+      (key.review_state === "approved" && review?.state === "resolved" && review.decision === "approved")
+    )) throw new Error("claim needs identity or evidence review");
     const rows = await tx<Claim[]>`
       select c.id,c.evidence_id,e.source_id,e.origin_key,c.assertion_kind,c.supersedes,
         c.precision,c.date_start::text,c.date_end::text,c.exact_at,e.fetched_at,

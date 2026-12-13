@@ -47,13 +47,23 @@ export async function ingest(db: Sql, id: string, read?: Parameters<typeof tmdb>
   });
 }
 
-export async function run(db: Sql) {
+export const titlesPerSourceRun = 10;
+
+export async function run(db: Sql, read?: Parameters<typeof tmdb>[4]) {
   const sources = await db`select id from nextdrop.sources where enabled and permission_status = 'approved'
     and name in ('tmdb_release_dates','tmdb_watch_providers')`;
   const results: string[] = [];
   for (let index = 0; index < sources.length; index += 2) {
-    const batch = await Promise.allSettled(sources.slice(index, index + 2).map(row => ingest(db, row.id)));
-    for (const result of batch) results.push(result.status === "fulfilled" ? result.value : "failed");
+    const batch = await Promise.all(sources.slice(index, index + 2).map(async row => {
+      const outcomes: string[] = [];
+      for (let attempt = 0; attempt < titlesPerSourceRun; attempt++) {
+        const result = await ingest(db,row.id,read).catch(() => "failed");
+        outcomes.push(result);
+        if (result !== "success") break;
+      }
+      return outcomes;
+    }));
+    results.push(...batch.flat());
   }
   return results;
 }
