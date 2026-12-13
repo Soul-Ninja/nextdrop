@@ -1,0 +1,16 @@
+{
+  "fixtureKind": "manual_fact_record",
+  "researchDate": "2026-12-13",
+  "sourceId": "jiostar_press",
+  "sourceUrl": "https://cdn.jiostar.com/jiostar/wp-content/uploads/2026/12/JioHotstar-and-Prime-Focus-Studios-Come-Together-to-Bring-Indias-Generational-Cinematic-Phenomenon-Namit-Malhotras-Ramayana-to-Every-Indian-Home-on-17th-December.pdf",
+  "announcedOn": "2026-12-11",
+  "title": "Ramayana: Part One",
+  "edition": "extended",
+  "region": "IN",
+  "provider": "JioHotstar",
+  "assertionKind": "announcement",
+  "releaseType": "digital_rental",
+  "dateStart": "2026-12-17",
+  "precision": "day",
+  "exactAt": null
+}

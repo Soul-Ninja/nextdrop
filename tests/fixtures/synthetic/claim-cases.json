@@ -1,0 +1,127 @@
+{
+  "fixtureKind": "synthetic_expected_behaviors",
+  "cases": [
+    {
+      "id": "missing_region_and_year",
+      "input": {
+        "title": "Paper Lantern",
+        "provider": "Fixture Stream",
+        "dateText": "March 8"
+      },
+      "expected": {
+        "review": true,
+        "region": null,
+        "year": null
+      }
+    },
+    {
+      "id": "invalid_calendar_date",
+      "input": {
+        "title": "Paper Lantern",
+        "region": "IN",
+        "provider": "Fixture Stream",
+        "dateStart": "2099-02-30",
+        "precision": "day"
+      },
+      "expected": {
+        "review": true,
+        "reason": "invalid_date"
+      }
+    },
+    {
+      "id": "conflicting_official_dates",
+      "input": {
+        "title": "Paper Lantern",
+        "region": "IN",
+        "provider": "Fixture Stream",
+        "releaseType": "subscription",
+        "claims": [
+          {
+            "originKey": "fixture-platform",
+            "dateStart": "2099-03-08"
+          },
+          {
+            "originKey": "fixture-distributor",
+            "dateStart": "2099-03-15"
+          }
+        ]
+      },
+      "expected": {
+        "status": "conflicting",
+        "keepBothClaims": true
+      }
+    },
+    {
+      "id": "explicit_postponement",
+      "input": {
+        "title": "Paper Lantern",
+        "region": "IN",
+        "provider": "Fixture Stream",
+        "releaseType": "subscription",
+        "claims": [
+          {
+            "id": "original",
+            "originKey": "fixture-platform",
+            "dateStart": "2099-03-08"
+          },
+          {
+            "id": "correction",
+            "originKey": "fixture-platform",
+            "dateStart": "2099-03-22",
+            "supersedes": "original"
+          }
+        ]
+      },
+      "expected": {
+        "dateStart": "2099-03-22",
+        "keepHistory": true,
+        "exactAt": null
+      }
+    },
+    {
+      "id": "rate_limit_then_replay",
+      "input": {
+        "sourceCursor": "page-1",
+        "attempts": [
+          {
+            "status": 429,
+            "retryAfterSeconds": 60
+          },
+          {
+            "status": 200,
+            "cursor": "page-2",
+            "itemIds": [
+              "paper-lantern-v1"
+            ]
+          },
+          {
+            "status": 200,
+            "cursor": "page-2",
+            "itemIds": [
+              "paper-lantern-v1"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "minimumRetryDelaySeconds": 60,
+        "durableCursor": "page-2",
+        "uniqueItems": 1
+      }
+    },
+    {
+      "id": "stale_availability_when_source_fails",
+      "input": {
+        "sourceObservedAt": "2099-03-08T12:00:00Z",
+        "staleAfter": "2099-03-09T12:00:00Z",
+        "evaluatedAt": "2099-03-10T12:00:00Z",
+        "fetchStatus": 503
+      },
+      "expected": {
+        "preserveLastVerifiedState": true,
+        "stale": true,
+        "inferRemoval": false
+      }
+    }
+  ]
+}

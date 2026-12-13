@@ -1,0 +1,27 @@
+{
+  "id": 900000001,
+  "results": {
+    "IN": {
+      "link": "https://example.invalid/in/offers",
+      "rent": [
+        {
+          "logo_path": "/synthetic.png",
+          "provider_id": 900001,
+          "provider_name": "Fixture Cinema",
+          "display_priority": 0
+        }
+      ]
+    },
+    "US": {
+      "link": "https://example.invalid/us/offers",
+      "flatrate": [
+        {
+          "logo_path": "/synthetic.png",
+          "provider_id": 900002,
+          "provider_name": "Fixture Stream",
+          "display_priority": 0
+        }
+      ]
+    }
+  }
+}

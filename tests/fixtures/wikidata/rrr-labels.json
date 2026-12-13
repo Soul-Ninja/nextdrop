@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "Q60424165": {
+      "type": "item",
+      "id": "Q60424165",
+      "labels": {
+        "en": {
+          "language": "en",
+          "value": "RRR"
+        }
+      }
+    },
+    "Q108080288": {
+      "type": "item",
+      "id": "Q108080288",
+      "labels": {
+        "en": {
+          "language": "en",
+          "value": "RRR"
+        }
+      }
+    }
+  },
+  "success": 1
+}

@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { movieSchema, publicMetadata, serializeSchema, siteOrigin } from "../src/lib/public/seo";
+
+test("configured origins and escaped JSON-LD are safe and conservative",()=>{
+  assert.equal(siteOrigin("https://example.invalid/"),"https://example.invalid");
+  assert.equal(siteOrigin("https://example.invalid/something"),undefined);
+  assert.equal(siteOrigin("http://example.invalid"),undefined);
+  assert.equal(siteOrigin("https://name:secret@example.invalid"),undefined);
+  assert.equal(publicMetadata("/in","India","Title",false).robots &&
+    JSON.stringify(publicMetadata("/in","India","Title",false).robots),'{"index":false,"follow":true}');
+  const title = {id:"80300000-0000-4000-8000-000000000001",title:"</script> Lantern",release_year:2026};
+  const json = serializeSchema(movieSchema("https://example.invalid","IN",title));
+  assert.ok(!json.includes("<"));
+  const graph = JSON.parse(json);
+  assert.equal(graph["@graph"][0].name,title.title);
+  assert.deepEqual(Object.keys(graph["@graph"][0]),["@type","@id","name","url"]);
+  assert.deepEqual(graph["@graph"][1].itemListElement.map((row:{position:number})=>row.position),[1,2]);
+});
+
+const host = process.env.NEXTDROP_TEST_SEO_URL;
+const canonical = "https://nextdrop.example";
+const id = "80300000-0000-4000-8000-000000000001";
+const evening = "80400000-0000-4000-8000-000000000001";
+test("crawler sees consistent metadata, canonical URLs and verified structured data",{skip:!host},async ()=>{
+  async function get(path:string,status = 200) {
+    const response = await fetch(host+path, {headers:{"user-agent":"Googlebot"},redirect:"manual"});
+    assert.equal(response.status,status,path);
+    return response;
+  }
+  const allowed = ["/in","/in/titles/"+id,"/in/titles/"+evening,"/ca/titles/"+id];
+  const xml = await (await get("/sitemap.xml")).text();
+  assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort(),
+    allowed.map(path=>canonical+path).sort());
+  const robots = await (await get("/robots.txt")).text();
+  assert.match(robots,/Sitemap: https:\/\/nextdrop\.example\/sitemap\.xml/);
+  for (const path of allowed) {
+    const html = await (await get(path)).text();
+    assert.match(html,/<meta name="robots" content="index, follow"/);
+    assert.ok(html.includes(`rel="canonical" href="${canonical+path}"`));
+    assert.match(html,/<meta name="description" content="[^"]+/);
+    assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length,1);
+    if (path.includes("/titles/")) {
+      const script = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+      assert.ok(script);
+      const graph = JSON.parse(script[1])["@graph"];
+      assert.equal(graph[0]["@type"],"Movie");
+      assert.equal(graph[0].url,canonical+path);
+      assert.ok(html.includes(">"+graph[0].name+"</h1>"));
+      assert.equal(graph[1].itemListElement[0].item,canonical+path.slice(0,3));
+    } else {
+      assert.ok(html.includes('href="/in/titles/'+evening+'"'));
+    }
+  }
+  for (const path of ["/in?q=Fixture","/in/watchlist","/gb","/gb/titles/"+id,
+    "/ca","/us/titles/"+id,"/in/titles/"+id+"?cursor=24"]) {
+    const html = await (await get(path)).text();
+    assert.match(html,/<meta name="robots" content="noindex, (?:no)?follow"/);
+    assert.ok(!html.includes('type="application/ld+json"'));
+    if (path.startsWith("/gb/titles/")) assert.ok(html.includes('rel="canonical" href="'+canonical+'/in/titles/'+id+'"'));
+  }
+  await get("/in/titles/80300000-0000-4000-8000-000000000002",404);
+  const redirect = await get("/IN/titles/"+id,308);
+  assert.ok(redirect.headers.get("location")?.endsWith("/in/titles/"+id));
+});

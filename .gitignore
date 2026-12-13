@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env*
+*.pem
+*.key
+*.p12
+secrets/
+*.tsbuildinfo
+next-env.d.ts
+docs/
+.agents/
+.agent/
+PROJECT_INFO.md

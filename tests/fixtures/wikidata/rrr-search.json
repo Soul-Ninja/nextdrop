@@ -1,0 +1,140 @@
+{
+  "searchinfo": {
+    "search": "RRR"
+  },
+  "search": [
+    {
+      "id": "Q108080288",
+      "title": "Q108080288",
+      "pageid": 103352880,
+      "concepturi": "http://www.wikidata.org/entity/Q108080288",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q108080288",
+      "display": {
+        "label": {
+          "value": "RRR",
+          "language": "en"
+        },
+        "description": {
+          "value": "2021 soundtrack album by M. M. Keeravani",
+          "language": "en"
+        }
+      },
+      "label": "RRR",
+      "description": "2021 soundtrack album by M. M. Keeravani",
+      "match": {
+        "type": "label",
+        "language": "en",
+        "text": "RRR"
+      }
+    },
+    {
+      "id": "Q140752806",
+      "title": "Q140752806",
+      "pageid": 134186842,
+      "concepturi": "http://www.wikidata.org/entity/Q140752806",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q140752806",
+      "display": {
+        "label": {
+          "value": "Royal Air Force Air Transport",
+          "language": "en"
+        },
+        "description": {
+          "value": "name given to assets and units of the Royal Air Force which operate in the 'air transport' (AT) role, primarily based at RAF Brize Norton in Oxfordshire, England",
+          "language": "en"
+        }
+      },
+      "label": "Royal Air Force Air Transport",
+      "description": "name given to assets and units of the Royal Air Force which operate in the 'air transport' (AT) role, primarily based at RAF Brize Norton in Oxfordshire, England",
+      "match": {
+        "type": "alias",
+        "language": "en",
+        "text": "RRR"
+      },
+      "aliases": [
+        "RRR"
+      ]
+    },
+    {
+      "id": "Q66718514",
+      "title": "Q66718514",
+      "pageid": 66313739,
+      "concepturi": "http://www.wikidata.org/entity/Q66718514",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q66718514",
+      "display": {
+        "label": {
+          "value": "Reiger-records-reeks",
+          "language": "mul"
+        },
+        "description": {
+          "value": "Dutch record label",
+          "language": "en"
+        }
+      },
+      "label": "Reiger-records-reeks",
+      "description": "Dutch record label",
+      "match": {
+        "type": "alias",
+        "language": "mul",
+        "text": "RRR"
+      },
+      "aliases": [
+        "RRR"
+      ]
+    },
+    {
+      "id": "Q60424165",
+      "title": "Q60424165",
+      "pageid": 60296792,
+      "concepturi": "http://www.wikidata.org/entity/Q60424165",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q60424165",
+      "display": {
+        "label": {
+          "value": "RRR",
+          "language": "en"
+        },
+        "description": {
+          "value": "2022 film directed by S. S. Rajamouli",
+          "language": "en"
+        }
+      },
+      "label": "RRR",
+      "description": "2022 film directed by S. S. Rajamouli",
+      "match": {
+        "type": "label",
+        "language": "en",
+        "text": "RRR"
+      }
+    },
+    {
+      "id": "Q2076318",
+      "title": "Q2076318",
+      "pageid": 2003401,
+      "concepturi": "http://www.wikidata.org/entity/Q2076318",
+      "repository": "wikidata",
+      "url": "//www.wikidata.org/wiki/Q2076318",
+      "display": {
+        "label": {
+          "value": "RRRecords",
+          "language": "mul"
+        },
+        "description": {
+          "value": "American noise record label",
+          "language": "en"
+        }
+      },
+      "label": "RRRecords",
+      "description": "American noise record label",
+      "match": {
+        "type": "label",
+        "language": "mul",
+        "text": "RRRecords"
+      }
+    }
+  ],
+  "search-continue": 5,
+  "success": 1
+}
