@@ -1,13 +1,15 @@
+import { Feature } from "@/components/public/feature";
+import { spotlights } from "@/lib/public/spotlight";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Radio, Search } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { ReleaseRow } from "@/components/public/releases";
-import { releases, updates, platforms, titles, regionalSeo } from "@/lib/public/read";
-import { countryNames, releaseDate, statusLabel } from "@/lib/public/domain";
-import { week } from "@/lib/public/calendar";
+import { featuredReleases, releases, updates, platforms, titles, regionalSeo } from "@/lib/public/read";
+import { countryNames, releaseDate, statusLabel, typeLabel } from "@/lib/public/domain";
+import { calendarZone, week } from "@/lib/public/calendar";
 import { publicMetadata, radarPath } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>; searchParams: Promise<Record<string,string|string[]|undefined>>};
@@ -30,7 +32,8 @@ export default async function Radar({params,searchParams}:Props) {
   const offset = (value: unknown) => z.string().regex(/^\d{1,7}$/).transform(Number).safeParse(value).data ?? 0;
   const range = week(region);
   const q = {region,limit:12,cursor:offset(filters.cursor)};
-  const [board,news,options,found,catalog] = await Promise.all([
+  const [featured,board,news,options,found,catalog] = await Promise.all([
+    region==="IN" ? featuredReleases(region).catch(()=>[]) : [],
     releases(q,{...range,provider}).catch(()=>null),
     updates({region,limit:8,cursor:offset(filters.updates)}).catch(()=>null),
     platforms(region).catch(()=>[]),
@@ -47,38 +50,31 @@ export default async function Radar({params,searchParams}:Props) {
     return `/${slug}?${query}${anchor}`;
   }
 
-  return <main id="main" className="mx-auto grid min-h-[70vh] max-w-6xl gap-10 px-5 pb-16 pt-10 md:px-9 md:pt-14">
-    <section className="grid gap-7 border-b border-border pb-8">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <h1 className="summary text-6xl sm:text-7xl">{countryNames.of(region)} release radar</h1>
-          <p className="mt-4 max-w-xl text-muted-foreground">Track movies from theatres to digital rental, purchase and subscription streaming.</p>
-        </div>
-        <div className="flex items-center gap-3 border border-border bg-card px-4 py-3">
-          <CalendarDays className="size-5 text-primary" aria-hidden="true"/>
-          <div><p className="text-sm font-semibold">{countryNames.of(region)}</p>
-            <p className="text-sm tabular-nums text-muted-foreground">{windowLabel}</p></div>
-        </div>
-      </div>
-      <form method="get">
-        <FieldGroup className="flex flex-wrap items-end gap-3 sm:flex-row">
-          <Field className="w-full flex-1 sm:min-w-48">
-            <FieldLabel htmlFor="q">Find a movie</FieldLabel>
-            <input id="q" name="q" type="search" maxLength={100} defaultValue={term} placeholder="Movie title" className="control w-full"/>
+  return <main id="main" className="site-frame radar-layout">
+    <Feature key={region} country={countryNames.of(region) ?? region} zone={calendarZone(region)} today={range.from} movies={spotlights(region,range.from,featured)}/>
+    <section className="filter-deck" aria-label="Radar filters">
+      <form method="get" action={radarPath(region)}>
+        <FieldGroup className="filter-grid">
+          <Field className="min-w-0">
+            <FieldLabel className="sr-only" htmlFor="q">Find a movie</FieldLabel>
+            <div className="search-control">
+              <Search aria-hidden="true" size={17}/>
+              <input id="q" name="q" type="search" maxLength={100} defaultValue={term} placeholder="Search movies" className="control w-full"/>
+            </div>
           </Field>
-          <Field className="w-full sm:w-52">
-            <FieldLabel htmlFor="provider">Platform</FieldLabel>
+          <Field className="min-w-0">
+            <FieldLabel className="sr-only" htmlFor="provider">Platform</FieldLabel>
             <select id="provider" name="provider" defaultValue={provider ?? ""} className="control w-full">
               <option value="">All platforms</option>
               {options.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </Field>
-          <Button type="submit" className="h-[2.6rem]">Apply filters</Button>
+          <Button type="submit" className="deck-submit" aria-label="Apply filters"><span>Apply<span className="filter-word"> filters</span></span> <ArrowRight data-icon="inline-end" aria-hidden="true"/></Button>
         </FieldGroup>
       </form>
     </section>
-    {term && <section aria-labelledby="results">
-      <h2 id="results" className="text-2xl font-semibold">Movie results</h2>
+    {term && <section className="console-panel" aria-labelledby="results">
+      <h2 id="results" className="console-heading">Movie results</h2>
       {!found ? <p role="status">Movie search is temporarily unavailable.</p> : found.items.length
         ? <ul className="mt-3">{found.items.map(movie=><li key={movie.id} className="border-b border-border py-3">
           <Link className="underline" href={`/${slug}/titles/${movie.id}`}>{movie.title}</Link>
@@ -86,30 +82,33 @@ export default async function Radar({params,searchParams}:Props) {
         </li>)}</ul> : <p className="mt-3 text-muted-foreground">No published movies match this search.</p>}
       {found?.nextCursor && <Link className="mt-4 inline-block underline" href={link("search",found.nextCursor,"#results")}>More movie results</Link>}
     </section>}
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-      <section aria-labelledby="weekly">
-        <h2 id="weekly" className="text-2xl font-semibold">This week</h2>
+    <div className="radar-columns">
+      <section className="console-panel console-week" aria-labelledby="weekly">
+        <div className="console-header">
+          <h2 id="weekly" className="console-heading"><CalendarDays aria-hidden="true"/> This week</h2>
+          <span className="date-window">{windowLabel}</span>
+        </div>
         {board?.items.length ? <ul>{board.items.map(row=><ReleaseRow key={row.id} row={row} linked/>)}</ul> :
-          <Empty className="mt-5 items-start rounded-none border border-border bg-card text-left">
+          <Empty className="items-start text-left">
             <EmptyHeader className="items-start"><EmptyTitle>{board ? "No published releases this week" : "Release data is unavailable"}</EmptyTitle>
               <EmptyDescription>{board ? "Browse the latest updates or change the platform filter." : "Try again later."}</EmptyDescription>
             </EmptyHeader>
           </Empty>}
         {board?.nextCursor && <Link className="mt-4 inline-block underline" href={link("cursor",board.nextCursor,"#weekly")}>More releases</Link>}
       </section>
-      <section aria-labelledby="updates">
-        <h2 id="updates" className="text-2xl font-semibold">Latest updates</h2>
-        {news?.items.length ? <ul className="mt-3">{news.items.map(row=><li key={row.update_id} className="border-b border-border py-3">
+      <section className="console-panel console-updates" aria-labelledby="updates">
+        <div className="console-header"><h2 id="updates" className="console-heading"><Radio aria-hidden="true"/> Latest updates</h2></div>
+        {news?.items.length ? <ul className="update-list">{news.items.map(row=><li key={row.update_id} className="update-row">
           <Link href={`/${slug}/titles/${row.title_id}`} className="flex items-center justify-between gap-3 font-medium hover:text-primary">
             {row.title}<ArrowUpRight className="size-4 shrink-0" aria-hidden="true"/></Link>
-          <p className="mt-1 text-sm text-muted-foreground">{statusLabel[row.status]} · {releaseDate(row)}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{typeLabel[row.release_type]} · {statusLabel[row.status]} · {releaseDate(row)}</p>
           <p className="mt-1 text-xs text-muted-foreground">Updated {new Date(row.updated_at).toISOString().slice(0,10)} UTC</p>
         </li>)}</ul> : <p className="mt-5 text-muted-foreground">{news ? "No published updates." : "Updates are unavailable."}</p>}
         {news?.nextCursor && <Link className="mt-4 inline-block underline" href={link("updates",news.nextCursor,"#updates")}>Older updates</Link>}
       </section>
     </div>
-    {Boolean(catalog?.items.length) && <section aria-labelledby="movies">
-      <h2 id="movies" className="text-2xl font-semibold">Movies with confirmed release dates</h2>
+    {Boolean(catalog?.items.length) && <section className="console-panel" aria-labelledby="movies">
+      <h2 id="movies" className="console-heading">Movies with confirmed release dates</h2>
       <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
         {catalog?.items.map(movie=><li key={movie.id} className="border-b border-border py-3">
           <Link className="underline hover:text-primary" href={`/${slug}/titles/${movie.id}`}>{movie.title}</Link>

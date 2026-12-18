@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T17:28:31.863Z",
+  "title": "Design System: NextDrop",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "940px"
+      },
+      {
+        "name": "mobile",
+        "value": "800px"
+      },
+      {
+        "name": "poster",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Apply filters",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Submit filters",
+      "html": "<button class=\"sample-0\">Apply filters</button>",
+      "css": ".sample-0{display:inline-flex;align-items:center;gap:.5rem;font-family:\"DM Sans Variable\",sans-serif;background:#ff544e;color:#090909;border:0;padding:0 1.65rem;height:3.2rem;border-radius:.55rem;font-weight:850}"
+    },
+    {
+      "name": "Country action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Select country",
+      "html": "<button class=\"sample-1\">Apply</button>",
+      "css": ".sample-1{display:inline-flex;align-items:center;gap:.5rem;font-family:\"DM Sans Variable\",sans-serif;color:#fffaf0;background:#0d0d0e;border:1px solid #333334;min-height:38px;border-radius:.35rem}"
+    },
+    {
+      "name": "Platform",
+      "kind": "input",
+      "refersTo": "filter-field",
+      "description": "Find a movie",
+      "html": "<input class=\"sample-2\" placeholder=\"Search movies\">",
+      "css": ".sample-2{display:inline-flex;align-items:center;gap:.5rem;font-family:\"DM Sans Variable\",sans-serif;background:#1b1b1d;border:1px solid #404041;padding:.5rem 1rem;border-radius:.55rem;color:#fffaf0}"
+    },
+    {
+      "name": "Primary navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Current section",
+      "html": "<a class=\"sample-3\">Release radar</a>",
+      "css": ".sample-3{display:inline-flex;align-items:center;gap:.5rem;font-family:\"DM Sans Variable\",sans-serif;color:#ff544e;font-size:.95rem;font-weight:700}"
+    },
+    {
+      "name": "Confirmed label",
+      "kind": "chip",
+      "refersTo": "confirmed",
+      "description": "Confirmed release",
+      "html": "<span class=\"sample-4\">Confirmed</span>",
+      "css": ".sample-4{display:inline-flex;align-items:center;gap:.5rem;font-family:\"DM Sans Variable\",sans-serif;background:#283322;color:#ddf7c6;padding:.2rem .5rem}"
+    },
+    {
+      "name": "Section heading",
+      "kind": "custom",
+      "refersTo": "section-title",
+      "description": "Weekly schedule",
+      "html": "<h2 class=\"sample-5\">This week</h2>",
+      "css": ".sample-5{display:inline-flex;align-items:center;gap:.5rem;font-family:\"DM Sans Variable\",sans-serif;color:#fffaf0;font:400 2rem Anton,sans-serif;text-transform:uppercase}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Featured cinema release",
+    "overview": "A full-width comic poster leads into a regional calendar.",
+    "keyCharacteristics": [
+      "Ink and ivory lettering",
+      "Selectable angled posters",
+      "Dark release schedule"
+    ],
+    "rules": [
+      {
+        "name": "Release precision",
+        "body": "Only verified instants support a ticking clock.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Label release types and evidence explicitly.",
+      "Keep keyboard focus visible."
+    ],
+    "donts": [
+      "Never invent a release time or subscription claim."
+    ]
+  }
+}

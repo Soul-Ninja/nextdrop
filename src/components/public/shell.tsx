@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Film } from "lucide-react";
+import { Bookmark, Globe2, ChevronsRight } from "lucide-react";
 import { countryCodes } from "@/lib/domain/countries";
 import { countryNames } from "@/lib/public/domain";
 import { chooseRegion } from "@/app/region-actions";
@@ -7,18 +7,19 @@ import { Button } from "@/components/ui/button";
 
 export function Header({region}: {region:string}) {
   const root = "/" + region.toLowerCase();
-  return <header className="border-b border-border">
-    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-4 md:px-9">
-      <Link href={root} className="flex items-center gap-2.5 text-xl font-black tracking-tight">
-        <Film aria-hidden="true" className="size-5 text-primary"/>NextDrop
+  return <header className="site-header">
+    <div className="site-frame header-grid">
+      <Link href={root} className="site-brand flex items-center gap-2.5 text-xl font-bold tracking-tight">
+        <ChevronsRight strokeWidth={3.5} size={34} aria-hidden="true"/>NextDrop
       </Link>
-      <nav aria-label="Primary" className="order-last flex w-full flex-wrap gap-x-6 gap-y-2 text-sm font-medium sm:order-none sm:w-auto">
-        <Link className="hover:text-primary" href={root}>Radar</Link>
-        <Link className="hover:text-primary" href={root+"#updates"}>Latest updates</Link>
-        <Link className="hover:text-primary" href={root+"/watchlist"}>Watchlist</Link>
+      <nav aria-label="Primary" className="primary-nav">
+        <Link href={root}>Release radar</Link>
+        <Link href={root+"#updates"}>Latest updates</Link>
+        <Link href={root+"/watchlist"} className="inline-flex items-center gap-1.5"><Bookmark aria-hidden="true" size={15}/>Watchlist</Link>
       </nav>
-      <form action={chooseRegion} className="flex items-center gap-2">
-        <select aria-label="Country" name="region" defaultValue={region} className="control w-32 text-sm">
+      <form action={chooseRegion} className="region-form">
+        <Globe2 aria-hidden="true" className="hidden size-4 text-white sm:block"/>
+        <select aria-label="Country" name="region" defaultValue={region} className="control w-25 text-sm sm:w-35">
           {countryCodes.map(id=><option key={id} value={id}>{countryNames.of(id)}</option>)}
         </select>
         <Button type="submit" variant="outline" size="sm">Apply</Button>
@@ -28,8 +29,8 @@ export function Header({region}: {region:string}) {
 }
 
 export function Footer() {
-  return <footer className="border-t border-border">
-    <div className="mx-auto max-w-6xl px-5 py-7 text-sm text-muted-foreground md:px-9">
+  return <footer className="site-footer">
+    <div className="site-frame py-7 text-sm text-muted-foreground">
       This product uses the TMDB API but is not endorsed or certified by TMDB.
       {" "}Provider data via <a className="underline" href="https://www.justwatch.com/">JustWatch</a>.
     </div>

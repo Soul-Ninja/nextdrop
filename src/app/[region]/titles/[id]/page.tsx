@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Disc3, Film, MonitorPlay, Ticket } from "lucide-react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { title, movieSeo } from "@/lib/public/read";
@@ -36,24 +37,25 @@ export default async function Timeline({params,searchParams}:Props) {
   const origin = siteOrigin();
   const schema = origin && movie && canonical === code && !Object.values(await searchParams).some(Boolean)
     ? movieSchema(origin,code,movie.title) : null;
-  return <main id="main" className="mx-auto min-h-[65vh] max-w-6xl px-5 py-10 md:px-9">
+  return <main id="main" className="site-frame inner-page">
     {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(schema)}}/>}
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <Link className="underline" href={"/"+region}>{countryNames.of(code)} release radar</Link>
+      <Link className="page-back underline" href={"/"+region}>{countryNames.of(code)} release radar</Link>
       {movie && <><span aria-hidden="true">/</span><span aria-current="page">{movie.title.title}</span></>}
     </nav>
     {!movie ? <h1 className="mt-6 text-3xl">Release data is unavailable</h1> : <>
-      <div className="my-7 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-7">
+      <div className="inner-hero my-6 flex flex-wrap items-end justify-between gap-5">
         <div><h1 className="summary text-5xl md:text-7xl">{movie.title.title}</h1>
           <p className="mt-3 text-muted-foreground">{[movie.title.release_year,countryNames.of(region.toUpperCase())].filter(Boolean).join(" · ")}</p></div>
         <SaveTitle title={movie.title} region={region.toUpperCase()}/>
       </div>
-      <div className="grid gap-7">
-        {stages.map(stage=>{
+      <div className="timeline-stack">
+        {stages.map((stage,index)=>{
           const rows = movie.items.filter(row=>stage.types.includes(row.release_type));
           if (stage.label === "Physical" && !rows.length) return null;
-          return <section key={stage.label} className="border border-border bg-card px-5 py-5">
-            <h2 className="text-xl font-semibold">{stage.label}</h2>
+          const Icon = [Ticket,Film,MonitorPlay,Disc3][index];
+          return <section key={stage.label} className="console-panel">
+            <div className="console-header"><h2 className="console-heading"><Icon aria-hidden="true"/>{stage.label}</h2></div>
             {rows.length ? <ul>{rows.map(row=><ReleaseRow key={row.id} row={row}/>)}</ul>
               : <p className="mt-3 text-muted-foreground">{cursor || movie.nextCursor ? "No entries on this page." : "No published information."}</p>}
           </section>;

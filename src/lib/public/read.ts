@@ -2,6 +2,7 @@ import "server-only";
 import postgres from "postgres";
 import { usableLink, type Release, type Title, type Update } from "./domain";
 import { calendarZone } from "./calendar";
+import { spotlightTitles } from "./spotlight";
 
 let connection: ReturnType<typeof postgres> | undefined;
 function db() {
@@ -87,4 +88,13 @@ export async function sitemapPages() {
     union all
     select region,title_id from nextdrop.public_movie_seo where canonical_region=region
     order by region,title_id nulls first limit 50000`;
+}
+
+export async function featuredReleases(region:string) {
+  const sql = db();
+  const rows = await sql<Release[]>`select r.*,date_start::text,date_end::text
+    from nextdrop.public_release_details r
+    where region=${region} and release_type='theatrical' and lower(title) in ${sql(spotlightTitles)}
+    order by title_id,id`;
+  return rows.map(clean);
 }

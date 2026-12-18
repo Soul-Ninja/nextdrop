@@ -104,7 +104,10 @@ export function Watchlist({region}:{region:string}) {
   const entries = useSaved();
   const [error,setError] = useState(false);
   const local = entries.filter(row=>row.region===region);
-  if (!local.length) return <p className="text-muted-foreground">No saved movies in this region.</p>;
+  if (!local.length) return <div className="py-7 text-muted-foreground">
+    <p>No saved movies in this region.</p>
+    <Link href={"/"+region.toLowerCase()} className="mt-2 inline-block font-semibold text-primary underline">Browse the radar</Link>
+  </div>;
   return <><ul>{local.map(row=><SavedRow key={row.id} row={row}
     onSeen={seen=>setError(!write(entries.map(item=>item.id===row.id && item.region===region ? {...item,seen} : item)))}
     onRemove={()=>setError(!write(entries.filter(item=>item.id!==row.id || item.region!==region)))}/>)}</ul>
