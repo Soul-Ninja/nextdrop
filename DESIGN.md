@@ -36,6 +36,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "0em"
+  wordmark:
+    fontFamily: "Michroma, Saira Variable, sans-serif"
+    fontSize: "1.2rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0.14em"
 rounded:
   card: "28px"
   poster: "22px"
@@ -85,7 +91,7 @@ A cinema's "coming soon" light box. The home page opens on a premiere board: the
 Near-black ground (`ink`) with raised dark panels (`stage`, `raised`), white text and one saturated cinema red. Red owns whole regions rather than scattered accents: the header bar and the field behind the hero (`red-deep`), the hero's vertical rail, primary pills, the theatrical glyph and active states (`red`). `red-hi` is the only red used for text on dark (6.1:1 on `stage`). Secondary text is `dim` (8.1:1 on `ink`). Selection is red with white text; focus rings are white.
 
 ## Typography
-One family, Saira Variable, with its width axis as the second voice. Display: weight 800, uppercase, tight leading, normal width, for film titles, panel headings and page titles. Labels, nav, pills, dates and genres: 75% width, uppercase, 0.07em tracking. The day count: 55% width, weight 800, tabular numerals at 10rem. Body copy stays at normal width and weight 400.
+One family, Saira Variable, with its width axis as the second voice. Display: weight 800, uppercase, tight leading, normal width, for film titles, panel headings and page titles. Labels, nav, pills, dates and genres: 75% width, uppercase, 0.07em tracking. The day count: 55% width, weight 800, tabular numerals at 10rem. Body copy stays at normal width and weight 400. The NEXTDROP wordmark alone uses Michroma (OFL, Fontsource), a wide squared geometric face at weight 400 with 0.14em tracking; it never sets headings or UI text. The mark beside it is an ink tile with a red-hi chevron dropping onto a date line, drawn once in `src/app/icon.svg` and inline in the header.
 
 ## Layout
 Content frame `min(92%, 88rem)`. The hero panel is wider (`min(94%, 90rem)`) and sits on a red field that bleeds full width from the header and stops two thirds down the panel. Hero grid on desktop: copy, poster deck, 4.25rem rail. Below 1100px the deck drops under the copy; below 700px the rail becomes a horizontal strip at the top of the panel and the art sits behind the title. Radar columns are 1.65fr / 1fr and stack below 940px.
@@ -109,4 +115,4 @@ Large soft radii: 28px panels, 22px posters, 16px glyphs, full pills for every b
 - Do count whole days for date-only releases. Don't show hours, minutes or a ticking clock unless a confirmed timestamp exists.
 - Do keep red as a field or an action. Don't use red for body text or for status meaning "confirmed".
 - Don't add kicker labels above headings or gradient text.
-- Don't use system display faces; Saira is self-hosted through Fontsource.
+- Don't use system display faces; Saira and the Michroma wordmark are self-hosted through Fontsource.

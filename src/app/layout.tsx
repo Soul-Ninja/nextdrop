@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "@fontsource-variable/saira/wdth.css";
+import "@fontsource/michroma/latin-400.css";
 import "./globals.css";
 import { siteOrigin } from "@/lib/public/seo";
 

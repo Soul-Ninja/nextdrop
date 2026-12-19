@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bookmark, Globe2, ChevronsRight } from "lucide-react";
+import { Bookmark, Globe2 } from "lucide-react";
 import { countryCodes } from "@/lib/domain/countries";
 import { countryNames } from "@/lib/public/domain";
 import { chooseRegion } from "@/app/region-actions";
@@ -9,7 +9,12 @@ export function Header({region}: {region:string}) {
   return <header className="site-header">
     <div className="site-frame header-grid">
       <Link href={root} className="site-brand">
-        <ChevronsRight strokeWidth={3.5} size={34} aria-hidden="true"/>NextDrop
+        {/* Mark: a release dropping onto its date line. Same drawing as app/icon.svg. */}
+        <svg viewBox="0 0 32 32" aria-hidden="true" className="brand-mark">
+          <rect width="32" height="32" rx="8" fill="var(--ink)"/>
+          <path d="M8 8.5h4.2L16 15l3.8-6.5H24L16 21.5z" fill="var(--red-hi)"/>
+          <rect x="8" y="23.5" width="16" height="2.5" fill="var(--red-hi)"/>
+        </svg>NextDrop
       </Link>
       <nav aria-label="Primary" className="primary-nav">
         <Link href={root}>Release radar</Link>
