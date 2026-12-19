@@ -1,4 +1,5 @@
 import { Hero } from "@/components/public/hero";
+import { Listings } from "@/components/public/listings";
 import { regionCode } from "@/lib/public/region";
 import { upcoming } from "@/lib/public/upcoming";
 import Link from "next/link";
@@ -51,9 +52,13 @@ export default async function Radar({params,searchParams}:Props) {
     return `/${slug}?${query}${anchor}`;
   }
 
+  // Without the release database the verified panels are empty, so TMDB listings carry the page when they load.
+  const verified = board !== null || news !== null || !featured.length;
+
   return <main id="main" className="site-frame radar-layout">
-    <Hero key={region} films={featured} today={range.from} region={region} windowLabel={windowLabel}/>
-    <section className="filter-deck" aria-label="Radar filters">
+    <Hero key={region} films={featured.slice(0,6)} today={range.from} region={region} windowLabel={windowLabel}/>
+    <Listings films={featured} slug={slug} country={countryNames.of(region) ?? region}/>
+    {verified && <section className="filter-deck" aria-label="Radar filters">
       <form method="get" action={radarPath(region)}>
         <FieldGroup className="filter-grid">
           <Field className="min-w-0">
@@ -73,7 +78,7 @@ export default async function Radar({params,searchParams}:Props) {
           <Button type="submit" className="deck-submit" aria-label="Apply filters"><span>Apply<span className="filter-word"> filters</span></span> <ArrowRight data-icon="inline-end" aria-hidden="true"/></Button>
         </FieldGroup>
       </form>
-    </section>
+    </section>}
     {term && <section className="console-panel" aria-labelledby="results">
       <h2 id="results" className="console-heading">Movie results</h2>
       {!found ? <p role="status">Movie search is temporarily unavailable.</p> : found.items.length
@@ -83,7 +88,7 @@ export default async function Radar({params,searchParams}:Props) {
         </li>)}</ul> : <p className="mt-3 text-muted-foreground">No published movies match this search.</p>}
       {found?.nextCursor && <Link className="mt-4 inline-block underline" href={link("search",found.nextCursor,"#results")}>More movie results</Link>}
     </section>}
-    <div className="radar-columns">
+    {verified && <div className="radar-columns">
       <section className="console-panel console-week" aria-labelledby="weekly">
         <div className="console-header">
           <h2 id="weekly" className="console-heading"><CalendarDays aria-hidden="true"/> This week</h2>
@@ -107,7 +112,7 @@ export default async function Radar({params,searchParams}:Props) {
         </li>)}</ul> : <p className="mt-5 text-muted-foreground">{news ? "No published updates." : "Updates are unavailable."}</p>}
         {news?.nextCursor && <Link className="mt-4 inline-block underline" href={link("updates",news.nextCursor,"#updates")}>Older updates</Link>}
       </section>
-    </div>
+    </div>}
     {Boolean(catalog?.items.length) && <section className="console-panel" aria-labelledby="movies">
       <h2 id="movies" className="console-heading">Movies with confirmed release dates</h2>
       <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">

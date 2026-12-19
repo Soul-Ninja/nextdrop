@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { countdownTarget, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
-import { popularUpcoming, upcomingRelease } from "../src/lib/sources/upcoming";
-import { daysUntil } from "../src/components/public/hero";
+import { popularUpcoming, upcomingFilm, upcomingRelease } from "../src/lib/sources/upcoming";
 import { regionCode } from "../src/lib/public/region";
 import { week } from "../src/lib/public/calendar";
+import { daysUntil } from "../src/lib/public/days";
 
 test("calendar precision never fabricates a timestamp or guesses a date", () => {
   const base = {status:"confirmed",precision:"day",date_start:"2026-12-17",date_end:null,
@@ -118,6 +118,24 @@ test("popular upcoming reads TMDB once per film, keeps order and drops failures 
   assert.match(seen[0],/primary_release_date\.gte=2026-12-20&primary_release_date\.lte=2028-01-23/);
   assert.equal(seen.filter(path=>path.startsWith("/3/movie/")).length,3);
   await assert.rejects(popularUpcoming("","IN","2026-12-19",read));
+});
+
+test("a single film page reads one TMDB detail and keeps listings without a future cinema date off the radar",async ()=>{
+  const seen:string[] = [];
+  const read = async (url:URL)=>{
+    seen.push(url.pathname+url.search);
+    const id = Number(url.pathname.split("/").pop());
+    if (id===9) return {status:404,body:""};
+    if (id===10) return {status:401,body:""};
+    return {status:200,body:JSON.stringify(film(id===7 ? {IN:[[3,"2027-04-02"]]} : {IN:[[4,"2027-04-02"]]},{id}))};
+  };
+  const listed = await upcomingFilm("token",7,"IN","2026-12-19",read);
+  assert.deepEqual([listed?.id,listed?.date,listed?.regional],[7,"2027-04-02",true]);
+  assert.equal(seen[0],"/3/movie/7?language=en-US&append_to_response=release_dates%2Cvideos");
+  assert.equal(await upcomingFilm("token",8,"IN","2026-12-19",read),null);
+  assert.equal(await upcomingFilm("token",9,"IN","2026-12-19",read),null);
+  await assert.rejects(upcomingFilm("token",10,"IN","2026-12-19",read));
+  await assert.rejects(upcomingFilm("",7,"IN","2026-12-19",read));
 });
 
 test("route segments that are not country codes become 404s instead of crashing",()=>{

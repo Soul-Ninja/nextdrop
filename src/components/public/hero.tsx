@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import type { Upcoming } from "@/lib/sources/upcoming";
+import { daysUntil } from "@/lib/public/days";
 
 const ROTATE_MS = 14_000;
 const art = (size:string, path:string) => "https://image.tmdb.org/t/p/"+size+path;
@@ -19,11 +20,6 @@ const subscribe = (change:()=>void) => {
   return () => query.removeEventListener("change",change);
 };
 const useReducedMotion = () => useSyncExternalStore(subscribe,()=>window.matchMedia(REDUCE).matches,()=>true);
-
-// Whole calendar days between two ISO dates: TMDB lists a date, never a time, so no clock is shown.
-export function daysUntil(date:string, today:string) {
-  return Math.round((Date.parse(date)-Date.parse(today))/86400000);
-}
 
 export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:string;region:string;windowLabel:string}) {
   const country = names.of(region) ?? region;

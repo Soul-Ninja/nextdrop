@@ -66,23 +66,29 @@ function shift(date:string, days:number) {
   return new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10);
 }
 
+// One film's details with its release dates and videos; null when TMDB has no future cinema date for it.
+export async function upcomingFilm(token:string, id:number, region:string, today:string, read=request) {
+  if (!token) throw new Error("TMDB token missing");
+  const url = new URL("https://api.themoviedb.org/3/movie/"+id);
+  url.search = new URLSearchParams({language:"en-US", append_to_response:"release_dates,videos"}).toString();
+  // TMDB answers 404 for an unknown ID: that is "no listing" (null), not an outage.
+  const response = await retry(async ()=>{
+    const reply = await read(url,{Authorization:"Bearer "+token});
+    return reply.status===404 ? {status:200,body:"null"} : reply;
+  });
+  return upcomingRelease(JSON.parse(response.body),region,today);
+}
+
 export async function popularUpcoming(token:string, region:string, today:string, read=request, limit=6) {
   if (!token) throw new Error("TMDB token missing");
-  const headers = {Authorization:"Bearer "+token};
   const url = new URL("https://api.themoviedb.org/3/discover/movie");
   url.search = new URLSearchParams({
     include_adult:"false", language:"en-US", sort_by:"popularity.desc", with_release_type:"2|3",
     "primary_release_date.gte":shift(today,1), "primary_release_date.lte":shift(today,400),
   }).toString();
-  const page = discovered.parse(JSON.parse((await retry(()=>read(url,headers))).body));
+  const page = discovered.parse(JSON.parse((await retry(()=>read(url,{Authorization:"Bearer "+token}))).body));
   const ids = page.results.filter(item=>!item.adult).map(item=>item.id).slice(0,limit+4);
-  const films = await Promise.all(ids.map(async id=>{
-    const item = new URL("https://api.themoviedb.org/3/movie/"+id);
-    item.search = new URLSearchParams({language:"en-US", append_to_response:"release_dates,videos"}).toString();
-    try {
-      return upcomingRelease(JSON.parse((await retry(()=>read(item,headers))).body),region,today);
-    } catch { return null; }
-  }));
-  // Art carries the hero; a listing without a poster stays on TMDB.
+  const films = await Promise.all(ids.map(id=>upcomingFilm(token,id,region,today,read).catch(()=>null)));
+  // Art carries the hero and the listings; a listing without a poster stays on TMDB.
   return films.filter((film):film is Upcoming=>Boolean(film?.poster)).slice(0,limit);
 }
