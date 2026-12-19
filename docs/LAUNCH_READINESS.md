@@ -57,6 +57,7 @@ order by started_at desc;
 - **Web app (Vercel / Next.js):**
   - `PUBLIC_DATABASE_URL` (using `nextdrop_reader` role)
   - `SITE_ORIGIN` (production `https://...` origin; required for canonicals, `robots.txt` sitemap link, and indexing)
+  - `TMDB_READ_ACCESS_TOKEN` (server-only; the home page hero reads popular upcoming films from TMDB, see [PUBLIC_UI.md](PUBLIC_UI.md))
 - **Worker / cron (GitHub Actions / Node):**
   - `DATABASE_URL` (using `nextdrop_worker` role for `npm run ingest`, `nextdrop_reviewer` for `npm run verify`)
   - `TMDB_READ_ACCESS_TOKEN`

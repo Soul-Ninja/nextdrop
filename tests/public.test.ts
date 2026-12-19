@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { countdownTarget, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
-import { calendarDays, spotlights } from "../src/lib/public/spotlight";
+import { popularUpcoming, upcomingRelease } from "../src/lib/sources/upcoming";
+import { daysUntil } from "../src/components/public/hero";
 import { week } from "../src/lib/public/calendar";
 
 test("calendar precision never fabricates a timestamp or guesses a date", () => {
@@ -71,39 +72,49 @@ test("published API isolates region, hides drafts and paginates under reader rol
   assert.equal((await fetch(host+"/api/releases?region=ZZ")).status,400);
 });
 
-const dated = {id:"a",title:"Godzilla x Kong: Supernova",region:"IN",release_year:2027,title_id:"one",
-  provider_id:null,provider:null,edition_key:null,version:1,release_type:"theatrical",precision:"day",
-  status:"confirmed",date_start:"2027-03-26",date_end:null,exact_at:null,
-  last_verified_at:"2026-12-12T10:00:00Z",evidence_links:["https://example.invalid/fixture"]} as Release;
-const featured = (today:string,...records:Release[])=>spotlights("IN",today,records).find(item=>item.title===dated.title);
-
-test("spotlight shows only dates held by confirmed, evidenced records",()=>{
-  const now = "2026-12-19";
-  // Editorial artwork alone never produces a feature or a date.
-  assert.deepEqual(spotlights("IN",now,[]),[]);
-  const pick = featured(now,dated);
-  assert.equal(pick?.date,"2027-03-26");
-  assert.equal(pick?.titleId,"one");
-  assert.equal(pick?.target,null);
-  assert.equal(calendarDays(pick!.date,now),97);
-  assert.equal(featured("2027-03-26",dated)?.date,"2027-03-26");
-  assert.equal(featured("2027-03-27",dated),undefined);
-  assert.deepEqual(spotlights("US",now,[{...dated,region:"US"}]),[]);
-  for (const change of [{status:"reported"},{status:"conflicting"},{evidence_links:[]},{last_verified_at:null},
-    {release_year:null},{release_type:"digital_rental"},{precision:"month",date_start:"2027-03-01"},
-    {precision:"range",date_end:"2027-03-31"},{precision:"unknown",date_start:null}] as Partial<Release>[])
-    assert.equal(featured(now,{...dated,...change}),undefined,JSON.stringify(change));
+const film = (dates:Record<string,[number,string][]>, extra:Record<string,unknown> = {}) => ({
+  id:42, title:"Synthetic Feature", overview:"Fixture overview.", poster_path:"/poster.jpg", backdrop_path:"/art.jpg",
+  genres:[{name:"Action"},{name:"Adventure"}],
+  release_dates:{results:Object.entries(dates).map(([iso_3166_1,list])=>({iso_3166_1,
+    release_dates:list.map(([type,date])=>({type,release_date:date+"T00:00:00.000Z"}))}))},
+  videos:{results:[
+    {site:"YouTube",type:"Teaser",official:true,key:"aaaaaaaaaaa"},
+    {site:"YouTube",type:"Trailer",official:false,key:"bbbbbbbbbbb"},
+    {site:"YouTube",type:"Trailer",official:true,key:"ccccccccccc"}]},
+  ...extra,
 });
 
-test("spotlight suppresses ambiguous or disagreeing records and ticks only for evidenced times",()=>{
-  const now = "2026-12-19";
-  const timed = {...dated,id:"b",precision:"timestamp",date_start:null,exact_at:"2027-03-25T20:30:00Z"} as Release;
-  const pick = featured(now,timed);
-  assert.equal(pick?.target,timed.exact_at);
-  assert.equal(pick?.date,"2027-03-26"); // 02:00 on 26 March in India
-  assert.equal(featured(now,dated,timed)?.target,timed.exact_at);
-  assert.equal(featured(now,dated,{...dated,title_id:"two"}),undefined);
-  assert.equal(featured(now,dated,{...dated,id:"c",date_start:"2027-04-02"}),undefined);
-  assert.equal(featured(now,dated,{...dated,id:"c",status:"conflicting"}),undefined);
-  assert.equal(featured(now,timed,{...timed,id:"c",exact_at:"2027-03-26T05:30:00Z"}),undefined);
+test("upcoming films use the visitor's cinema date, else a named country, never digital or past dates",()=>{
+  const today = "2026-12-19";
+  const local = upcomingRelease(film({US:[[3,"2027-03-01"]],IN:[[4,"2027-01-05"],[3,"2027-03-05"]]}),"IN",today);
+  assert.deepEqual([local?.date,local?.country,local?.regional,local?.limited],["2027-03-05","IN",true,false]);
+  assert.equal(local?.trailer,"ccccccccccc");
+  assert.equal(local?.source,"https://www.themoviedb.org/movie/42/releases");
+  const abroad = upcomingRelease(film({GB:[[3,"2027-03-02"]],US:[[2,"2027-02-01"],[3,"2027-03-01"]],IN:[[4,"2027-01-05"]]}),"IN",today);
+  assert.deepEqual([abroad?.date,abroad?.country,abroad?.regional],["2027-03-01","US",false]);
+  const limited = upcomingRelease(film({IN:[[2,"2027-02-01"]]}),"IN",today);
+  assert.deepEqual([limited?.date,limited?.limited],["2027-02-01",true]);
+  assert.equal(upcomingRelease(film({IN:[[3,"2026-12-18"]],US:[[4,"2027-01-01"]]}),"IN",today),null);
+  assert.equal(upcomingRelease(film({IN:[[3,"2027-03-05"]]},{adult:true}),"IN",today),null);
+  assert.equal(upcomingRelease(film({IN:[[3,"0000-01-01"]]}),"IN",today),null);
+  assert.equal(upcomingRelease(film({IN:[[3,"2027-03-05"]]},{poster_path:"javascript:alert(1)"}),"IN",today),null);
+  assert.equal(upcomingRelease(film({IN:[[3,"2027-03-05"]]},{videos:{results:[{site:"Vimeo",type:"Trailer",official:true,key:"ccccccccccc"}]}}),"IN",today)?.trailer,null);
+  assert.equal(daysUntil("2027-03-05",today),76);
+  assert.equal(daysUntil(today,today),0);
+});
+
+test("popular upcoming reads TMDB once per film, keeps order and drops failures and art-less listings",async ()=>{
+  const seen:string[] = [];
+  const read = async (url:URL)=>{
+    seen.push(url.pathname+url.search);
+    if (url.pathname==="/3/discover/movie") return {status:200,body:JSON.stringify({page:1,results:[{id:1},{id:2},{id:3},{id:4,adult:true}]})};
+    const id = Number(url.pathname.split("/").pop());
+    if (id===2) return {status:404,body:""};
+    return {status:200,body:JSON.stringify(film({US:[[3,"2027-05-0"+id]]},{id,title:"Film "+id,poster_path:id===3 ? null : "/p.jpg"}))};
+  };
+  const films = await popularUpcoming("token","IN","2026-12-19",read);
+  assert.deepEqual(films.map(item=>item.title),["Film 1"]);
+  assert.match(seen[0],/primary_release_date\.gte=2026-12-20&primary_release_date\.lte=2028-01-23/);
+  assert.equal(seen.filter(path=>path.startsWith("/3/movie/")).length,3);
+  await assert.rejects(popularUpcoming("","IN","2026-12-19",read));
 });

@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import "@fontsource/anton/latin-400.css";
-
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/saira/wdth.css";
 import "./globals.css";
 import { siteOrigin } from "@/lib/public/seo";
 

@@ -1,5 +1,5 @@
-import { Feature } from "@/components/public/feature";
-import { spotlights } from "@/lib/public/spotlight";
+import { Hero } from "@/components/public/hero";
+import { upcoming } from "@/lib/public/upcoming";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, Radio, Search } from "lucide-react";
 import { z } from "zod";
@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { ReleaseRow } from "@/components/public/releases";
-import { featuredReleases, releases, updates, platforms, titles, regionalSeo } from "@/lib/public/read";
+import { releases, updates, platforms, titles, regionalSeo } from "@/lib/public/read";
 import { countryNames, releaseDate, statusLabel, typeLabel } from "@/lib/public/domain";
-import { calendarZone, week } from "@/lib/public/calendar";
+import { week } from "@/lib/public/calendar";
 import { publicMetadata, radarPath } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>; searchParams: Promise<Record<string,string|string[]|undefined>>};
@@ -33,7 +33,7 @@ export default async function Radar({params,searchParams}:Props) {
   const range = week(region);
   const q = {region,limit:12,cursor:offset(filters.cursor)};
   const [featured,board,news,options,found,catalog] = await Promise.all([
-    region==="IN" ? featuredReleases(region).catch(()=>[]) : [],
+    upcoming(region,range.from).catch(()=>[]),
     releases(q,{...range,provider}).catch(()=>null),
     updates({region,limit:8,cursor:offset(filters.updates)}).catch(()=>null),
     platforms(region).catch(()=>[]),
@@ -51,7 +51,7 @@ export default async function Radar({params,searchParams}:Props) {
   }
 
   return <main id="main" className="site-frame radar-layout">
-    <Feature key={region} country={countryNames.of(region) ?? region} zone={calendarZone(region)} today={range.from} movies={spotlights(region,range.from,featured)}/>
+    <Hero key={region} films={featured} today={range.from} region={region} windowLabel={windowLabel}/>
     <section className="filter-deck" aria-label="Radar filters">
       <form method="get" action={radarPath(region)}>
         <FieldGroup className="filter-grid">
