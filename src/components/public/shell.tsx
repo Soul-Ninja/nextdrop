@@ -12,8 +12,8 @@ export function Header({region}: {region:string}) {
         {/* Mark: a release dropping onto its date line. Same drawing as app/icon.svg. */}
         <svg viewBox="0 0 32 32" aria-hidden="true" className="brand-mark">
           <rect width="32" height="32" rx="8" fill="var(--ink)"/>
-          <path d="M8 8.5h4.2L16 15l3.8-6.5H24L16 21.5z" fill="var(--red-hi)"/>
-          <rect x="8" y="23.5" width="16" height="2.5" fill="var(--red-hi)"/>
+          <path d="M8 8.5h4.2L16 15l3.8-6.5H24L16 21.5z" fill="var(--red)"/>
+          <rect x="8" y="23.5" width="16" height="2.5" fill="var(--red)"/>
         </svg>NextDrop
       </Link>
       <nav aria-label="Primary" className="primary-nav">

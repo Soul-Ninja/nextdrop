@@ -101,8 +101,8 @@ export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:st
         <div className="deck-head">
           <p className="deck-title">Up next</p>
           <div className="deck-arrows">
-            <button type="button" className="round round-red" aria-label="Previous film" onClick={()=>go(i-1)}><ArrowLeft size={18}/></button>
-            <button type="button" className="round round-line" aria-label="Next film" onClick={()=>go(i+1)}><ArrowRight size={18}/></button>
+            <button type="button" className="round" aria-label="Previous film" onClick={()=>go(i-1)}><ArrowLeft size={18}/></button>
+            <button type="button" className="round" aria-label="Next film" onClick={()=>go(i+1)}><ArrowRight size={18}/></button>
           </div>
         </div>
         <ul className="deck-cards">
