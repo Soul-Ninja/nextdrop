@@ -3,6 +3,7 @@ import test from "node:test";
 import { countdownTarget, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
 import { popularUpcoming, upcomingRelease } from "../src/lib/sources/upcoming";
 import { daysUntil } from "../src/components/public/hero";
+import { regionCode } from "../src/lib/public/region";
 import { week } from "../src/lib/public/calendar";
 
 test("calendar precision never fabricates a timestamp or guesses a date", () => {
@@ -117,4 +118,11 @@ test("popular upcoming reads TMDB once per film, keeps order and drops failures 
   assert.match(seen[0],/primary_release_date\.gte=2026-12-20&primary_release_date\.lte=2028-01-23/);
   assert.equal(seen.filter(path=>path.startsWith("/3/movie/")).length,3);
   await assert.rejects(popularUpcoming("","IN","2026-12-19",read));
+});
+
+test("route segments that are not country codes become 404s instead of crashing",()=>{
+  assert.equal(regionCode("in"),"IN");
+  assert.equal(regionCode("US"),"US");
+  for (const segment of ["apple-touch-icon.png","zz","icon","x",""])
+    assert.throws(()=>regionCode(segment),(error:{digest?:string})=>String(error.digest).includes("404"),segment);
 });

@@ -1,4 +1,5 @@
 import { Hero } from "@/components/public/hero";
+import { regionCode } from "@/lib/public/region";
 import { upcoming } from "@/lib/public/upcoming";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, Radio, Search } from "lucide-react";
@@ -14,7 +15,7 @@ import { publicMetadata, radarPath } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>; searchParams: Promise<Record<string,string|string[]|undefined>>};
 export async function generateMetadata({params,searchParams}:Props) {
-  const region = (await params).region.toUpperCase();
+  const region = regionCode((await params).region);
   const country = countryNames.of(region);
   const filtered = Object.values(await searchParams).some(Boolean);
   const catalog = filtered ? null : await regionalSeo(region,0).catch(()=>null);
@@ -25,7 +26,7 @@ export async function generateMetadata({params,searchParams}:Props) {
 
 export default async function Radar({params,searchParams}:Props) {
   const {region:slug} = await params;
-  const region = slug.toUpperCase();
+  const region = regionCode(slug);
   const filters = await searchParams;
   const provider = z.uuid().safeParse(filters.provider).data;
   const term = z.string().trim().max(100).safeParse(filters.q).data ?? "";

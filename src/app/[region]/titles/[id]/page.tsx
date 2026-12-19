@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { regionCode } from "@/lib/public/region";
 import { Disc3, Film, MonitorPlay, Ticket } from "lucide-react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -11,7 +12,7 @@ import { moviePath, publicMetadata, movieSchema, serializeSchema, siteOrigin } f
 type Props = {params:Promise<{region:string;id:string}>;searchParams:Promise<{cursor?:string}>};
 export async function generateMetadata({params,searchParams}:Props) {
   const {region,id} = await params;
-  const code = region.toUpperCase();
+  const code = regionCode(region);
   const [movie,canonical] = z.uuid().safeParse(id).success ? await Promise.all([
     title({region:code,limit:1,cursor:0},id).catch(()=>null),
     movieSeo(code,id).catch(()=>undefined),
@@ -28,7 +29,7 @@ export default async function Timeline({params,searchParams}:Props) {
   const {region,id} = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const cursor = z.string().regex(/^\d{1,7}$/).transform(Number).safeParse((await searchParams).cursor).data ?? 0;
-  const code = region.toUpperCase();
+  const code = regionCode(region);
   const [movie,canonical] = await Promise.all([
     title({region:code,limit:24,cursor},id).catch(()=>undefined),
     movieSeo(code,id).catch(()=>undefined),
@@ -46,7 +47,7 @@ export default async function Timeline({params,searchParams}:Props) {
     {!movie ? <h1 className="mt-6 text-3xl">Release data is unavailable</h1> : <>
       <div className="inner-hero my-6 flex flex-wrap items-end justify-between gap-5">
         <div><h1 className="summary text-5xl md:text-7xl">{movie.title.title}</h1>
-          <p className="mt-3 text-muted-foreground">{[movie.title.release_year,countryNames.of(region.toUpperCase())].filter(Boolean).join(" · ")}</p></div>
+          <p className="mt-3 text-muted-foreground">{[movie.title.release_year,countryNames.of(code)].filter(Boolean).join(" · ")}</p></div>
         <SaveTitle title={movie.title} region={region.toUpperCase()}/>
       </div>
       <div className="timeline-stack">
