@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowLeft, ArrowRight, Play } from "lucide-react";
 import type { Upcoming } from "@/lib/sources/upcoming";
 import { daysUntil } from "@/lib/public/days";
 
@@ -92,8 +93,7 @@ export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:st
           {film.trailer && <a className="pill pill-red" href={"https://www.youtube.com/watch?v="+film.trailer} target="_blank"
             rel="noopener noreferrer" aria-label={"Watch the official "+film.title+" trailer on YouTube (opens in new tab)"}>
             <Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
-          <a className="pill pill-line" href={film.source} target="_blank" rel="noopener noreferrer"
-            aria-label={film.title+" release dates on TMDB (opens in new tab)"}>TMDB listing <ArrowUpRight size={17} aria-hidden="true"/></a>
+          <Link className="pill pill-line" href={"/"+region.toLowerCase()+"/movie/"+film.id}>Explore <ArrowRight size={17} aria-hidden="true"/></Link>
         </div>
       </div>
 

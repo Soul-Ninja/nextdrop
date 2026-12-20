@@ -15,7 +15,7 @@ export function Listings({films,slug,country}:{films:Upcoming[];slug:string;coun
     </div>
     <ul className="listing-grid">
       {films.map(film=><li key={film.id}>
-        <Link href={`/${slug}/films/${film.id}`} className="poster-card"
+        <Link href={`/${slug}/movie/${film.id}`} className="poster-card"
           aria-label={`${film.title}, ${film.limited ? "limited cinema release" : "in cinemas"} in ${names.of(film.country) ?? film.country} on ${shortDate.format(new Date(film.date))}`}>
           {film.poster && <Image src={"https://image.tmdb.org/t/p/w342"+film.poster} alt="" fill unoptimized
             sizes="(max-width: 700px) 45vw, 12rem"/>}

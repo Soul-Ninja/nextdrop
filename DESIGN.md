@@ -105,7 +105,9 @@ Large soft radii: 28px panels, 22px posters, 16px glyphs, full pills for every b
 
 ## Components
 - **Hero (`.marquee`)**: backdrop art under a left-to-right stage gradient; title, genres, day count over a 3px red rule, date line naming country and source note, overview (3 lines), pills. Rotates every 14s; pauses on hover, focus and reduced motion.
-- **Poster card**: 2:3 TMDB poster, 22px radius, name and date in condensed caps over a bottom fade.
+- **Poster card**: 2:3 TMDB poster, 22px radius, name and date in condensed caps over a bottom fade. A "Series" chip marks TV. Rows of posters scroll horizontally (`.poster-row`).
+- **Title pages (movie, series, person)**: full-bleed backdrop at 55% under an ink gradient, 2:3 poster left, kind line in `red-hi`, title at up to 4.6rem, meta line with TMDB rating, the countdown over a 2px crimson rule, overview (4 lines), actions (crimson trailer pill, Add to watchlist, TMDB). Below: Where to watch (three blocks: streaming now via JustWatch, coming to digital, cinemas; series show streaming only), cast cards (2:3 portraits, name, character, episode count for series) with a full-cast disclosure, crew grid, storyline and release dates beside a facts list, video thumbnails, More like this.
+- **Countdown (`ReleaseCountdown`)**: one component. Clock cells (Days/Hrs/Min/Sec) only for an official time; condensed whole-day digits with a crimson unit for a date; `~` digits and "until window" for a month or year estimate; a small "Released" badge after release. Always followed by its confidence note. Compact chips (`.count-chip`) on cards and the watchlist.
 - **Pills**: crimson primary (`red-fill`) with a tinted shadow that lifts on hover; outline with a 1px translucent off-white border that brightens on hover. Only one crimson pill per group.
 - **Round arrows**: 44px outline pair; crimson edge and icon on hover.
 - **Panels**: `stage` with 1px `line` border, uppercase display heading with a small `red-hi` icon. Inputs sit on `ink` inside the filter deck and take a crimson border and halo on focus.

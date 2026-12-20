@@ -14,6 +14,12 @@ export function request(url: URL, headers: Record<string, string>): Promise<Repl
     throw new Error("blocked endpoint");
 
   return new Promise((resolve, reject) => {
+    // TMDB can reset the socket right after an error status (404, 401) is sent. The status is still the
+    // answer, so keep it; only a 200 needs its whole body.
+    let status: number | undefined;
+    const chunks: Buffer[] = [];
+    const fail = (error: Error) => status && status !== 200 && status !== 304
+      ? resolve({ status, body: Buffer.concat(chunks).toString() }) : reject(error);
     // Validate the address actually used for this socket. HTTPS never follows redirects here.
     const req = get(url, {
       headers, agent: false, family: 4, signal: AbortSignal.timeout(10000),
@@ -25,9 +31,9 @@ export function request(url: URL, headers: Record<string, string>): Promise<Repl
         });
       },
     }, response => {
-      const chunks: Buffer[] = [];
+      status = response.statusCode;
       let size = 0;
-      response.on("error", reject);
+      response.on("error", fail);
       response.on("data", chunk => {
         size += chunk.length;
         if (size > 2_000_000) response.destroy(new Error("oversized response"));
@@ -39,7 +45,7 @@ export function request(url: URL, headers: Record<string, string>): Promise<Repl
         retry: response.headers["retry-after"],
       }));
     });
-    req.on("error", reject);
+    req.on("error", fail);
   });
 }
 
