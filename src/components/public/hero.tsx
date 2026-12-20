@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowRight, Play } from "lucide-react";
 import type { Upcoming } from "@/lib/sources/upcoming";
-import { daysUntil } from "@/lib/public/days";
+import type { ReleaseInfo } from "@/lib/public/release";
+import { ReleaseCountdown } from "./countdown";
+import { FollowButton } from "./follow";
 
 const ROTATE_MS = 14_000;
 const art = (size:string, path:string) => "https://image.tmdb.org/t/p/"+size+path;
@@ -22,7 +24,7 @@ const subscribe = (change:()=>void) => {
 };
 const useReducedMotion = () => useSyncExternalStore(subscribe,()=>window.matchMedia(REDUCE).matches,()=>true);
 
-export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:string;region:string;windowLabel:string}) {
+export function Hero({films,today,region,windowLabel,zone="Asia/Kolkata"}:{films:Upcoming[];today:string;region:string;windowLabel:string;zone?:string}) {
   const country = names.of(region) ?? region;
   const [index,setIndex] = useState(0);
   const [held,setHeld] = useState(false);
@@ -56,7 +58,8 @@ export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:st
 
   const i = index % count;
   const film = films[i];
-  const days = daysUntil(film.date,today);
+  const release: ReleaseInfo = {kind: film.limited ? "limited" : "theatrical", region: film.country, date: film.date, at: null,
+    precision: "day", confidence: "listed", provider: null, label: null, source: {name: "TMDB", url: film.source}, checkedAt: today};
   const where = names.of(film.country) ?? film.country;
   const go = (to:number) => {
     const n = (to+count)%count;
@@ -76,12 +79,7 @@ export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:st
         aria-label={(i+1)+" of "+count}>
         <h2 className="marquee-title">{film.title}</h2>
         {film.genres.length > 0 && <p className="marquee-genres">{film.genres.join(" · ")}</p>}
-        <div className="tally" role="timer" aria-label={days===0 ? "Out today in "+where : days+(days===1?" day":" days")+" to go"}>
-          {days===0 ? <b className="tally-word" aria-hidden="true">Out today</b> : <>
-            <b className="tally-digits" aria-hidden="true">{days}</b>
-            <span className="tally-unit" aria-hidden="true">{days===1?"Day":"Days"}<br/>to go</span>
-          </>}
-        </div>
+        <ReleaseCountdown info={release} today={today} zone={zone} note={false}/>
         <p className="tally-line">
           {film.limited ? "Limited cinema release" : "In cinemas"} · {where} · <time dateTime={film.date}>{longDate.format(new Date(film.date))}</time>
         </p>
@@ -94,6 +92,7 @@ export function Hero({films,today,region,windowLabel}:{films:Upcoming[];today:st
             rel="noopener noreferrer" aria-label={"Watch the official "+film.title+" trailer on YouTube (opens in new tab)"}>
             <Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
           <Link className="pill pill-line" href={"/"+region.toLowerCase()+"/movie/"+film.id}>Explore <ArrowRight size={17} aria-hidden="true"/></Link>
+          <FollowButton item={{type: "movie", id: film.id, title: film.title, poster: film.poster, region, release}}/>
         </div>
       </div>
 

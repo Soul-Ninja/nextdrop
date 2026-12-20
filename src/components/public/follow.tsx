@@ -98,3 +98,19 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
     {error && <p role="status" className="detail-muted">This browser could not save your watchlist.</p>}
   </>;
 }
+
+// Homepage preview: the next few followed releases for this country, soonest first.
+export function WatchlistPreview({region, zone, today}: {region: string; zone: string; today: string}) {
+  const rows = useFollowed().filter(row => row.region === region);
+  const slug = region.toLowerCase();
+  if (!rows.length) return <p className="preview-empty">Follow a movie or series with <strong>Add to watchlist</strong> and its countdown appears here. Saved on this device only.</p>;
+  const upcoming = [...rows].sort((a, b) => (a.release?.date ?? "9999").localeCompare(b.release?.date ?? "9999")).slice(0, 6);
+  return <ul className="preview-list">{upcoming.map(row => <li key={row.type + row.id}>
+    <Link href={`/${slug}/${row.type}/${row.id}`} className="preview-card">
+      <span className="preview-poster">{row.poster ? <Image src={"https://image.tmdb.org/t/p/w154" + row.poster} alt="" fill unoptimized sizes="3.5rem"/> : null}</span>
+      <span className="preview-copy"><span className="preview-name">{row.title}</span>
+        <span className="preview-meta">{row.release ? `${kindLabel[row.release.kind]} · ${formatRelease(row.release, "short")}` : "Date to be announced"}</span></span>
+      {row.release && <ReleaseCountdown info={row.release} today={today} zone={zone} size="sm" note={false}/>}
+    </Link>
+  </li>)}</ul>;
+}

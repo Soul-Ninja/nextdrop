@@ -1,5 +1,9 @@
 import { Hero } from "@/components/public/hero";
-import { Listings } from "@/components/public/listings";
+import { DigitalStrip, Head, PlatformTiles, RecentRow, Schedule, TrendingRow } from "@/components/public/sections";
+import { WatchlistPreview } from "@/components/public/follow";
+import { digital, recent, services, theatres, trending } from "@/lib/public/feeds";
+import { calendarZone } from "@/lib/public/calendar";
+import { todayIn } from "@/lib/public/release";
 import { regionCode } from "@/lib/public/region";
 import { upcoming } from "@/lib/public/upcoming";
 import Link from "next/link";
@@ -34,13 +38,21 @@ export default async function Radar({params,searchParams}:Props) {
   const offset = (value: unknown) => z.string().regex(/^\d{1,7}$/).transform(Number).safeParse(value).data ?? 0;
   const range = week(region);
   const q = {region,limit:12,cursor:offset(filters.cursor)};
-  const [featured,board,news,options,found,catalog] = await Promise.all([
+  const zone = calendarZone(region);
+  const today = todayIn(zone);
+  const country = countryNames.of(region) ?? region;
+  const [featured,board,news,options,found,catalog,hot,cinema,stream,fresh,streamers] = await Promise.all([
     upcoming(region,range.from).catch(()=>[]),
     releases(q,{...range,provider}).catch(()=>null),
     updates({region,limit:8,cursor:offset(filters.updates)}).catch(()=>null),
     platforms(region).catch(()=>[]),
     term ? titles({region,limit:12,cursor:offset(filters.search)},term).catch(()=>null) : null,
     regionalSeo(region,offset(filters.movies)).catch(()=>null),
+    trending().catch(()=>[]),
+    theatres(region,today).catch(()=>[]),
+    digital(region,today).catch(()=>[]),
+    recent(region,today).catch(()=>[]),
+    services(region).catch(()=>[]),
   ]);
   const windowLabel = [range.from,range.to].map(date=>new Intl.DateTimeFormat("en",{
     timeZone:"UTC",day:"numeric",month:"short",year:"numeric",
@@ -52,12 +64,42 @@ export default async function Radar({params,searchParams}:Props) {
     return `/${slug}?${query}${anchor}`;
   }
 
-  // Without the release database the verified panels are empty, so TMDB listings carry the page when they load.
-  const verified = board !== null || news !== null || !featured.length;
+  // Without the release database the verified panels are empty, so TMDB discovery carries the page when it loads.
+  const verified = board !== null || news !== null || !(featured.length || hot.length);
 
   return <main id="main" className="site-frame radar-layout">
-    <Hero key={region} films={featured.slice(0,6)} today={range.from} region={region} windowLabel={windowLabel}/>
-    <Listings films={featured} slug={slug} country={countryNames.of(region) ?? region}/>
+    <Hero key={region} films={featured.slice(0,6)} today={today} zone={zone} region={region} windowLabel={windowLabel}/>
+    {hot.length > 0 && <section className="home-section" aria-labelledby="trending">
+      <Head id="trending" title="Trending now" note="Most-watched movies and series on TMDB today, worldwide."/>
+      <TrendingRow items={hot} slug={slug}/>
+    </section>}
+    <div className="home-split">
+      {cinema.length > 0 && <section className="home-section home-panel" aria-labelledby="theatres">
+        <Head id="theatres" title="Coming to theatres" note={`Cinema dates listed on TMDB for ${country}. Not verified.`}/>
+        <Schedule rows={cinema} slug={slug} today={today} zone={zone}/>
+      </section>}
+      <section className="home-section home-panel home-watch" aria-labelledby="following-preview">
+        <Head id="following-preview" title="Your watchlist" link={{href: `/${slug}/watchlist`, label: "Open"}}/>
+        <WatchlistPreview region={region} zone={zone} today={today}/>
+      </section>
+    </div>
+    {(stream.length > 0 || streamers.length > 0) && <section className="home-section" aria-labelledby="ott">
+      <Head id="ott" title="Coming to OTT" note={`Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`}/>
+      {streamers.length > 0 && <nav className="ott-filter" aria-label="Browse a streaming platform">
+        {streamers.slice(0, 10).map(p => <Link key={p.id} href={`/${slug}/platforms/${p.id}`} className="ott-chip">{p.name}</Link>)}
+        <Link href={`/${slug}/platforms`} className="ott-chip ott-all">All platforms</Link>
+      </nav>}
+      {stream.length > 0 ? <DigitalStrip rows={stream} slug={slug} today={today} zone={zone}/>
+        : <p className="home-note">No upcoming digital dates listed for {country} right now.</p>}
+    </section>}
+    {fresh.length > 0 && <section className="home-section" aria-labelledby="recent">
+      <Head id="recent" title="Recently released" note={`Released in ${country} in the last five weeks, with where each one streams now.`}/>
+      <RecentRow rows={fresh} slug={slug} country={country}/>
+    </section>}
+    {streamers.length > 0 && <section className="home-section" aria-labelledby="platforms">
+      <Head id="platforms" title="Explore by platform" note={`Streaming services available in ${country}, from JustWatch via TMDB.`} link={{href: `/${slug}/platforms`, label: "All platforms"}}/>
+      <PlatformTiles items={streamers.slice(0, 12)} slug={slug}/>
+    </section>}
     {verified && <section className="filter-deck" aria-label="Radar filters">
       <form method="get" action={radarPath(region)}>
         <FieldGroup className="filter-grid">

@@ -28,7 +28,7 @@ export function ReleaseCountdown({info, today, zone = "Asia/Kolkata", size = "lg
     const left = Math.max(0, Math.floor((state.target - (now ?? state.target)) / 1000));
     const parts = [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
     const units = ["Days", "Hrs", "Min", "Sec"];
-    if (size === "sm") return <span className="count-chip count-hot" suppressHydrationWarning>{parts[0]}d {parts[1]}h</span>;
+    if (size === "sm") return <span className="count-chip count-hot" suppressHydrationWarning>{parts[0]} days {parts[1]} hrs</span>;
     return <div className="count count-lg" role="timer" aria-label={`${parts[0]} days ${parts[1]} hours to go`}>
       <span className="count-clock" suppressHydrationWarning>{parts.map((value, i) =>
         <span key={units[i]} className="count-cell"><b>{String(value).padStart(2, "0")}</b><small>{units[i]}</small></span>)}</span>
@@ -38,7 +38,7 @@ export function ReleaseCountdown({info, today, zone = "Asia/Kolkata", size = "lg
 
   const {days, estimated} = state;
   const label = `${estimated ? "About " : ""}${days} ${days === 1 ? "day" : "days"} to go`;
-  if (size === "sm") return <span className={"count-chip" + (days <= 7 ? " count-hot" : "")} aria-label={label}>{estimated ? "~" : ""}{days}d</span>;
+  if (size === "sm") return <span className={"count-chip" + (days <= 7 ? " count-hot" : "")} aria-label={label}>{estimated ? "~" : ""}{days} {days === 1 ? "day" : "days"}</span>;
   return <div className="count count-lg" role="timer" aria-label={label}>
     <span className="count-days"><b>{estimated ? <span className="count-approx" aria-hidden="true">~</span> : null}{days}</b>
       <span className="count-unit" aria-hidden="true">{days === 1 ? "Day" : "Days"}<br/>{estimated ? "until window" : "to go"}</span></span>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Bookmark, Globe2 } from "lucide-react";
+import { Globe2 } from "lucide-react";
+import { PrimaryNav } from "./nav";
 import { countryCodes } from "@/lib/domain/countries";
 import { countryNames } from "@/lib/public/domain";
 import { chooseRegion } from "@/app/region-actions";
@@ -16,11 +17,7 @@ export function Header({region}: {region:string}) {
           <rect x="8" y="23.5" width="16" height="2.5" fill="var(--red)"/>
         </svg>NextDrop
       </Link>
-      <nav aria-label="Primary" className="primary-nav">
-        <Link href={root}>Release radar</Link>
-        <Link href={root+"#updates"}>Latest updates</Link>
-        <Link href={root+"/watchlist"} className="inline-flex items-center gap-1.5"><Bookmark aria-hidden="true" size={15}/>Watchlist</Link>
-      </nav>
+      <PrimaryNav root={root}/>
       <form action={chooseRegion} className="region-form">
         <Globe2 aria-hidden="true" className="region-globe"/>
         <select aria-label="Country" name="region" defaultValue={region} className="region-select">

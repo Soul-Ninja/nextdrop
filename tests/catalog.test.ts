@@ -91,3 +91,27 @@ test("series releases include the next episode and each later season premiere", 
     ["tv", "2024-06-16", "Season 2 premiere"], ["tv", "2026-12-01", "Season 3 premiere"], ["air", "2027-01-10", "S3 E4"]]);
   assert.equal(primary(releases, "2026-12-20")?.label, "S3 E4");
 });
+
+test("feeds drop adult and untitled rows, and platforms exclude stores for the visitor's country", async () => {
+  const { feed, streamingServices } = await import("../src/lib/sources/catalog");
+  const rows = await feed("token", "/trending/all/day", {}, reader({page: 1, results: [
+    {id: 1, title: "Film", media_type: "movie", poster_path: "/a.jpg"}, {id: 2, name: "Show", media_type: "tv", poster_path: "/b.jpg"},
+    {id: 3, title: "Adult", adult: true, poster_path: "/c.jpg"}, {id: 4, poster_path: "/d.jpg"}, {nonsense: true}]}));
+  assert.deepEqual(rows.map(r => r.id), [1, 2]);
+  assert.deepEqual(await feed("token", "/x", {}, reader({error: "nope"})), []);
+  const seen: string[] = [];
+  const services = await streamingServices("token", "IN", async url => {
+    seen.push(url.pathname + "?" + url.searchParams.get("watch_region"));
+    return {status: 200, body: JSON.stringify({results: url.pathname.endsWith("/tv") ? [
+      {provider_id: 8, provider_name: "Netflix", logo_path: "/n.png", display_priorities: {IN: 1}},
+      {provider_id: 237, provider_name: "Sony Liv", logo_path: "/s.png", display_priorities: {IN: 12}},
+    ] : [
+      {provider_id: 8, provider_name: "Netflix", logo_path: "/n.png", display_priorities: {IN: 2}},
+      {provider_id: 2, provider_name: "Apple TV Store", logo_path: "/a.png", display_priorities: {IN: 3}},
+      {provider_id: 999, provider_name: "Only US", logo_path: "/u.png", display_priorities: {US: 1}},
+      {provider_id: 119, provider_name: "Amazon Prime Video", logo_path: "/p.png", display_priorities: {IN: 4}},
+    ]})};
+  });
+  assert.deepEqual(seen.sort(), ["/3/watch/providers/movie?IN", "/3/watch/providers/tv?IN"]);
+  assert.deepEqual(services.map(s => [s.name, s.priority]), [["Netflix", 1], ["Amazon Prime Video", 4], ["Sony Liv", 12]]);
+});

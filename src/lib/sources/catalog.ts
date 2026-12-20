@@ -109,7 +109,7 @@ export const personDetails = async (token: string, id: number, read = request) =
 const kinds: Record<number, ReleaseKind> = {1: "premiere", 2: "limited", 3: "theatrical", 4: "digital", 5: "physical", 6: "tv"};
 
 // TMDB lists calendar dates; its midnight-UTC times are not announced times, so precision stays "day".
-export function movieReleases(movie: Movie, checkedAt: string): ReleaseInfo[] {
+export function movieReleases(movie: Pick<Movie, "id" | "release_dates">, checkedAt: string): ReleaseInfo[] {
   const source = {name: "TMDB", url: `https://www.themoviedb.org/movie/${movie.id}/releases`};
   return movie.release_dates.results.flatMap(country => country.release_dates.flatMap(item => {
     const date = item.release_date.slice(0, 10);
@@ -160,4 +160,44 @@ export function watchOptions(raw: Movie["watch/providers"], region: string): Wat
   const stream = [...map(entry.flatrate, "Subscription"), ...map(entry.free, "Free"), ...map(entry.ads, "With ads")]
     .filter((p, i, all) => all.findIndex(q => q.id === p.id) === i);
   return {link: entry.link?.startsWith("https://www.themoviedb.org/") ? entry.link : null, stream, rent: map(entry.rent), buy: map(entry.buy)};
+}
+
+// ---- Feeds for discovery surfaces -------------------------------------------------------------------------
+
+const feedCard = card.extend({backdrop_path: img.optional(), overview: text(4000).default(""), popularity: z.number().default(0), vote_count: z.int().default(0)});
+export type FeedCard = z.infer<typeof feedCard>;
+const feedPage = z.object({results: list(feedCard, 20)});
+
+export async function feed(token: string, path: string, params: Record<string, string>, read = request) {
+  const raw = await get(token, path, params, read);
+  const page = feedPage.safeParse(raw);
+  return page.success ? page.data.results.filter(item => !item.adult && (item.title || item.name)) : [];
+}
+
+// A light per-film read for cards: its dates and where it streams, in one request.
+const briefSchema = z.object({
+  id: z.int(), title: text(300).min(1), poster_path: img, backdrop_path: img, overview: text(4000).default(""), adult: z.boolean().optional(),
+  vote_average: z.number().default(0), vote_count: z.int().default(0), genres: list(named, 8),
+  release_dates: movieSchema.shape.release_dates, "watch/providers": providers,
+});
+export type Brief = z.infer<typeof briefSchema>;
+export const movieBrief = async (token: string, id: number, read = request) =>
+  parse(briefSchema, await get(token, "/movie/" + id, {append_to_response: "release_dates,watch/providers"}, read));
+
+const providerListSchema = z.object({results: list(z.object({provider_id: z.int(), provider_name: text(120), logo_path: img,
+  display_priorities: z.record(z.string(), z.int()).default({})}), 400)});
+// Stores and catalogue aggregators sell or index titles rather than stream a subscription catalogue.
+// shortcut: a fixed exclusion list by TMDB provider ID; revisit if TMDB adds a monetization flag to this endpoint.
+const NOT_STREAMERS = new Set([2, 3, 10, 7, 68, 192, 2791, 175, 1796, 1899, 1968]);
+export async function streamingServices(token: string, region: string, read = request) {
+  const [movies, tv] = await Promise.all(["movie", "tv"].map(async kind =>
+    providerListSchema.safeParse(await get(token, `/watch/providers/${kind}`, {watch_region: region}, read))));
+  const seen = new Map<number, {id: number; name: string; logo: string | null; priority: number}>();
+  for (const page of [movies, tv]) if (page.success) for (const p of page.data.results) {
+    const priority = p.display_priorities[region];
+    if (priority === undefined || NOT_STREAMERS.has(p.provider_id) || /store|kids|amazon video|play movies|channel$/i.test(p.provider_name)) continue;
+    const prior = seen.get(p.provider_id);
+    if (!prior || priority < prior.priority) seen.set(p.provider_id, {id: p.provider_id, name: p.provider_name, logo: p.logo_path, priority});
+  }
+  return [...seen.values()].sort((a, b) => a.priority - b.priority);
 }

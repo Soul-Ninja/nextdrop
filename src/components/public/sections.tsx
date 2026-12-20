@@ -1,0 +1,93 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import type { FeedCard } from "@/lib/sources/catalog";
+import type { Dated } from "@/lib/public/feeds";
+import { formatDay, kindLabel } from "@/lib/public/release";
+import { ReleaseCountdown } from "./countdown";
+import { art } from "./title-parts";
+
+const titleOf = (card: FeedCard) => (card.title ?? card.name)!;
+const yearOf = (card: FeedCard) => (card.release_date ?? card.first_air_date ?? "").slice(0, 4);
+const href = (slug: string, card: FeedCard) => `/${slug}/${card.media_type === "tv" ? "tv" : "movie"}/${card.id}`;
+const MONTH = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "short"});
+const MONTH_LONG = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "long", year: "numeric"});
+
+export function Head({id, title, note, link}: {id: string; title: string; note?: string; link?: {href: string; label: string}}) {
+  return <div className="home-head">
+    <div><h2 id={id} className="home-title">{title}</h2>{note && <p className="home-note">{note}</p>}</div>
+    {link && <Link href={link.href} className="home-link">{link.label} <ArrowRight size={16} aria-hidden="true"/></Link>}
+  </div>;
+}
+
+// Ranked posters: the rank is information (today's TMDB order), so it is shown large.
+export function TrendingRow({items, slug}: {items: FeedCard[]; slug: string}) {
+  return <ol className="rank-row">{items.map((item, i) => <li key={item.media_type + "" + item.id} className="rank-item">
+    <span className="rank-num" aria-hidden="true">{i + 1}</span>
+    <Link href={href(slug, item)} className="poster-card rank-card" aria-label={`${i + 1}. ${titleOf(item)}${item.media_type === "tv" ? ", series" : ", movie"}${yearOf(item) ? ", " + yearOf(item) : ""}`}>
+      <Image src={art("w342", item.poster_path!)} alt="" fill unoptimized sizes="10rem"/>
+      <span className="poster-badge">{item.media_type === "tv" ? "Series" : "Movie"}</span>
+      <span className="poster-meta"><span className="poster-name">{titleOf(item)}</span>
+        <span className="poster-date">{[yearOf(item), item.vote_count && item.vote_count >= 20 && item.vote_average ? "★ " + item.vote_average.toFixed(1) : ""].filter(Boolean).join(" · ")}</span></span>
+    </Link>
+  </li>)}</ol>;
+}
+
+// A dated schedule, grouped by month, soonest first.
+export function Schedule({rows, slug, today, zone}: {rows: Dated[]; slug: string; today: string; zone: string}) {
+  const months = new Map<string, Dated[]>();
+  for (const row of rows) { const key = row.release.date!.slice(0, 7); months.set(key, [...(months.get(key) ?? []), row]); }
+  return <div className="schedule">{[...months].map(([month, list]) => <section key={month} className="schedule-month" aria-label={MONTH_LONG.format(new Date(month + "-01"))}>
+    <h3 className="schedule-label">{MONTH_LONG.format(new Date(month + "-01"))}</h3>
+    <ul>{list.map(({card, release}) => <li key={card.id}>
+      <Link href={href(slug, card)} className="schedule-row">
+        <span className="schedule-date" aria-hidden="true"><b>{release.date!.slice(8, 10)}</b><small>{MONTH.format(new Date(release.date!))}</small></span>
+        <span className="schedule-poster">{card.poster_path && <Image src={art("w154", card.poster_path)} alt="" fill unoptimized sizes="3.5rem"/>}</span>
+        <span className="schedule-copy"><span className="schedule-name">{titleOf(card)}</span>
+          <span className="schedule-meta">{kindLabel[release.kind]} · {formatDay(release.date)} · listed on TMDB</span></span>
+        <ReleaseCountdown info={release} today={today} zone={zone} size="sm" note={false}/>
+      </Link>
+    </li>)}</ul>
+  </section>)}</div>;
+}
+
+// Wide backdrop cards for digital arrivals; the platform is named only when a source names it.
+export function DigitalStrip({rows, slug, today, zone}: {rows: Dated[]; slug: string; today: string; zone: string}) {
+  return <ul className="wide-row">{rows.map(({card, release, watch}) => <li key={card.id}>
+    <Link href={href(slug, card)} className="wide-card">
+      <span className="wide-art">{(card.backdrop_path || card.poster_path) && <Image src={art("w780", (card.backdrop_path ?? card.poster_path)!)} alt="" fill unoptimized sizes="22rem"/>}
+        <span className="wide-chip"><ReleaseCountdown info={release} today={today} zone={zone} size="sm" note={false}/></span></span>
+      <span className="wide-name">{titleOf(card)}</span>
+      <span className="wide-meta">Digital · {formatDay(release.date)}</span>
+      <span className="wide-platform">{release.provider ?? (watch.stream[0] ? `Streams on ${watch.stream[0].name} now` : "Platform not announced")}</span>
+    </Link>
+  </li>)}</ul>;
+}
+
+// Recent releases with where they can be watched right now in this country.
+export function RecentRow({rows, slug, country}: {rows: Dated[]; slug: string; country: string}) {
+  return <ul className="poster-row recent-row">{rows.map(({card, release, watch}) => {
+    const where = watch.stream.length ? watch.stream.slice(0, 3) : [];
+    const label = where.length ? "" : release.kind === "digital" ? (watch.rent.length || watch.buy.length ? "Rent or buy" : "Digital release")
+      : "In cinemas";
+    return <li key={card.id}>
+      <Link href={href(slug, card)} className="poster-card" aria-label={`${titleOf(card)}, released ${formatDay(release.date)}${where.length ? ", streaming on " + where.map(p => p.name).join(", ") : ", " + label} in ${country}`}>
+        <Image src={art("w342", card.poster_path!)} alt="" fill unoptimized sizes="10rem"/>
+        <span className="poster-meta"><span className="poster-name">{titleOf(card)}</span>
+          <span className="poster-date">{formatDay(release.date)}</span>
+          <span className="avail">{where.length ? where.map(p => p.logo
+            ? <Image key={p.id} src={art("w92", p.logo)} alt={p.name} title={p.name} width={22} height={22} unoptimized className="avail-logo"/>
+            : <span key={p.id} className="avail-text">{p.name}</span>) : <span className="avail-text">{label}</span>}</span></span>
+      </Link>
+    </li>;
+  })}</ul>;
+}
+
+export function PlatformTiles({items, slug}: {items: {id: number; name: string; logo: string | null}[]; slug: string}) {
+  return <ul className="platform-tiles">{items.map(p => <li key={p.id}>
+    <Link href={`/${slug}/platforms/${p.id}`} className="platform-tile">
+      {p.logo ? <Image src={art("w154", p.logo)} alt="" width={56} height={56} unoptimized className="platform-logo"/> : <span className="platform-logo" aria-hidden="true"/>}
+      <span className="platform-name">{p.name}</span>
+    </Link>
+  </li>)}</ul>;
+}
