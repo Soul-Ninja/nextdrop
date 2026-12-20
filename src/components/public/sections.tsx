@@ -52,21 +52,21 @@ export function Schedule({rows, slug, today, zone}: {rows: Dated[]; slug: string
 }
 
 // Wide backdrop cards for digital arrivals; the platform is named only when a source names it.
-export function DigitalStrip({rows, slug, today, zone}: {rows: Dated[]; slug: string; today: string; zone: string}) {
-  return <ul className="wide-row">{rows.map(({card, release, watch}) => <li key={card.id}>
+export function DigitalStrip({rows, slug, today, zone, grid = false}: {rows: Dated[]; slug: string; today: string; zone: string; grid?: boolean}) {
+  return <ul className={grid ? "wide-grid" : "wide-row"}>{rows.map(({card, release, watch}) => <li key={card.id}>
     <Link href={href(slug, card)} className="wide-card">
       <span className="wide-art">{(card.backdrop_path || card.poster_path) && <Image src={art("w780", (card.backdrop_path ?? card.poster_path)!)} alt="" fill unoptimized sizes="22rem"/>}
         <span className="wide-chip"><ReleaseCountdown info={release} today={today} zone={zone} size="sm" note={false}/></span></span>
       <span className="wide-name">{titleOf(card)}</span>
-      <span className="wide-meta">Digital · {formatDay(release.date)}</span>
+      <span className="wide-meta">{kindLabel[release.kind]} · {formatDay(release.date)}</span>
       <span className="wide-platform">{release.provider ?? (watch.stream[0] ? `Streams on ${watch.stream[0].name} now` : "Platform not announced")}</span>
     </Link>
   </li>)}</ul>;
 }
 
 // Recent releases with where they can be watched right now in this country.
-export function RecentRow({rows, slug, country}: {rows: Dated[]; slug: string; country: string}) {
-  return <ul className="poster-row recent-row">{rows.map(({card, release, watch}) => {
+export function RecentRow({rows, slug, country, grid = false}: {rows: Dated[]; slug: string; country: string; grid?: boolean}) {
+  return <ul className={grid ? "listing-grid recent-row" : "poster-row recent-row"}>{rows.map(({card, release, watch}) => {
     const where = watch.stream.length ? watch.stream.slice(0, 3) : [];
     const label = where.length ? "" : release.kind === "digital" ? (watch.rent.length || watch.buy.length ? "Rent or buy" : "Digital release")
       : "In cinemas";

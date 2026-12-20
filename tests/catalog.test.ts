@@ -115,3 +115,60 @@ test("feeds drop adult and untitled rows, and platforms exclude stores for the v
   assert.deepEqual(seen.sort(), ["/3/watch/providers/movie?IN", "/3/watch/providers/tv?IN"]);
   assert.deepEqual(services.map(s => [s.name, s.priority]), [["Netflix", 1], ["Amazon Prime Video", 4], ["Sony Liv", 12]]);
 });
+
+test("search and browse filters parse safely and map to the TMDB query they can honour", async () => {
+  const { browseKinds, browsing, discoverParams, ignoredInSearch, narrow, parseFilters, searchRequest } = await import("../src/lib/public/filters");
+  // Malformed and repeated values fall back to no filter.
+  const junk = parseFilters({q: ["  dune   part ", "x"], type: "film", genre: "0", year: "1800", provider: "8x", release: "imax", status: "soon", page: "999"}, 2026);
+  assert.deepEqual(junk, {q: "dune part", type: "all", genre: null, year: null, provider: null, release: "any", status: "any", page: 1});
+  assert.equal(browsing(junk), false);
+  const f = parseFilters({type: "movie", genre: "28", year: "2027", provider: "8", release: "digital", status: "upcoming", page: "2"}, 2026);
+  assert.equal(browsing(f), true);
+  // A regional release type dates the film by that country's release, and a year meets "upcoming" at its later bound.
+  assert.deepEqual(discoverParams(f, "IN", "2026-12-20", "movie"), {include_adult: "false", sort_by: "popularity.desc", page: "2",
+    region: "IN", with_release_type: "4", "release_date.gte": "2027-01-01", "release_date.lte": "2027-12-31", with_genres: "28",
+    watch_region: "IN", with_watch_providers: "8", with_watch_monetization_types: "flatrate|free|ads"});
+  const released = parseFilters({status: "released", year: "2027"}, 2026);
+  assert.deepEqual(discoverParams(released, "IN", "2026-12-20", "tv"), {include_adult: "false", sort_by: "popularity.desc", page: "1",
+    "first_air_date.gte": "2027-01-01", "first_air_date.lte": "2026-12-20"});
+  assert.equal(discoverParams(parseFilters({status: "upcoming"}, 2026), "IN", "2026-12-20", "movie")["primary_release_date.gte"], "2026-12-21");
+  // Series have no release types; a genre only one catalogue has keeps that catalogue alone; people are search-only.
+  assert.deepEqual(browseKinds(parseFilters({release: "theatrical"}, 2026), [28], [10759]), ["movie"]);
+  assert.deepEqual(browseKinds(parseFilters({genre: "10759"}, 2026), [28, 18], [10759, 18]), ["tv"]);
+  assert.deepEqual(browseKinds(parseFilters({genre: "18"}, 2026), [28, 18], [10759, 18]), ["movie", "tv"]);
+  assert.deepEqual(browseKinds(parseFilters({type: "person", genre: "18"}, 2026), [18], [18]), []);
+  // Search: years are native to film and series search; other filters narrow the page; platform cannot apply.
+  const s = parseFilters({q: "dune", type: "movie", year: "2026", provider: "8"}, 2026);
+  assert.deepEqual(searchRequest(s), {path: "/search/movie", params: {query: "dune", include_adult: "false", page: "1", primary_release_year: "2026"}});
+  assert.equal(searchRequest(parseFilters({q: "x"}, 2026)).path, "/search/multi");
+  assert.deepEqual(ignoredInSearch(s), ["platform"]);
+  const hits = [{media_type: "movie", genre_ids: [18], release_date: "2027-03-01"}, {media_type: "movie", genre_ids: [28], release_date: "2020-01-01"},
+    {media_type: "tv", genre_ids: [18], first_air_date: null}, {media_type: "person"}];
+  assert.equal(narrow(hits, parseFilters({q: "x"}, 2026), "2026-12-20").length, 4);
+  assert.deepEqual(narrow(hits, parseFilters({q: "x", genre: "18", status: "upcoming"}, 2026), "2026-12-20"), [hits[0]]);
+  assert.deepEqual(narrow(hits, parseFilters({q: "x", type: "movie", status: "released"}, 2026), "2026-12-20"), [hits[1]]);
+});
+
+test("search pages keep people, mark them, and report page counts", async () => {
+  const { pagedFeed, isPerson } = await import("../src/lib/sources/catalog");
+  const multi = await pagedFeed("token", "/search/multi", {}, reader({total_pages: 900, total_results: 3, results: [
+    {id: 1, title: "Film", media_type: "movie", poster_path: "/a.jpg", genre_ids: [18]},
+    {id: 2, name: "Actor", media_type: "person", profile_path: "/p.jpg", known_for_department: "Acting", known_for: [{id: 1, title: "Film", poster_path: "/a.jpg"}]},
+    {id: 3, name: "Adult", media_type: "person", adult: true}, {id: 4, media_type: "person"}]}));
+  assert.deepEqual(multi.items.map(i => [i.id, isPerson(i)]), [[1, false], [2, true]]);
+  assert.equal(multi.pages, 500);
+  const people = await pagedFeed("token", "/search/person", {}, reader({results: [{id: 5, name: "Director", known_for_department: "Directing"}]}));
+  assert.equal(isPerson(people.items[0]), true);
+});
+
+test("watchlist dates keep cinemas and digital apart", async () => {
+  const { splitReleases } = await import("../src/lib/public/release");
+  const cinema = at({kind: "theatrical", precision: "day", date: "2026-12-05"});
+  const digital = at({kind: "digital", precision: "day", date: "2027-01-30"});
+  const split = splitReleases([cinema, digital, at({kind: "physical", precision: "day", date: "2027-03-01"})], "2026-12-20");
+  assert.deepEqual([split.cinema?.date, split.digital?.date, split.next?.date], ["2026-12-05", "2027-01-30", "2027-01-30"]);
+  // Nothing dated: nothing shown, rather than a guess.
+  assert.deepEqual(splitReleases([at({kind: "digital"})], "2026-12-20"), {cinema: null, digital: null, next: null});
+  const air = at({kind: "air", region: null, precision: "day", date: "2027-01-08", label: "S2 E3"});
+  assert.equal(splitReleases([air], "2026-12-20").next?.label, "S2 E3");
+});

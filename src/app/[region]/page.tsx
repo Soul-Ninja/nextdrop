@@ -70,12 +70,12 @@ export default async function Radar({params,searchParams}:Props) {
   return <main id="main" className="site-frame radar-layout">
     <Hero key={region} films={featured.slice(0,6)} today={today} zone={zone} region={region} windowLabel={windowLabel}/>
     {hot.length > 0 && <section className="home-section" aria-labelledby="trending">
-      <Head id="trending" title="Trending now" note="Most-watched movies and series on TMDB today, worldwide."/>
+      <Head id="trending" title="Trending now" note="Most-watched movies and series on TMDB today, worldwide." link={{href: `/${slug}/trending`, label: "View all"}}/>
       <TrendingRow items={hot} slug={slug}/>
     </section>}
     <div className="home-split">
       {cinema.length > 0 && <section className="home-section home-panel" aria-labelledby="theatres">
-        <Head id="theatres" title="Coming to theatres" note={`Cinema dates listed on TMDB for ${country}. Not verified.`}/>
+        <Head id="theatres" title="Coming to theatres" note={`Cinema dates listed on TMDB for ${country}. Not verified.`} link={{href: `/${slug}/theatres`, label: "View all"}}/>
         <Schedule rows={cinema} slug={slug} today={today} zone={zone}/>
       </section>}
       <section className="home-section home-panel home-watch" aria-labelledby="following-preview">
@@ -84,7 +84,7 @@ export default async function Radar({params,searchParams}:Props) {
       </section>
     </div>
     {(stream.length > 0 || streamers.length > 0) && <section className="home-section" aria-labelledby="ott">
-      <Head id="ott" title="Coming to OTT" note={`Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`}/>
+      <Head id="ott" title="Coming to OTT" note={`Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`} link={{href: `/${slug}/ott`, label: "View all"}}/>
       {streamers.length > 0 && <nav className="ott-filter" aria-label="Browse a streaming platform">
         {streamers.slice(0, 10).map(p => <Link key={p.id} href={`/${slug}/platforms/${p.id}`} className="ott-chip">{p.name}</Link>)}
         <Link href={`/${slug}/platforms`} className="ott-chip ott-all">All platforms</Link>

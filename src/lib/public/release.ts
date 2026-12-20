@@ -99,3 +99,11 @@ export function primary(list: ReleaseInfo[], today: string) {
   if (upcoming.length) return upcoming[0];
   return dated.sort((a, b) => key(b).localeCompare(key(a)))[0] ?? null;
 }
+
+// A followed title's dates in one country, kept apart by release type: cinemas, digital (paid or not yet
+// named) and the next dated event of any kind. Series have no cinema or digital split.
+export function splitReleases(list: ReleaseInfo[], today: string) {
+  const of = (kinds: ReleaseKind[]) => primary(list.filter(info => kinds.includes(info.kind)), today);
+  const cinema = of(["theatrical", "limited"]), digital = of(["digital"]);
+  return {cinema, digital, next: primary([cinema, digital, of(["tv", "air", "streaming", "premiere"])].filter(Boolean) as ReleaseInfo[], today)};
+}

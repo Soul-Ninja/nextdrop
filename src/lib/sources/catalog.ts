@@ -164,14 +164,43 @@ export function watchOptions(raw: Movie["watch/providers"], region: string): Wat
 
 // ---- Feeds for discovery surfaces -------------------------------------------------------------------------
 
-const feedCard = card.extend({backdrop_path: img.optional(), overview: text(4000).default(""), popularity: z.number().default(0), vote_count: z.int().default(0)});
+const feedCard = card.extend({backdrop_path: img.optional(), overview: text(4000).default(""), popularity: z.number().default(0), vote_count: z.int().default(0),
+  genre_ids: z.array(z.int()).max(20).catch([]).default([])});
 export type FeedCard = z.infer<typeof feedCard>;
-const feedPage = z.object({results: list(feedCard, 20)});
+const personHit = z.object({id: z.int(), name: text(200).min(1), profile_path: img, known_for_department: text(80).default(""),
+  adult: z.boolean().optional(), popularity: z.number().default(0), media_type: z.literal("person").default("person"),
+  known_for: list(card, 3)});
+export type PersonHit = z.infer<typeof personHit>;
+const feedPage = z.object({results: z.array(z.unknown()).max(100).default([]), total_pages: z.int().default(1), total_results: z.int().default(0)});
+
+// One page of a TMDB list. People are kept only where the caller asks for them (search); titles must be named.
+export async function pagedFeed(token: string, path: string, params: Record<string, string>, read = request) {
+  const page = feedPage.safeParse(await get(token, path, params, read));
+  if (!page.success) return {items: [] as (FeedCard | PersonHit)[], pages: 0, total: 0};
+  // /search/person rows carry no media_type; every other list marks people explicitly.
+  const people = path === "/search/person";
+  const items = page.data.results.flatMap((row): (FeedCard | PersonHit)[] => {
+    if (people || (row as {media_type?: unknown})?.media_type === "person") {
+      const hit = personHit.safeParse(row);
+      return hit.success && !hit.data.adult ? [hit.data] : [];
+    }
+    const title = feedCard.safeParse(row);
+    return title.success && !title.data.adult && (title.data.title || title.data.name) ? [title.data] : [];
+  }).slice(0, 20);
+  // TMDB serves at most 500 pages of any list.
+  return {items, pages: Math.min(page.data.total_pages, 500), total: page.data.total_results};
+}
 
 export async function feed(token: string, path: string, params: Record<string, string>, read = request) {
-  const raw = await get(token, path, params, read);
-  const page = feedPage.safeParse(raw);
-  return page.success ? page.data.results.filter(item => !item.adult && (item.title || item.name)) : [];
+  return (await pagedFeed(token, path, params, read)).items.filter((item): item is FeedCard => item.media_type !== "person");
+}
+
+export const isPerson = (item: FeedCard | PersonHit): item is PersonHit => item.media_type === "person";
+
+const genreList = z.object({genres: list(named, 40)});
+export async function genres(token: string, kind: "movie" | "tv", read = request) {
+  const parsed = genreList.safeParse(await get(token, `/genre/${kind}/list`, {}, read));
+  return parsed.success ? parsed.data.genres : [];
 }
 
 // A light per-film read for cards: its dates and where it streams, in one request.

@@ -9,7 +9,8 @@ import type { ReleaseInfo } from "./release";
 
 const shift = (date: string, days: number) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 const token = tmdbToken;
-const briefs = (ids: number[]) => Promise.all(ids.map(id => cached("brief:" + id, () => movieBrief(token(), id)).catch(() => null)));
+export const brief = (id: number) => cached("brief:" + id, () => movieBrief(token(), id));
+const briefs = (ids: number[]) => Promise.all(ids.map(id => brief(id).catch(() => null)));
 
 export type Dated = {card: FeedCard; release: ReleaseInfo; watch: WatchOptions};
 
@@ -22,12 +23,15 @@ function regional(brief: Brief, region: string, kinds: ReleaseInfo["kind"][], fr
 
 function toCard(brief: Brief): FeedCard {
   return {id: brief.id, title: brief.title, poster_path: brief.poster_path, backdrop_path: brief.backdrop_path, overview: brief.overview,
-    media_type: "movie", vote_average: brief.vote_average, vote_count: brief.vote_count, popularity: 0};
+    media_type: "movie", vote_average: brief.vote_average, vote_count: brief.vote_count, popularity: 0, genre_ids: brief.genres.map(g => g.id)};
 }
 
-async function datedMovies(region: string, kinds: ReleaseInfo["kind"][], types: string, from: string, to: string, limit: number, order: "asc" | "desc") {
-  const cards = await feed(token(), "/discover/movie", {region, with_release_type: types, "release_date.gte": from, "release_date.lte": to,
-    sort_by: "popularity.desc", include_adult: "false"});
+async function datedMovies(region: string, kinds: ReleaseInfo["kind"][], types: string, from: string, to: string, limit: number, order: "asc" | "desc",
+  extra: Record<string, string> = {}) {
+  const query = {region, with_release_type: types, "release_date.gte": from, "release_date.lte": to, sort_by: "popularity.desc", include_adult: "false", ...extra};
+  // Twenty results a page; longer lists read further pages.
+  const pages = await Promise.all(Array.from({length: Math.ceil((limit + 4) / 20)}, (_, i) => feed(token(), "/discover/movie", {...query, page: String(i + 1)})));
+  const cards = pages.flat().filter((card, i, all) => all.findIndex(other => other.id === card.id) === i);
   const found = await briefs(cards.slice(0, limit + 4).map(card => card.id));
   const out: Dated[] = [];
   for (const brief of found) {
@@ -51,6 +55,17 @@ export const digital = (region: string, today: string) => cached(`digital:${regi
 
 export const recent = (region: string, today: string) => cached(`recent:${region}:${today}`, () =>
   datedMovies(region, ["theatrical", "limited", "digital"], "2|3|4", shift(today, -35), today, 12, "desc"));
+
+// Full lists for the Theatres and OTT pages: up to 40 films, optionally one genre.
+const genreKey = (genre: number | null): Record<string, string> => genre ? {with_genres: String(genre)} : {};
+export const theatreList = (region: string, today: string, when: "soon" | "now", genre: number | null) =>
+  cached(`theatres-all:${region}:${today}:${when}:${genre ?? ""}`, () => when === "soon"
+    ? datedMovies(region, ["theatrical", "limited"], "2|3", shift(today, 1), shift(today, 180), 40, "asc", genreKey(genre))
+    : datedMovies(region, ["theatrical", "limited"], "2|3", shift(today, -42), today, 40, "desc", genreKey(genre)));
+export const digitalList = (region: string, today: string, when: "soon" | "new", genre: number | null) =>
+  cached(`digital-all:${region}:${today}:${when}:${genre ?? ""}`, () => when === "soon"
+    ? datedMovies(region, ["digital"], "4", shift(today, 1), shift(today, 150), 40, "asc", genreKey(genre))
+    : datedMovies(region, ["digital"], "4", shift(today, -45), today, 40, "desc", genreKey(genre)));
 
 export const services = (region: string) => cached("services:" + region, () => streamingServices(token(), region));
 

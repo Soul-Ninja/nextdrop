@@ -1,0 +1,71 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { isPerson, type FeedCard, type PersonHit } from "@/lib/sources/catalog";
+import { art } from "./title-parts";
+
+// Shared pieces of the full-list pages (Trending, Theatres, OTT, Search).
+
+export function ListHead({title, note, children}: {title: string; note: string; children?: React.ReactNode}) {
+  return <header className="list-head">
+    <h1 className="list-title">{title}</h1>
+    <p className="list-note">{note}</p>
+    {children}
+  </header>;
+}
+
+// Links that switch a view; the current one is marked for assistive tech and styled from that.
+export function Tabs({label, items}: {label: string; items: {href: string; label: string; on: boolean}[]}) {
+  return <nav className="ott-filter list-tabs" aria-label={label}>{items.map(item =>
+    <Link key={item.href} href={item.href} className="ott-chip" aria-current={item.on ? "page" : undefined}>{item.label}</Link>)}</nav>;
+}
+
+const yearOf = (card: FeedCard) => (card.release_date ?? card.first_air_date ?? "").slice(0, 4);
+
+export function ResultGrid({items, slug, ranked = 0}: {items: (FeedCard | PersonHit)[]; slug: string; ranked?: number}) {
+  return <ol className="listing-grid">{items.map((item, i) => {
+    if (isPerson(item)) return <li key={"p" + item.id}>
+      <Link href={`/${slug}/person/${item.id}`} className="poster-card person-card" aria-label={`${item.name}, ${item.known_for_department || "person"}`}>
+        {item.profile_path ? <Image src={art("w342", item.profile_path)} alt="" fill unoptimized sizes="11rem"/>
+          : <span className="person-initials" aria-hidden="true">{item.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}
+        <span className="poster-badge">Person</span>
+        <span className="poster-meta"><span className="poster-name">{item.name}</span>
+          <span className="poster-date">{[item.known_for_department, item.known_for.map(k => k.title ?? k.name).filter(Boolean)[0]].filter(Boolean).join(" · ")}</span></span>
+      </Link>
+    </li>;
+    const tv = item.media_type === "tv";
+    const name = (item.title ?? item.name)!;
+    const year = yearOf(item);
+    const rank = ranked ? ranked + i : 0;
+    return <li key={(tv ? "tv" : "m") + item.id}>
+      <Link href={`/${slug}/${tv ? "tv" : "movie"}/${item.id}`} className="poster-card"
+        aria-label={`${rank ? rank + ". " : ""}${name}${tv ? ", series" : ", movie"}${year ? ", " + year : ""}`}>
+        {item.poster_path ? <Image src={art("w342", item.poster_path)} alt="" fill unoptimized sizes="11rem"/>
+          : <span className="person-initials" aria-hidden="true">{name.slice(0, 1)}</span>}
+        <span className="poster-badge">{rank ? `#${rank} · ` : ""}{tv ? "Series" : "Movie"}</span>
+        <span className="poster-meta"><span className="poster-name">{name}</span>
+          <span className="poster-date">{[year, item.vote_count >= 20 && item.vote_average ? "★ " + item.vote_average.toFixed(1) : ""].filter(Boolean).join(" · ")}</span></span>
+      </Link>
+    </li>;
+  })}</ol>;
+}
+
+export function Pager({page, pages, href}: {page: number; pages: number; href: (page: number) => string}) {
+  if (pages <= 1) return null;
+  return <nav className="pager" aria-label="Pages">
+    {page > 1 ? <Link href={href(page - 1)} className="pill pill-line pill-sm" rel="prev"><ChevronLeft size={16} aria-hidden="true"/>Previous</Link> : <span/>}
+    <span className="pager-count">Page {page} of {pages}</span>
+    {page < pages ? <Link href={href(page + 1)} className="pill pill-line pill-sm" rel="next">Next<ChevronRight size={16} aria-hidden="true"/></Link> : <span/>}
+  </nav>;
+}
+
+// Builds a link to the same page with some query values changed; empty values are dropped and the page resets.
+export function linker(base: string, current: Record<string, string | number | null>) {
+  return (changes: Record<string, string | number | null>) => {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries({...current, page: null, ...changes}))
+      if (value !== null && value !== "" && !(key === "page" && value === 1)) query.set(key, String(value));
+    const text = query.toString();
+    return text ? `${base}?${text}` : base;
+  };
+}
