@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Clapperboard, MonitorPlay, Play, Ticket, Tv } from "lucide-react";
 import type { Card, Video, WatchOptions } from "@/lib/sources/catalog";
 import { formatRelease, type ReleaseInfo } from "@/lib/public/release";
+import { MOTN_ABOUT } from "@/lib/sources/motn";
 
 export const art = (size: string, path: string) => "https://image.tmdb.org/t/p/" + size + path;
 const year = (value?: string | null) => value?.slice(0, 4) ?? "";
@@ -80,8 +81,8 @@ function Logos({rows, kind}: {rows: {id: number; name: string; logo: string | nu
 // Where to watch, for one country. Streaming offers come from TMDB's JustWatch data; upcoming digital and
 // cinema dates come from TMDB listings and never name a platform the source did not name.
 // Series pass no theatrical/digital (undefined) and get the streaming block alone.
-export function WatchPanel({options, country, theatrical, digital, today}:
-  {options: WatchOptions; country: string; theatrical?: ReleaseInfo | null; digital?: ReleaseInfo | null; today: string}) {
+export function WatchPanel({options, country, theatrical, digital, arriving = [], today}:
+  {options: WatchOptions; country: string; theatrical?: ReleaseInfo | null; digital?: ReleaseInfo | null; arriving?: ReleaseInfo[]; today: string}) {
   const film = theatrical !== undefined;
   const inCinemas = theatrical?.date && theatrical.date <= today && theatrical.date >= shift(today, -56);
   const cinemaSoon = theatrical?.date && theatrical.date > today;
@@ -98,10 +99,20 @@ export function WatchPanel({options, country, theatrical, digital, today}:
       {options.link && <a className="watch-link" href={options.link} target="_blank" rel="noopener noreferrer">
         All watch options for {country} <ArrowUpRight size={15} aria-hidden="true"/></a>}
       <p className="watch-credit">Availability data by JustWatch via TMDB. Checked every few hours.</p>
+      {arriving.length > 0 && <div className="watch-sub watch-arriving">
+        <h4>Coming to streaming</h4>
+        <ul>{arriving.map(info => <li key={info.provider! + info.date}>
+          <strong>{info.provider}</strong> · {formatRelease(info)}{info.label ? <span className="detail-muted"> · {info.label.toLowerCase()}</span> : null}
+          {info.source.url.startsWith("https://") && info.source.url !== MOTN_ABOUT ? <> · <a className="underline" href={info.source.url} target="_blank" rel="noopener noreferrer">Open</a></> : null}
+        </li>)}</ul>
+        <p className="watch-credit">Scheduled additions from <a className="underline" href={MOTN_ABOUT} target="_blank" rel="noopener noreferrer">Streaming Availability API by Movie of the Night</a>. Listed, not verified.</p>
+      </div>}
     </div>
     {film && <div className="watch-block">
       <h3 className="watch-title"><Clapperboard aria-hidden="true"/>Coming to digital</h3>
-      {digitalSoon ? <p><strong>{formatRelease(digital!)}</strong><br/><span className="detail-muted">Digital release listed on TMDB for {country}. Platform not announced; this can mean rental, not subscription.</span></p>
+      {digitalSoon ? <p><strong>{formatRelease(digital!)}</strong><br/><span className="detail-muted">Digital release listed on TMDB for {country}. {arriving.length
+          ? "TMDB does not name the platform; see “Coming to streaming” for scheduled services."
+          : "Platform not announced; this can mean rental, not subscription."}</span></p>
         : <p className="detail-empty">No upcoming digital date listed for {country}.</p>}
     </div>}
     {film && <div className="watch-block">
@@ -110,7 +121,7 @@ export function WatchPanel({options, country, theatrical, digital, today}:
         : cinemaSoon ? <p><strong>{formatRelease(theatrical!)}</strong><br/><span className="detail-muted">Cinema date listed on TMDB for {country}.</span></p>
         : <p className="detail-empty">No current or upcoming cinema run listed for {country}.</p>}
     </div>}
-    {!any && !inCinemas && !cinemaSoon && !digitalSoon && <p className="watch-none"><Tv aria-hidden="true"/>Not currently available to watch in {country} according to TMDB and JustWatch.</p>}
+    {!any && !inCinemas && !cinemaSoon && !digitalSoon && !arriving.length && <p className="watch-none"><Tv aria-hidden="true"/>Not currently available to watch in {country} according to TMDB and JustWatch.</p>}
   </div>;
 }
 

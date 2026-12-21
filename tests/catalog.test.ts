@@ -172,3 +172,41 @@ test("watchlist dates keep cinemas and digital apart", async () => {
   const air = at({kind: "air", region: null, precision: "day", date: "2027-01-08", label: "S2 E3"});
   assert.equal(splitReleases([air], "2026-12-20").next?.label, "S2 E3");
 });
+
+test("Movie of the Night arrivals are dated in the country's calendar, validated and bounded", async () => {
+  const { upcomingArrivals, arrivalRelease } = await import("../src/lib/sources/motn");
+  const seen: string[] = [];
+  const service = {id: "netflix", name: "Netflix"};
+  const pages = [
+    {hasMore: true, nextCursor: "c1", shows: {"1": {tmdbId: "movie/10", title: "Film"}, "2": {tmdbId: "tv/20", title: "Show"}, "3": {title: "No TMDB id"}},
+      changes: [
+        // 21:00 UTC on 22 Dec is 23 Dec in India.
+        {changeType: "upcoming", itemType: "show", showId: "1", showType: "movie", service, streamingOptionType: "subscription", timestamp: Date.UTC(2026, 11, 22, 21) / 1000, link: "https://www.netflix.com/title/1"},
+        {changeType: "upcoming", itemType: "show", showId: "2", showType: "series", service: {id: "prime", name: "Prime Video"}, streamingOptionType: "addon",
+          addon: {name: "Lionsgate Play"}, timestamp: Date.UTC(2026, 11, 30, 8) / 1000, link: "javascript:alert(1)"},
+        // No exact date, no TMDB id, malformed: all dropped.
+        {changeType: "upcoming", itemType: "show", showId: "1", showType: "movie", service, streamingOptionType: "subscription"},
+        {changeType: "upcoming", itemType: "show", showId: "3", showType: "movie", service, streamingOptionType: "subscription", timestamp: 1798358400},
+        {changeType: "upcoming", itemType: "show", showId: "1", showType: "movie", service: {id: "BAD ID", name: "x"}, streamingOptionType: "subscription", timestamp: 1},
+      ]},
+    {hasMore: true, nextCursor: "c2", shows: {}, changes: []},
+    {hasMore: false, shows: {}, changes: []},
+  ];
+  const list = await upcomingArrivals("key", "IN", "Asia/Kolkata", ["netflix", "prime"], 2, async url => {
+    seen.push(url.searchParams.get("cursor") ?? "-");
+    assert.equal(url.origin + url.pathname, "https://api.movieofthenight.com/v4/changes");
+    assert.equal(url.searchParams.get("include_unknown_dates"), null);
+    return {status: 200, body: JSON.stringify(pages[seen.length - 1])};
+  });
+  assert.deepEqual(seen, ["-", "c1"], "stops at the page budget");
+  assert.deepEqual(list.map(a => [a.type, a.id, a.serviceName, a.date, a.link]), [
+    ["movie", 10, "Netflix", "2026-12-23", "https://www.netflix.com/title/1"],
+    ["tv", 20, "Lionsgate Play on Prime Video", "2026-12-30", null]]);
+  const info = arrivalRelease(list[0], "IN", "2026-12-21T00:00:00Z");
+  assert.deepEqual([info.kind, info.provider, info.precision, info.confidence, info.source.name], ["streaming", "Netflix", "day", "listed", "Movie of the Night"]);
+  // A refusal (e.g. quota spent) is one request, not retried.
+  let calls = 0;
+  await assert.rejects(upcomingArrivals("key", "IN", "Asia/Kolkata", ["netflix"], 6, async () => { calls++; return {status: 429, body: ""}; }));
+  assert.equal(calls, 1);
+  await assert.rejects(upcomingArrivals("", "IN", "Asia/Kolkata", ["netflix"], 6));
+});

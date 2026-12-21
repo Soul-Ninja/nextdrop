@@ -1,5 +1,7 @@
 import "server-only";
-import { feed, movieBrief, movieReleases, streamingServices, watchOptions, type Brief, type FeedCard, type WatchOptions } from "../sources/catalog";
+import { feed, movieBrief, movieReleases, seriesBrief, streamingServices, watchOptions, type Brief, type FeedCard, type WatchOptions } from "../sources/catalog";
+import { arrivalRelease } from "../sources/motn";
+import { arrivals } from "./arrivals";
 import { cached, tmdbToken } from "./cache";
 import type { ReleaseInfo } from "./release";
 
@@ -85,3 +87,21 @@ export const onService = (region: string, provider: number, today: string) => ca
     recent: [...tag(newMovies, "movie"), ...tag(newSeries, "tv")]
       .sort((a, b) => (b.release_date ?? b.first_air_date ?? "").localeCompare(a.release_date ?? a.first_air_date ?? "")).slice(0, 16)};
 });
+
+// Titles scheduled to join a named streaming service (Movie of the Night), soonest first, with TMDB artwork.
+// A title TMDB cannot describe is left out rather than shown without a poster or name.
+const none: WatchOptions = {link: null, stream: [], rent: [], buy: []};
+export async function arrivalCards(region: string, today: string, limit: number, service?: string) {
+  const list = (await arrivals(region, today)).filter(item => !service || item.service === service).slice(0, limit);
+  const checkedAt = new Date().toISOString();
+  const rows = await Promise.all(list.map(async (item): Promise<Dated | null> => {
+    const info = await (item.type === "movie" ? brief(item.id) : cached("tvbrief:" + item.id, () => seriesBrief(token(), item.id))).catch(() => null);
+    if (!info?.poster_path) return null;
+    const title = "title" in info ? info.title : info.name;
+    return {card: {id: info.id, title: item.type === "movie" ? title : undefined, name: item.type === "tv" ? title : undefined,
+      poster_path: info.poster_path, backdrop_path: info.backdrop_path, overview: info.overview, media_type: item.type,
+      vote_average: info.vote_average, vote_count: info.vote_count, popularity: 0, genre_ids: info.genres.map(g => g.id)},
+      release: arrivalRelease(item, region, checkedAt), watch: none};
+  }));
+  return rows.filter((row): row is Dated => row !== null);
+}

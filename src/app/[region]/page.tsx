@@ -1,7 +1,7 @@
 import { Hero } from "@/components/public/hero";
 import { DigitalStrip, Head, PlatformTiles, RecentRow, Schedule, TrendingRow } from "@/components/public/sections";
 import { WatchlistPreview } from "@/components/public/follow";
-import { digital, recent, services, theatres, trending } from "@/lib/public/feeds";
+import { arrivalCards, digital, recent, services, theatres, trending } from "@/lib/public/feeds";
 import { calendarZone } from "@/lib/public/calendar";
 import { todayIn } from "@/lib/public/release";
 import { regionCode } from "@/lib/public/region";
@@ -41,7 +41,7 @@ export default async function Radar({params,searchParams}:Props) {
   const zone = calendarZone(region);
   const today = todayIn(zone);
   const country = countryNames.of(region) ?? region;
-  const [featured,board,news,options,found,catalog,hot,cinema,stream,fresh,streamers] = await Promise.all([
+  const [featured,board,news,options,found,catalog,hot,cinema,dated,fresh,streamers,arriving] = await Promise.all([
     upcoming(region,range.from).catch(()=>[]),
     releases(q,{...range,provider}).catch(()=>null),
     updates({region,limit:8,cursor:offset(filters.updates)}).catch(()=>null),
@@ -53,7 +53,10 @@ export default async function Radar({params,searchParams}:Props) {
     digital(region,today).catch(()=>[]),
     recent(region,today).catch(()=>[]),
     services(region).catch(()=>[]),
+    arrivalCards(region,today,10).catch(()=>[]),
   ]);
+  // Named-platform arrivals lead when Movie of the Night has them; otherwise TMDB's unnamed digital dates.
+  const stream = arriving.length ? arriving : dated;
   const windowLabel = [range.from,range.to].map(date=>new Intl.DateTimeFormat("en",{
     timeZone:"UTC",day:"numeric",month:"short",year:"numeric",
   }).format(new Date(date))).join(" – ");
@@ -84,7 +87,8 @@ export default async function Radar({params,searchParams}:Props) {
       </section>
     </div>
     {(stream.length > 0 || streamers.length > 0) && <section className="home-section" aria-labelledby="ott">
-      <Head id="ott" title="Coming to OTT" note={`Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`} link={{href: `/${slug}/ott`, label: "View all"}}/>
+      <Head id="ott" title="Coming to OTT" note={arriving.length ? `Titles scheduled to join a streaming service in ${country}, from Movie of the Night. Listed, not verified.`
+        : `Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`} link={{href: `/${slug}/ott`, label: "View all"}}/>
       {streamers.length > 0 && <nav className="ott-filter" aria-label="Browse a streaming platform">
         {streamers.slice(0, 10).map(p => <Link key={p.id} href={`/${slug}/platforms/${p.id}`} className="ott-chip">{p.name}</Link>)}
         <Link href={`/${slug}/platforms`} className="ott-chip ott-all">All platforms</Link>

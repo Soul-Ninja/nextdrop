@@ -12,6 +12,7 @@ import { countryNames } from "@/lib/public/domain";
 import { regionCode } from "@/lib/public/region";
 import { formatDay, formatRelease, kindLabel, primary, todayIn, type ReleaseInfo } from "@/lib/public/release";
 import { publicMetadata } from "@/lib/public/seo";
+import { arrivalsFor } from "@/lib/public/arrivals";
 import { keyCrew, movieReleases, trailer, watchOptions, youtube } from "@/lib/sources/catalog";
 
 type Props = {params: Promise<{region: string; id: string}>};
@@ -54,7 +55,10 @@ export default async function MoviePage(props: Props) {
   const digital = pick(["digital"], local);
   // Without a local date, the earliest wide cinema date anywhere, named by country.
   const worldwide = theatrical ? null : primary(all.filter(info => info.kind === "theatrical"), today);
-  const headline = theatrical ?? digital ?? worldwide;
+  const arriving = await arrivalsFor(code, today, "movie", movie.id).catch(() => []);
+  // The soonest upcoming local release (cinema, digital or a named streaming arrival), else the latest one.
+  // Arrivals come first so a same-day tie shows the release that names its platform.
+  const headline = primary([...arriving, theatrical, digital].filter((info): info is ReleaseInfo => info !== null), today) ?? worldwide;
   const video = trailer(movie.videos.results);
   const options = watchOptions(movie["watch/providers"], code);
   const crew = keyCrew(movie.credits.crew);
@@ -77,7 +81,7 @@ export default async function MoviePage(props: Props) {
           <p className="title-meta">{meta.join("  ·  ")}{movie.vote_count >= 20 && <span className="title-rating">★ {movie.vote_average.toFixed(1)} <small>TMDB · {movie.vote_count.toLocaleString("en-IN")} votes</small></span>}</p>
           {headline && <div className="title-release">
             <ReleaseCountdown info={headline} today={today} zone={zone}/>
-            <p className="title-date">{kindLabel[headline.kind]} · {where} · <time dateTime={headline.date ?? undefined}>{formatRelease(headline)}</time>
+            <p className="title-date">{headline.kind === "streaming" ? `Streaming on ${headline.provider}` : kindLabel[headline.kind]} · {where} · <time dateTime={headline.date ?? undefined}>{formatRelease(headline)}</time>
               {!theatrical && worldwide && <span className="detail-muted"> · No {country} cinema date listed yet</span>}</p>
           </div>}
           {movie.tagline && <p className="title-tagline">{movie.tagline}</p>}
@@ -94,7 +98,7 @@ export default async function MoviePage(props: Props) {
 
     <div className="site-frame title-body">
       <Section id="watch" title={`Where to watch in ${country}`}>
-        <WatchPanel options={options} country={country} theatrical={theatrical} digital={digital} today={today}/>
+        <WatchPanel options={options} country={country} theatrical={theatrical} digital={digital} arriving={arriving} today={today}/>
       </Section>
       <Section id="cast" title="Cast and characters"><CastRow cast={cast} slug={region}/></Section>
       {crew.length > 0 && <Section id="crew" title="Crew"><CrewGrid crew={crew} slug={region}/></Section>}

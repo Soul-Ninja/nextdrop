@@ -621,3 +621,8 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   .follow-row { grid-template-columns: 3.25rem minmax(0, 1fr); }
   .follow-when { grid-column: 2; justify-content: space-between; }
 }
+
+/* ---- Named-platform arrivals (Movie of the Night) */
+.wide-platform.wide-named { color: var(--red-hi); }
+.watch-arriving { margin-top: .4rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.watch-arriving ul { display: grid; gap: .35rem; font-size: .92rem; }

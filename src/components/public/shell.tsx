@@ -34,6 +34,7 @@ export function Footer() {
     <div className="site-frame py-7 text-sm text-muted-foreground">
       This product uses the TMDB API but is not endorsed or certified by TMDB.
       {" "}Provider data via <a className="underline" href="https://www.justwatch.com/">JustWatch</a>.
+      {" "}Upcoming streaming availability information provided by <a className="underline" href="https://www.movieofthenight.com/about/api">Streaming Availability API by Movie of the Night</a>.
     </div>
   </footer>;
 }

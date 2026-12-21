@@ -12,6 +12,7 @@ import { countryNames } from "@/lib/public/domain";
 import { regionCode } from "@/lib/public/region";
 import { formatDay, formatRelease, primary, todayIn } from "@/lib/public/release";
 import { publicMetadata } from "@/lib/public/seo";
+import { arrivalsFor } from "@/lib/public/arrivals";
 import { seriesReleases, trailer, watchOptions, youtube } from "@/lib/sources/catalog";
 
 type Props = {params: Promise<{region: string; id: string}>};
@@ -46,7 +47,8 @@ export default async function SeriesPage(props: Props) {
   const today = todayIn(zone);
   const releases = seriesReleases(show, new Date().toISOString());
   const next = releases.find(info => info.kind === "air") ?? null;
-  const headline = next ?? primary(releases, today);
+  const arriving = await arrivalsFor(code, today, "tv", show.id).catch(() => []);
+  const headline = (next || arriving.length ? primary([...(next ? [next] : []), ...arriving], today) : null) ?? primary(releases, today);
   const video = trailer(show.videos.results);
   const options = watchOptions(show["watch/providers"], code);
   const cast = [...show.aggregate_credits.cast].sort((a, b) => a.order - b.order).map(member => ({
@@ -83,7 +85,7 @@ export default async function SeriesPage(props: Props) {
           <p className="title-meta">{meta.join("  ·  ")}{show.vote_count >= 20 && <span className="title-rating">★ {show.vote_average.toFixed(1)} <small>TMDB · {show.vote_count.toLocaleString("en-IN")} votes</small></span>}</p>
           {headline && <div className="title-release">
             <ReleaseCountdown info={headline} today={today} zone={zone}/>
-            <p className="title-date">{next ? `Next episode · ${next.label}` : headline.label} · <time dateTime={headline.date ?? undefined}>{formatRelease(headline)}</time>
+            <p className="title-date">{headline.kind === "streaming" ? `Streaming on ${headline.provider}` : headline === next ? `Next episode · ${next.label}` : headline.label} · <time dateTime={headline.date ?? undefined}>{formatRelease(headline)}</time>
               {next && show.next_episode_to_air?.name ? <span className="detail-muted"> · “{show.next_episode_to_air.name}”</span> : null}</p>
           </div>}
           {show.overview && <p className="title-overview">{show.overview}</p>}
@@ -98,7 +100,7 @@ export default async function SeriesPage(props: Props) {
     </article>
 
     <div className="site-frame title-body">
-      <Section id="watch" title={`Where to watch in ${country}`}><WatchPanel options={options} country={country} today={today}/></Section>
+      <Section id="watch" title={`Where to watch in ${country}`}><WatchPanel options={options} country={country} arriving={arriving} today={today}/></Section>
       {seasons.length > 0 && <Section id="seasons" title="Seasons" aside={<span className="detail-muted">{show.number_of_episodes} episodes in all</span>}>
         <ul className="season-row">{seasons.map(season => {
           const upcoming = !season.air_date || season.air_date > today;

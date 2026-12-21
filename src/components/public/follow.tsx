@@ -74,7 +74,7 @@ export function FollowButton({item}: {item: Omit<Followed, "savedAt">}) {
   </>;
 }
 
-type Fresh = {type: "movie" | "tv"; id: number; cinema: ReleaseInfo | null; digital: ReleaseInfo | null; next: ReleaseInfo | null;
+type Fresh = {type: "movie" | "tv"; id: number; cinema: ReleaseInfo | null; digital: ReleaseInfo | null; next: ReleaseInfo | null; arriving: ReleaseInfo | null;
   streaming: {name: string; logo: string | null}[]};
 type View = "all" | "cinema" | "ott" | "tv";
 type Sort = "date" | "added" | "title";
@@ -94,7 +94,7 @@ function useFresh(region: string, rows: Followed[]) {
       .then(reply => reply.ok ? reply.json() : Promise.reject(new Error(String(reply.status))))
       .then((data: {states?: unknown}) => setState({ids, failed: false, fresh: Array.isArray(data.states)
         ? (data.states as Fresh[]).filter(s => (s.type === "movie" || s.type === "tv") && Number.isInteger(s.id) &&
-          [s.cinema, s.digital, s.next].every(validRelease) && Array.isArray(s.streaming)) : []}))
+          [s.cinema, s.digital, s.next, s.arriving ?? null].every(validRelease) && Array.isArray(s.streaming)) : []}))
       .catch(() => { if (!abort.signal.aborted) setState({ids, fresh: null, failed: true}); });
     return () => abort.abort();
   }, [region, ids]);
@@ -127,7 +127,8 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
   if (!rows.length) return <p className="detail-empty follow-empty">Nothing followed yet. Use “Add to watchlist” on any movie or series page.</p>;
 
   const isCinema = (row: Followed) => row.type === "movie" && !!(latest(row)?.cinema ?? (["theatrical", "limited"].includes(row.release?.kind ?? "") && row.release));
-  const isOtt = (row: Followed) => row.type === "movie" && !!(latest(row)?.digital || latest(row)?.streaming.length || row.release?.kind === "digital");
+  const isOtt = (row: Followed) => row.type === "movie" && !!(latest(row)?.digital || latest(row)?.arriving || latest(row)?.streaming.length ||
+    ["digital", "streaming"].includes(row.release?.kind ?? ""));
   const shown = rows.filter(row => view === "all" || (view === "tv" ? row.type === "tv" : view === "cinema" ? isCinema(row) : isOtt(row)));
   // Upcoming soonest first, then released newest first, then titles with no date.
   const rank = (row: Followed) => {
@@ -165,8 +166,12 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
       if (row.type === "movie" && f) {
         if (f.cinema) lines.push(["Cinemas", formatRelease(f.cinema, "short")]);
         if (f.digital) lines.push(["Digital", formatRelease(f.digital, "short")]);
+        if (f.arriving) lines.push([`Coming to ${f.arriving.provider}`, formatRelease(f.arriving, "short")]);
         if (f.streaming.length) lines.push(["Streaming now", f.streaming.slice(0, 3).map(p => p.name).join(", ")]);
-      } else if (row.type === "tv" && f?.streaming.length) lines.push(["Streaming on", f.streaming.slice(0, 3).map(p => p.name).join(", ")]);
+      } else if (row.type === "tv" && f) {
+        if (f.arriving) lines.push([`Coming to ${f.arriving.provider}`, formatRelease(f.arriving, "short")]);
+        if (f.streaming.length) lines.push(["Streaming on", f.streaming.slice(0, 3).map(p => p.name).join(", ")]);
+      }
       return <li key={row.type + row.id} className="follow-row">
         <Link href={href} className="follow-poster" aria-label={row.title}>
           {row.poster ? <Image src={"https://image.tmdb.org/t/p/w185" + row.poster} alt="" fill unoptimized sizes="4.5rem"/> : null}
@@ -175,7 +180,7 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
           <Link href={href} className="follow-name">{row.title}</Link>
           <span className="follow-meta">{row.type === "tv" ? "Series" : "Movie"}{next ? ` · ${kindLabel[next.kind]}${next.label ? " · " + next.label : ""} · ${formatRelease(next, "short")}` : " · Date to be announced"}</span>
           {lines.length > 0 && <dl className="follow-dates">{lines.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
-          {row.type === "movie" && f && !f.cinema && !f.digital && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed on TMDB yet.</span>}
+          {row.type === "movie" && f && !f.cinema && !f.digital && !f.arriving && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed on TMDB yet.</span>}
         </div>
         <div className="follow-when">{next && <ReleaseCountdown info={next} today={today} zone={zone} size="sm" note={false}/>}
           <button type="button" className="follow-remove" onClick={() => setError(!writeFollowed(all.filter(item => !(item.type === row.type && item.id === row.id && item.region === row.region))))}

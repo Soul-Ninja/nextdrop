@@ -58,8 +58,9 @@ export function DigitalStrip({rows, slug, today, zone, grid = false}: {rows: Dat
       <span className="wide-art">{(card.backdrop_path || card.poster_path) && <Image src={art("w780", (card.backdrop_path ?? card.poster_path)!)} alt="" fill unoptimized sizes="22rem"/>}
         <span className="wide-chip"><ReleaseCountdown info={release} today={today} zone={zone} size="sm" note={false}/></span></span>
       <span className="wide-name">{titleOf(card)}</span>
-      <span className="wide-meta">{kindLabel[release.kind]} · {formatDay(release.date)}</span>
-      <span className="wide-platform">{release.provider ?? (watch.stream[0] ? `Streams on ${watch.stream[0].name} now` : "Platform not announced")}</span>
+      <span className="wide-meta">{release.kind === "streaming" ? release.label ?? "Streaming" : kindLabel[release.kind]} · {formatDay(release.date)}</span>
+      <span className={"wide-platform" + (release.provider ? " wide-named" : "")}>{release.provider ? `Coming to ${release.provider}`
+        : watch.stream[0] ? `Streams on ${watch.stream[0].name} now` : "Platform not announced"}</span>
     </Link>
   </li>)}</ul>;
 }

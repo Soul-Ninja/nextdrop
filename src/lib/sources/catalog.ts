@@ -213,6 +213,12 @@ export type Brief = z.infer<typeof briefSchema>;
 export const movieBrief = async (token: string, id: number, read = request) =>
   parse(briefSchema, await get(token, "/movie/" + id, {append_to_response: "release_dates,watch/providers"}, read));
 
+// The same light read for a series card.
+const tvBriefSchema = z.object({id: z.int(), name: text(300).min(1), poster_path: img, backdrop_path: img, overview: text(4000).default(""),
+  adult: z.boolean().optional(), vote_average: z.number().default(0), vote_count: z.int().default(0), genres: list(named, 8)});
+export const seriesBrief = async (token: string, id: number, read = request) =>
+  parse(tvBriefSchema, await get(token, "/tv/" + id, {}, read));
+
 const providerListSchema = z.object({results: list(z.object({provider_id: z.int(), provider_name: text(120), logo_path: img,
   display_priorities: z.record(z.string(), z.int()).default({})}), 400)});
 // Stores and catalogue aggregators sell or index titles rather than stream a subscription catalogue.

@@ -9,8 +9,11 @@ export function publicAddress(address: string) {
 
 export type Reply = { status: number; body: string; etag?: string; modified?: string; retry?: string };
 
+// The only hosts this server reads: TMDB and Movie of the Night's Streaming Availability API.
+const ORIGINS = new Set(["https://api.themoviedb.org", "https://api.movieofthenight.com"]);
+
 export function request(url: URL, headers: Record<string, string>): Promise<Reply> {
-  if (url.origin !== "https://api.themoviedb.org" || url.username || url.password)
+  if (!ORIGINS.has(url.origin) || url.username || url.password)
     throw new Error("blocked endpoint");
 
   return new Promise((resolve, reject) => {
