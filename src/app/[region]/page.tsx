@@ -59,7 +59,7 @@ export default async function Radar({params,searchParams}:Props) {
       <TrendingRow items={hot} slug={slug}/>
     </section>}
     {Boolean(board?.items.length) && <section className="home-section" aria-labelledby="weekly">
-      <Head id="weekly" title="This week" note={`Releases in ${country} from the NextDrop record, ${windowLabel}. Reported means a listing without official confirmation.`}/>
+      <Head id="weekly" title="This week"/>
       <WeekStrip rows={board!.items} posters={art} slug={slug} from={range.from} today={today}/>
     </section>}
     {cinema.length > 0 && <section className="home-section" aria-labelledby="theatres">
