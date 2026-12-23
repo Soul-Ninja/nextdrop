@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Globe2 } from "lucide-react";
 import { PrimaryNav } from "./nav";
+import { HeaderSearch, RegionPicker } from "./header-tools";
 import { countryCodes } from "@/lib/domain/countries";
 import { countryNames } from "@/lib/public/domain";
-import { chooseRegion } from "@/app/region-actions";
 
 export function Header({region}: {region:string}) {
   const root = "/" + region.toLowerCase();
@@ -18,13 +17,8 @@ export function Header({region}: {region:string}) {
         </svg>NextDrop
       </Link>
       <PrimaryNav root={root}/>
-      <form action={chooseRegion} className="region-form">
-        <Globe2 aria-hidden="true" className="region-globe"/>
-        <select aria-label="Country" name="region" defaultValue={region} className="region-select">
-          {countryCodes.map(id=><option key={id} value={id}>{countryNames.of(id)}</option>)}
-        </select>
-        <button type="submit" className="pill pill-line pill-sm">Apply</button>
-      </form>
+      <HeaderSearch root={root}/>
+      <RegionPicker region={region} countries={countryCodes.map(id => ({id, name: countryNames.of(id) ?? id}))}/>
     </div>
   </header>;
 }

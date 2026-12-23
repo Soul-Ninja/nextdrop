@@ -1,7 +1,7 @@
 import { Hero } from "@/components/public/hero";
-import { DigitalStrip, Head, PlatformTiles, RecentRow, Schedule, TrendingRow } from "@/components/public/sections";
+import { DigitalStrip, Head, MonthRow, PlatformTiles, RecentRow, TrendingRow } from "@/components/public/sections";
 import { WatchlistPreview } from "@/components/public/follow";
-import { arrivalCards, digital, recent, services, theatres, trending } from "@/lib/public/feeds";
+import { arrivalCards, digital, recent, services, theatreList, trending } from "@/lib/public/feeds";
 import { calendarZone } from "@/lib/public/calendar";
 import { todayIn } from "@/lib/public/release";
 import { regionCode } from "@/lib/public/region";
@@ -49,7 +49,7 @@ export default async function Radar({params,searchParams}:Props) {
     term ? titles({region,limit:12,cursor:offset(filters.search)},term).catch(()=>null) : null,
     regionalSeo(region,offset(filters.movies)).catch(()=>null),
     trending().catch(()=>[]),
-    theatres(region,today).catch(()=>[]),
+    theatreList(region,today,"soon",null).catch(()=>[]),
     digital(region,today).catch(()=>[]),
     recent(region,today).catch(()=>[]),
     services(region).catch(()=>[]),
@@ -76,16 +76,10 @@ export default async function Radar({params,searchParams}:Props) {
       <Head id="trending" title="Trending now" note="Most-watched movies and series on TMDB today, worldwide." link={{href: `/${slug}/trending`, label: "View all"}}/>
       <TrendingRow items={hot} slug={slug}/>
     </section>}
-    <div className="home-split">
-      {cinema.length > 0 && <section className="home-section home-panel" aria-labelledby="theatres">
-        <Head id="theatres" title="Coming to theatres" note={`Cinema dates listed on TMDB for ${country}. Not verified.`} link={{href: `/${slug}/theatres`, label: "View all"}}/>
-        <Schedule rows={cinema} slug={slug} today={today} zone={zone}/>
-      </section>}
-      <section className="home-section home-panel home-watch" aria-labelledby="following-preview">
-        <Head id="following-preview" title="Your watchlist" link={{href: `/${slug}/watchlist`, label: "Open"}}/>
-        <WatchlistPreview region={region} zone={zone} today={today}/>
-      </section>
-    </div>
+    {cinema.length > 0 && <section className="home-section" aria-labelledby="theatres">
+      <Head id="theatres" title="Coming to theatres" note={`Cinema dates listed on TMDB for ${country}, by month. Not verified.`} link={{href: `/${slug}/theatres`, label: "View all"}}/>
+      <MonthRow rows={cinema} slug={slug} today={today} zone={zone}/>
+    </section>}
     {(stream.length > 0 || streamers.length > 0) && <section className="home-section" aria-labelledby="ott">
       <Head id="ott" title="Coming to OTT" note={arriving.length ? `Titles scheduled to join a streaming service in ${country}, from Movie of the Night. Listed, not verified.`
         : `Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`} link={{href: `/${slug}/ott`, label: "View all"}}/>
@@ -96,6 +90,10 @@ export default async function Radar({params,searchParams}:Props) {
       {stream.length > 0 ? <DigitalStrip rows={stream} slug={slug} today={today} zone={zone}/>
         : <p className="home-note">No upcoming digital dates listed for {country} right now.</p>}
     </section>}
+    <section className="home-section home-watch" aria-labelledby="following-preview">
+      <Head id="following-preview" title="Your watchlist" link={{href: `/${slug}/watchlist`, label: "Open"}}/>
+      <WatchlistPreview region={region} zone={zone} today={today}/>
+    </section>
     {fresh.length > 0 && <section className="home-section" aria-labelledby="recent">
       <Head id="recent" title="Recently released" note={`Released in ${country} in the last five weeks, with where each one streams now.`}/>
       <RecentRow rows={fresh} slug={slug} country={country}/>

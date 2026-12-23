@@ -210,3 +210,10 @@ test("Movie of the Night arrivals are dated in the country's calendar, validated
   assert.equal(calls, 1);
   await assert.rejects(upcomingArrivals("", "IN", "Asia/Kolkata", ["netflix"], 6));
 });
+
+test("release-day clocks count to midnight in the visitor's zone", async () => {
+  const { dayStart } = await import("../src/lib/public/release");
+  assert.equal(new Date(dayStart("2026-12-24", "Asia/Kolkata")).toISOString(), "2026-12-23T18:30:00.000Z");
+  assert.equal(new Date(dayStart("2027-03-28", "Europe/Paris")).toISOString(), "2027-03-27T23:00:00.000Z"); // DST starts that day
+  assert.equal(new Date(dayStart("2027-07-04", "America/New_York")).toISOString(), "2027-07-04T04:00:00.000Z");
+});

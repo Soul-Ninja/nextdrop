@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { arrivals } from "@/lib/public/arrivals";
 import { calendarZone } from "@/lib/public/calendar";
-import { digital, recent, services, theatres, trending } from "@/lib/public/feeds";
+import { digital, recent, services, theatreList, trending } from "@/lib/public/feeds";
 import { sitemapPages } from "@/lib/public/read";
 import { todayIn } from "@/lib/public/release";
 import { moviePath, radarPath, siteOrigin } from "@/lib/public/seo";
@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const root = radarPath(INDEXED);
   const today = todayIn(calendarZone(INDEXED));
   const [hot, cinema, stream, fresh, coming, streamers, verified] = await Promise.all([
-    trending().catch(() => []), theatres(INDEXED, today).catch(() => []), digital(INDEXED, today).catch(() => []),
+    trending().catch(() => []), theatreList(INDEXED, today, "soon", null).catch(() => []), digital(INDEXED, today).catch(() => []),
     recent(INDEXED, today).catch(() => []), arrivals(INDEXED, today).catch(() => []), services(INDEXED).catch(() => []),
     process.env.READER_DATABASE_URL ? sitemapPages().catch(() => []) : [],
   ]);

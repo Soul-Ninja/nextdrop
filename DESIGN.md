@@ -110,6 +110,9 @@ Large soft radii: 28px panels, 22px posters, 16px glyphs, full pills for every b
 - **Homepage sections**: each has its own shape. Trending: ranked posters with outline numerals (crimson for #1). Theatres: a schedule grouped by month (date block, thumbnail, title, day chip) in a panel beside the watchlist preview. Coming to OTT: platform chips over wide 16:9 backdrop cards with a day chip and the platform line. Recently released: posters with streaming logos. Platforms: logo tiles. Section heads are uppercase display with a one-line source note and an optional "View" link.
 - **List pages** (Trending, Theatres, OTT releases, Search): an uppercase display title with a one-line source note, then view and filter chips (`.ott-chip`, current one marked with `aria-current` or `aria-pressed` and tinted crimson), then a poster grid, schedule or wide-card grid. Search uses labelled selects on `ink` in an auto-fill grid with one crimson submit. Paging is an outline Previous/Next pair around "Page N of M".
 - **Watchlist rows**: cinema, digital and streaming-now dates in a small inline definition list under the title; All/Cinemas/OTT/Series chips with counts and a sort select above the list; one quiet status line saying whether dates were refreshed.
+- **Header**: wordmark, compact uppercase nav (Discover, Trending, Theatres, OTT, Platforms, Watchlist), a pill search with a "/" key hint that widens and takes the crimson halo on focus, and a country picker that applies on change (no Apply button).
+- **Theatres month row**: one horizontal row of month cards on `stage`: uppercase month with year, film count, a fan of up to five tilted posters that straightens on hover, the first film with its day chip, and the next titles. Each card links to that month on /theatres.
+- **Hero clock**: release-day countdown as large condensed digits with mute colons and `red-hi` unit labels, no boxes, followed by a small "Until release day begins · 00:00 IST" basis line.
 - **Countdown (`ReleaseCountdown`)**: one component. Clock cells (Days/Hrs/Min/Sec) only for an official time; condensed whole-day digits with a crimson unit for a date; `~` digits and "until window" for a month or year estimate; a small "Released" badge after release. Always followed by its confidence note. Compact chips (`.count-chip`) on cards and the watchlist.
 - **Pills**: crimson primary (`red-fill`) with a tinted shadow that lifts on hover; outline with a 1px translucent off-white border that brightens on hover. Only one crimson pill per group.
 - **Round arrows**: 44px outline pair; crimson edge and icon on hover.
@@ -119,7 +122,7 @@ Large soft radii: 28px panels, 22px posters, 16px glyphs, full pills for every b
 
 ## Do's and Don'ts
 - Do label every date with its country and source; a TMDB listing is never shown as a verified NextDrop record.
-- Do count whole days for date-only releases. Don't show hours, minutes or a ticking clock unless a confirmed timestamp exists.
+- Do count whole days for date-only releases in chips; large countdowns tick to the start of the release day in the visitor's zone, labelled as such. Don't show hours, minutes or a ticking clock unless a confirmed timestamp exists.
 - Do keep crimson as an accent: the primary action, active states and small markers. Don't paint fields, headers or whole cards red, and don't use it for body text or for status meaning "confirmed".
 - Don't add kicker labels above headings or gradient text.
 - Don't use system display faces; Saira and the Michroma wordmark are self-hosted through Fontsource.

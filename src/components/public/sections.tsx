@@ -37,7 +37,7 @@ export function TrendingRow({items, slug}: {items: FeedCard[]; slug: string}) {
 export function Schedule({rows, slug, today, zone}: {rows: Dated[]; slug: string; today: string; zone: string}) {
   const months = new Map<string, Dated[]>();
   for (const row of rows) { const key = row.release.date!.slice(0, 7); months.set(key, [...(months.get(key) ?? []), row]); }
-  return <div className="schedule">{[...months].map(([month, list]) => <section key={month} className="schedule-month" aria-label={MONTH_LONG.format(new Date(month + "-01"))}>
+  return <div className="schedule">{[...months].map(([month, list]) => <section key={month} id={"m-" + month} className="schedule-month" aria-label={MONTH_LONG.format(new Date(month + "-01"))}>
     <h3 className="schedule-label">{MONTH_LONG.format(new Date(month + "-01"))}</h3>
     <ul>{list.map(({card, release}) => <li key={card.id}>
       <Link href={href(slug, card)} className="schedule-row">
@@ -49,6 +49,32 @@ export function Schedule({rows, slug, today, zone}: {rows: Dated[]; slug: string
       </Link>
     </li>)}</ul>
   </section>)}</div>;
+}
+
+// One row of month cards for the next cinema months: the count of films listed, a fan of posters, the first
+// date's countdown and the lead titles. Each card opens that month on the Theatres page.
+export function MonthRow({rows, slug, today, zone}: {rows: Dated[]; slug: string; today: string; zone: string}) {
+  const months = new Map<string, Dated[]>();
+  for (const row of [...rows].sort((a, b) => a.release.date!.localeCompare(b.release.date!))) {
+    const key = row.release.date!.slice(0, 7);
+    months.set(key, [...(months.get(key) ?? []), row]);
+  }
+  return <ul className="month-row">{[...months].slice(0, 6).map(([month, list]) => {
+    const first = list[0];
+    const name = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "long"}).format(new Date(month + "-01"));
+    return <li key={month}>
+      <Link href={`/${slug}/theatres#m-${month}`} className="month-card" aria-label={`${MONTH_LONG.format(new Date(month + "-01"))}: ${list.length} ${list.length === 1 ? "film" : "films"} listed, first ${titleOf(first.card)} on ${formatDay(first.release.date)}`}>
+        <span className="month-head"><span className="month-name">{name}<small>{month.slice(0, 4)}</small></span>
+          <span className="month-count"><b>{list.length}</b> {list.length === 1 ? "film" : "films"}</span></span>
+        <span className="month-fan" aria-hidden="true">{list.slice(0, 5).map((row, i) => row.card.poster_path &&
+          <span key={row.card.id} className="month-poster" style={{"--i": i} as React.CSSProperties}>
+            <Image src={art("w154", row.card.poster_path)} alt="" fill unoptimized sizes="4.5rem"/></span>)}</span>
+        <span className="month-next"><span className="month-first">{titleOf(first.card)}<small>{formatDay(first.release.date)}</small></span>
+          <ReleaseCountdown info={first.release} today={today} zone={zone} size="sm" note={false}/></span>
+        {list.length > 1 && <span className="month-titles">{list.slice(1, 4).map(row => titleOf(row.card)).join(" · ")}</span>}
+      </Link>
+    </li>;
+  })}</ul>;
 }
 
 // Wide backdrop cards for digital arrivals; the platform is named only when a source names it.

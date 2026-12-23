@@ -107,3 +107,20 @@ export function splitReleases(list: ReleaseInfo[], today: string) {
   const cinema = of(["theatrical", "limited"]), digital = of(["digital"]);
   return {cinema, digital, next: primary([cinema, digital, of(["tv", "air", "streaming", "premiere"])].filter(Boolean) as ReleaseInfo[], today)};
 }
+
+// The instant a calendar day begins in a time zone (e.g. 00:00 IST), for counting down to a release day
+// whose show time is not announced. Two passes settle the zone offset across a DST change.
+export function dayStart(date: string, zone: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  const offset = (at: number) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit"}).formatToParts(new Date(at)).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - at;
+  };
+  const guess = Date.UTC(y, m - 1, d);
+  const first = guess - offset(guess);
+  return guess - offset(first);
+}
+
+export const zoneName = (zone: string) =>
+  new Intl.DateTimeFormat("en-IN", {timeZone: zone, timeZoneName: "short"}).formatToParts(new Date()).find(p => p.type === "timeZoneName")?.value ?? zone;
