@@ -30,8 +30,12 @@ test("crawler sees consistent metadata, canonical URLs and verified structured d
   }
   const allowed = ["/in","/in/titles/"+id,"/in/titles/"+evening,"/ca/titles/"+id];
   const xml = await (await get("/sitemap.xml")).text();
-  assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort(),
-    allowed.map(path=>canonical+path).sort());
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  // Verified pages, plus India's discovery pages and the titles and platforms they list; nothing else.
+  for (const path of [...allowed,"/in/trending","/in/theatres","/in/ott","/in/platforms"]) assert.ok(locs.includes(canonical+path),path);
+  assert.ok(locs.every(loc=>allowed.includes(loc.slice(canonical.length)) ||
+    /^\/in(\/(trending|theatres|ott|platforms)|\/platforms\/\d+|\/(movie|tv)\/\d+)?$/.test(loc.slice(canonical.length))),"unexpected sitemap URL");
+  assert.equal(new Set(locs).size,locs.length);
   const robots = await (await get("/robots.txt")).text();
   assert.match(robots,/Sitemap: https:\/\/nextdrop\.example\/sitemap\.xml/);
   for (const path of allowed) {

@@ -1,15 +1,15 @@
 import { ListHead, Pager, ResultGrid, Tabs, linker } from "@/components/public/browse-parts";
 import { trendingPage } from "@/lib/public/browse";
 import { regionCode } from "@/lib/public/region";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
 export async function generateMetadata({params}: Props) {
   const {region} = await params;
-  regionCode(region);
-  return publicMetadata(`/${region}/trending`, "Trending movies and series", "What the world is watching on TMDB today and this week.", false);
+  const code = regionCode(region);
+  return publicMetadata(`/${region}/trending`, "Trending movies and series", "What the world is watching on TMDB today and this week.", indexedRegion(code));
 }
 
 export default async function Trending({params, searchParams}: Props) {

@@ -8,7 +8,7 @@ import { countryNames } from "@/lib/public/domain";
 import { onService, services } from "@/lib/public/feeds";
 import { regionCode } from "@/lib/public/region";
 import { todayIn } from "@/lib/public/release";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string; id: string}>};
 const providerId = z.string().regex(/^[1-9]\d{0,6}$/).transform(Number);
@@ -25,7 +25,7 @@ async function load({params}: Props) {
 export async function generateMetadata(props: Props) {
   const {region, code, id, service} = await load(props);
   return publicMetadata(`/${region}/platforms/${id}`, service ? `${service.name} in ${countryNames.of(code)}` : "Platform",
-    service ? `Popular and recently released movies and series on ${service.name} in ${countryNames.of(code)}.` : "Streaming platform.", false);
+    service ? `Popular and recently released movies and series on ${service.name} in ${countryNames.of(code)}.` : "Streaming platform.", indexedRegion(code) && !!service);
 }
 
 export default async function PlatformPage(props: Props) {

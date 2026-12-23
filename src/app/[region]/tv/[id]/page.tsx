@@ -11,7 +11,7 @@ import { series as loadSeries } from "@/lib/public/catalog";
 import { countryNames } from "@/lib/public/domain";
 import { regionCode } from "@/lib/public/region";
 import { formatDay, formatRelease, primary, todayIn } from "@/lib/public/release";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 import { arrivalsFor } from "@/lib/public/arrivals";
 import { seriesReleases, trailer, watchOptions, youtube } from "@/lib/sources/catalog";
 
@@ -30,7 +30,7 @@ async function load({params}: Props) {
 export async function generateMetadata(props: Props) {
   const {region, code, id, show} = await load(props);
   return publicMetadata(`/${region}/tv/${id}`, show ? `${show.name} (TV series)` : "Series",
-    show ? `${show.name}: seasons, next episode, where to watch in ${countryNames.of(code)}, cast and trailers.` : "TV series.", false);
+    show ? `${show.name}: seasons, next episode, where to watch in ${countryNames.of(code)}, cast and trailers.` : "TV series.", indexedRegion(code) && !!show);
 }
 
 export default async function SeriesPage(props: Props) {

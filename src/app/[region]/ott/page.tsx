@@ -8,15 +8,16 @@ import { arrivals } from "@/lib/public/arrivals";
 import { MOTN_ABOUT } from "@/lib/sources/motn";
 import { regionCode } from "@/lib/public/region";
 import { todayIn } from "@/lib/public/release";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
 export async function generateMetadata({params}: Props) {
   const {region} = await params;
-  const country = countryNames.of(regionCode(region));
-  return publicMetadata(`/${region}/ott`, `OTT releases in ${country}`, `Digital release dates and new streaming titles in ${country}.`, false);
+  const code = regionCode(region);
+  const country = countryNames.of(code);
+  return publicMetadata(`/${region}/ott`, `OTT releases in ${country}`, `Digital release dates and new streaming titles in ${country}.`, indexedRegion(code));
 }
 
 export default async function Ott({params, searchParams}: Props) {

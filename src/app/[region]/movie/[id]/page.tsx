@@ -11,7 +11,7 @@ import { movie as loadMovie } from "@/lib/public/catalog";
 import { countryNames } from "@/lib/public/domain";
 import { regionCode } from "@/lib/public/region";
 import { formatDay, formatRelease, kindLabel, primary, todayIn, type ReleaseInfo } from "@/lib/public/release";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 import { arrivalsFor } from "@/lib/public/arrivals";
 import { keyCrew, movieReleases, trailer, watchOptions, youtube } from "@/lib/sources/catalog";
 
@@ -32,7 +32,7 @@ export async function generateMetadata(props: Props) {
   const {region, code, id, movie} = await load(props);
   const country = countryNames.of(code);
   return publicMetadata(`/${region}/movie/${id}`, movie ? `${movie.title}${movie.release_date ? ` (${movie.release_date.slice(0, 4)})` : ""}` : "Movie",
-    movie ? `${movie.title}: release dates for ${country}, where to watch, cast, crew and trailers.` : `Movies for ${country}.`, false);
+    movie ? `${movie.title}: release dates for ${country}, where to watch, cast, crew and trailers.` : `Movies for ${country}.`, indexedRegion(code) && !!movie);
 }
 
 export default async function MoviePage(props: Props) {

@@ -16,7 +16,7 @@ import { ReleaseRow } from "@/components/public/releases";
 import { releases, updates, platforms, titles, regionalSeo } from "@/lib/public/read";
 import { countryNames, releaseDate, statusLabel, typeLabel } from "@/lib/public/domain";
 import { week } from "@/lib/public/calendar";
-import { publicMetadata, radarPath } from "@/lib/public/seo";
+import { publicMetadata, radarPath, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>; searchParams: Promise<Record<string,string|string[]|undefined>>};
 export async function generateMetadata({params,searchParams}:Props) {
@@ -26,7 +26,7 @@ export async function generateMetadata({params,searchParams}:Props) {
   const catalog = filtered ? null : await regionalSeo(region,0).catch(()=>null);
   return publicMetadata(radarPath(region),`${country} release radar`,
     `Browse movie release timelines for ${country}, with theatrical, digital and subscription updates and supporting evidence.`,
-    Boolean(catalog?.eligible));
+    !filtered && (indexedRegion(region) || Boolean(catalog?.eligible)));
 }
 
 export default async function Radar({params,searchParams}:Props) {

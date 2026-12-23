@@ -3,7 +3,7 @@ import { PlatformTiles } from "@/components/public/sections";
 import { countryNames } from "@/lib/public/domain";
 import { services } from "@/lib/public/feeds";
 import { regionCode } from "@/lib/public/region";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string}>};
 
@@ -11,7 +11,7 @@ export async function generateMetadata({params}: Props) {
   const {region} = await params;
   const code = regionCode(region);
   return publicMetadata(`/${region}/platforms`, `Streaming platforms in ${countryNames.of(code)}`,
-    `Browse what's on each streaming service in ${countryNames.of(code)}.`, false);
+    `Browse what's on each streaming service in ${countryNames.of(code)}.`, indexedRegion(code));
 }
 
 export default async function Platforms({params}: Props) {

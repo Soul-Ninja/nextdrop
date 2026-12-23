@@ -6,15 +6,16 @@ import { countryNames } from "@/lib/public/domain";
 import { theatreList } from "@/lib/public/feeds";
 import { regionCode } from "@/lib/public/region";
 import { todayIn } from "@/lib/public/release";
-import { publicMetadata } from "@/lib/public/seo";
+import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
 export async function generateMetadata({params}: Props) {
   const {region} = await params;
-  const country = countryNames.of(regionCode(region));
-  return publicMetadata(`/${region}/theatres`, `Coming to theatres in ${country}`, `Cinema release dates listed for ${country}.`, false);
+  const code = regionCode(region);
+  const country = countryNames.of(code);
+  return publicMetadata(`/${region}/theatres`, `Coming to theatres in ${country}`, `Cinema release dates listed for ${country}.`, indexedRegion(code));
 }
 
 export default async function Theatres({params, searchParams}: Props) {

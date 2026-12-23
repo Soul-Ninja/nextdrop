@@ -40,3 +40,8 @@ export function movieSchema(origin:string,region:string,movie:Title) {
 export function serializeSchema(value:object) {
   return JSON.stringify(value).replace(/</g,"\\u003c");
 }
+
+// Countries whose TMDB discovery and title pages search engines may index. Dates on them are labelled
+// "listed, not verified"; release-database pages keep the confirmed-only rule (public_movie_seo).
+// shortcut: India only, as the pilot market; add a country once its listings are reviewed.
+export const indexedRegion = (code: string) => code === "IN";
