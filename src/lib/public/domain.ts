@@ -16,6 +16,7 @@ export type Release = {
   provider_id: string | null; provider: string | null; release_type: string; edition_key: string | null;
   status: string; precision: string; date_start: string | null; date_end: string | null;
   exact_at: string | null; last_verified_at: string | null; version: number; evidence_links: string[];
+  tmdb_id?: string | number | null; // present once migration 006 is applied
 };
 export type Title = { id: string; title: string; release_year: number | null };
 export type Update = Release & { updated_at: string; update_id: string; update_version: number; update_status: string };

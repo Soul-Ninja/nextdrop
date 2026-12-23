@@ -9,5 +9,5 @@ export default async function RegionalLayout({children,params}:{children:ReactNo
   if (!code.success) notFound();
   if (value !== value.toLowerCase()) permanentRedirect("/"+value.toLowerCase());
   return <><a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
-    <Header region={code.data}/>{children}<Footer/></>;
+    <Header region={code.data}/>{children}<Footer region={code.data}/></>;
 }

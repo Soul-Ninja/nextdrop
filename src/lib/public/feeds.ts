@@ -105,3 +105,9 @@ export async function arrivalCards(region: string, today: string, limit: number,
   }));
   return rows.filter((row): row is Dated => row !== null);
 }
+
+// TMDB poster paths for release-database rows (by TMDB movie id); a failed read just leaves no poster.
+export async function posters(ids: number[]) {
+  const found = await briefs([...new Set(ids)].slice(0, 40));
+  return new Map(found.flatMap(info => info?.poster_path ? [[info.id, info.poster_path] as const] : []));
+}
