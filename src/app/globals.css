@@ -92,7 +92,40 @@ input[type=search]::-webkit-search-cancel-button { filter: invert(1); }
 .primary-nav a[aria-current=page] { color: var(--text); }
 .primary-nav a[aria-current=page]::after { transform: scaleX(1); }
 .region-form { display: flex; align-items: center; gap: .45rem; }
-.region-globe { width: 1.1rem; color: var(--dim); }
+.region-globe { width: 1.1rem; color: var(--dim); flex: none; }
+/* Country picker: a trigger in the header, a searchable list in a popover anchored to its right edge. */
+.region { position: relative; flex: none; }
+.region-trigger { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .35rem; background: none; border: 0; color: var(--text);
+  font: 700 .9rem var(--face); font-stretch: 75%; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; transition: color .2s var(--ease); }
+.region-trigger:hover .region-globe, .region-trigger:hover .region-chevron, .region[data-open] .region-globe { color: var(--red-hi); }
+.region-trigger:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 2px; border-radius: 10px; }
+.region-name { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.region-chevron { width: 1rem; color: var(--dim); flex: none; transition: rotate .2s var(--ease), color .2s var(--ease); }
+.region[data-open] .region-chevron { rotate: 180deg; }
+.region-panel { position: absolute; z-index: 60; top: calc(100% + .5rem); right: 0; width: min(21rem, calc(100vw - 1.5rem)); padding: .5rem;
+  border-radius: 20px; background: var(--raised); box-shadow: 0 24px 48px -12px rgb(0 0 0 / .75), 0 8px 16px -8px rgb(0 0 0 / .6);
+  transform-origin: top right; animation: region-in .18s cubic-bezier(.23, 1, .32, 1); }
+@keyframes region-in { from { opacity: 0; scale: .96; translate: 0 -4px; } }
+.region-search { display: flex; align-items: center; gap: .55rem; height: 2.75rem; padding: 0 .85rem; margin-bottom: .35rem; border-radius: 13px;
+  background: var(--ink); color: var(--dim); }
+.region-search:focus-within { color: var(--red-hi); box-shadow: 0 0 0 2px rgb(229 72 77 / .45); }
+.region-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--text); font: 500 .92rem var(--face); caret-color: var(--red-hi); }
+.region-search input::placeholder { color: var(--mute); }
+.region-search input:focus, .region-search input:focus-visible { outline: none; box-shadow: none; }
+.region-list { max-height: min(22rem, 60vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: grid; gap: 2px;
+  mask-image: linear-gradient(180deg, transparent, #000 .6rem, #000 calc(100% - 1.4rem), transparent); padding: .3rem 0 1rem; }
+.region-list::-webkit-scrollbar { display: none; }
+.region-list li { display: flex; align-items: center; gap: .75rem; min-height: 2.6rem; padding: 0 .7rem; border-radius: 11px; cursor: pointer;
+  color: var(--dim); font-weight: 600; font-size: .92rem; scroll-margin: 1rem 0; }
+.region-list li[data-active] { background: var(--stage); color: var(--text); }
+.region-list li[aria-selected=true] { color: var(--red-hi); }
+.region-code { flex: none; width: 2.1rem; font-weight: 700; font-size: .68rem; font-stretch: 75%; letter-spacing: .1em; color: var(--mute); }
+.region-list li[data-active] .region-code, .region-list li[aria-selected=true] .region-code { color: inherit; }
+.region-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.region-check { flex: none; }
+.region-empty { padding: 1rem .75rem 1.1rem; color: var(--dim); font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .region-panel { animation-name: region-fade; } .region-chevron { transition: none; } }
+@keyframes region-fade { from { opacity: 0; } }
 .region-select { min-height: 44px; max-width: 9.5rem; background: none; border: 0; color: var(--text); font: 700 .9rem var(--face); font-stretch: 75%; }
 select option { background: var(--stage); color: var(--text); text-transform: none; }
 .site-footer { color: var(--mute); }
@@ -257,7 +290,7 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   .primary-nav a { font-size: .84rem; }
   .site-brand { font-size: .82rem; letter-spacing: .06em; gap: .45rem; }
   .brand-mark { width: 1.7rem; height: 1.7rem; }
-  .region-select { max-width: 6rem; }
+  .region-name { max-width: 6.5rem; }
   .control { min-height: 46px; height: 46px; padding-inline: .95rem; }
   .release-row { grid-template-columns: 2.5rem minmax(0, 1fr); gap: .5rem .75rem; }
   .release-when { grid-column: 2; text-align: left; }
@@ -654,7 +687,7 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .month-card:hover .month-first { color: var(--red-hi); }
 .month-titles { font-size: .8rem; color: var(--mute); line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 @media (max-width: 700px) {
-  .region-form { margin-left: auto; }
+  .region { margin-left: auto; }
   .head-search { order: 3; flex: 1 1 100%; width: auto; margin: .15rem 0 .35rem; }
   .head-search:focus-within { width: auto; }
   .head-search kbd { display: none; }

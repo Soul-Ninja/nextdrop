@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Hero } from "@/components/public/hero";
+import { DayWatch } from "@/components/public/day-watch";
 import { DigitalStrip, Head, MonthRow, PlatformTiles, RecentRow, TrendingRow } from "@/components/public/sections";
 import { UpdateList, WeekStrip } from "@/components/public/radar-parts";
 import { WatchlistPreview } from "@/components/public/follow";
@@ -14,7 +15,7 @@ import { publicMetadata, radarPath, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>};
 // Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
-export const revalidate = 900;
+export const revalidate = 300;
 
 export async function generateMetadata({params}:Props) {
   const region = regionCode((await params).region);
@@ -52,6 +53,7 @@ export default async function Radar({params}:Props) {
   }).format(new Date(date))).join(" – ");
 
   return <main id="main" className="site-frame radar-layout">
+    <DayWatch today={today} zone={zone}/>
     <Hero key={region} films={featured.slice(0,6)} today={today} zone={zone} region={region} windowLabel={windowLabel}/>
     {hot.length > 0 && <section className="home-section" aria-labelledby="trending">
       <Head id="trending" title="Trending now" link={{href: `/${slug}/trending`, label: "View all"}}/>
