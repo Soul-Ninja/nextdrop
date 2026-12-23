@@ -5,8 +5,8 @@ import { calendarZone } from "./calendar";
 
 let connection: ReturnType<typeof postgres> | undefined;
 function db() {
-  if (!process.env.PUBLIC_DATABASE_URL) throw new Error("Public database unavailable");
-  return connection ??= postgres(process.env.PUBLIC_DATABASE_URL, {max: 5, connect_timeout: 4, connection: {statement_timeout: 5000}});
+  if (!process.env.READER_DATABASE_URL) throw new Error("Public database unavailable");
+  return connection ??= postgres(process.env.READER_DATABASE_URL, {max: 5, connect_timeout: 4, connection: {statement_timeout: 5000}});
 }
 
 type Query = {region: string; limit: number; cursor: number};

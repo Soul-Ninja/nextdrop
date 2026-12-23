@@ -6,7 +6,7 @@
 
 | Control | Verified implementation | Status / gap |
 |---|---|---|
-| Server-only secrets | `PUBLIC_DATABASE_URL` ([read.ts](../src/lib/public/read.ts), [sitemap.ts](../src/app/sitemap.ts)), `DATABASE_URL` ([ingest.ts](../scripts/ingest.ts), [verify.ts](../scripts/verify.ts)), `TMDB_READ_ACCESS_TOKEN` ([runner.ts](../src/lib/ingestion/runner.ts)), `SITE_ORIGIN` ([seo.ts](../src/lib/public/seo.ts)). `read.ts` imports `server-only`; no `NEXT_PUBLIC_*` secrets exist. | Verified |
+| Server-only secrets | `READER_DATABASE_URL` ([read.ts](../src/lib/public/read.ts), [sitemap.ts](../src/app/sitemap.ts)), `DATABASE_URL` ([ingest.ts](../scripts/ingest.ts), [verify.ts](../scripts/verify.ts)), `TMDB_READ_ACCESS_TOKEN` ([runner.ts](../src/lib/ingestion/runner.ts)), `SITE_ORIGIN` ([seo.ts](../src/lib/public/seo.ts)). `read.ts` imports `server-only`; no `NEXT_PUBLIC_*` secrets exist. | Verified |
 | Least-privilege DB roles & RLS | [001_foundation.up.sql](../migrations/001_foundation.up.sql), [003_public.up.sql](../migrations/003_public.up.sql), [004_seo.up.sql](../migrations/004_seo.up.sql): `public` revoked on schema/tables/views. RLS enabled on all base tables. `nextdrop_reader` has `SELECT` only on `security_barrier=true` views. `nextdrop_worker` has `pending_only` restrictive policy on `claims` and cannot write `release_events` or `release_history`. | Verified |
 | SSRF & outbound fetch defenses | [http.ts](../src/lib/sources/http.ts): enforces `https://api.themoviedb.org` origin, no userinfo, `ipaddr.js` unicast check in custom DNS `lookup`, `agent: false`, no redirects, `10s` timeout, `2 MB` body limit, bounded retries (`<= 2`, `Retry-After <= 60s`). | Verified |
 | Payload & query bounds | [api.ts](../src/lib/public/api.ts): strict query allowlist, rejects duplicate keys, `limit` `1..50`, `cursor` `<= 7` digits, `q <= 100` chars, UUID validation. [read.ts](../src/lib/public/read.ts): `connect_timeout: 4`, `statement_timeout: 5000`. | Verified |
@@ -55,7 +55,7 @@ order by started_at desc;
 
 ### Required environment variables
 - **Web app (Vercel / Next.js):**
-  - `PUBLIC_DATABASE_URL` (using `nextdrop_reader` role)
+  - `READER_DATABASE_URL` (using `nextdrop_reader` role)
   - `SITE_ORIGIN` (production `https://...` origin; required for canonicals, `robots.txt` sitemap link, and indexing)
   - `TMDB_READ_ACCESS_TOKEN` (server-only; the home page hero reads popular upcoming films from TMDB, see [PUBLIC_UI.md](PUBLIC_UI.md))
 - **Worker / cron (GitHub Actions / Node):**
@@ -94,7 +94,7 @@ jobs:
 - `npm run typecheck`: passed (`0`)
 - `npm test`: `16` passed, `0` failed, `4` skipped (`NEXTDROP_TEST_DATABASE_URL`, `NEXTDROP_TEST_PUBLIC_URL`, `NEXTDROP_TEST_SEO_URL` unset)
 - `npm run build`: passed (`0`)
-- Production `next start` + Lighthouse `12.8.2` on `/in`: Performance `94`, Accessibility `100`, Best Practices `100`, SEO `66` (`is-crawlable` only failed because `PUBLIC_DATABASE_URL` was unset; all other SEO checks passed).
+- Production `next start` + Lighthouse `12.8.2` on `/in`: Performance `94`, Accessibility `100`, Best Practices `100`, SEO `66` (`is-crawlable` only failed because `READER_DATABASE_URL` was unset; all other SEO checks passed).
 
 ### Fixture follow-up
 
