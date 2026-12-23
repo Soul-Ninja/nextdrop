@@ -9,4 +9,5 @@ export function proxy(request: NextRequest) {
   }
   return NextResponse.next();
 }
-export const config = {matcher:["/((?!api|_next|favicon.ico).*)"]};
+// Run only on paths that can need the lowercase redirect, so ordinary visits skip the proxy (it bills per call).
+export const config = {matcher:["/((?:[A-Z][A-Za-z]|[a-z][A-Z])(?:/.*)?)", "/([A-Za-z]{2}/titles/[^/]*[A-F][^/]*)"]};

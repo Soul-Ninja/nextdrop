@@ -19,6 +19,7 @@
     "@fontsource-variable/saira": "^5.3.1",
     "@fontsource/michroma": "^5.3.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "countries-and-timezones": "^3.11.0",

@@ -7,6 +7,9 @@ import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string}>};
 
+// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
+export const revalidate = 3600;
+
 export async function generateMetadata({params}: Props) {
   const {region} = await params;
   const code = regionCode(region);

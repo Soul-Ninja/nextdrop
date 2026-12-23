@@ -3,6 +3,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { region } from "@/lib/domain/release";
 import { Footer, Header } from "@/components/public/shell";
 
+// Build the India pages ahead of time; other regions render on first visit and are then cached too.
+export function generateStaticParams() { return [{region: "in"}]; }
+
 export default async function RegionalLayout({children,params}:{children:ReactNode;params:Promise<{region:string}>}) {
   const value = (await params).region;
   const code = region.safeParse(value.toUpperCase());

@@ -23,6 +23,10 @@ async function load({params}: Props) {
   return {region, code, id: parsed.data, who: await loadPerson(parsed.data).catch(() => undefined)};
 }
 
+// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
+export const revalidate = 86400;
+export function generateStaticParams() { return []; }
+
 export async function generateMetadata(props: Props) {
   const {region, id, who} = await load(props);
   return publicMetadata(`/${region}/person/${id}`, who ? who.name : "Person",

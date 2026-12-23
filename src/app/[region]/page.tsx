@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { z } from "zod";
 import { Hero } from "@/components/public/hero";
 import { DigitalStrip, Head, MonthRow, PlatformTiles, RecentRow, TrendingRow } from "@/components/public/sections";
 import { UpdateList, WeekStrip } from "@/components/public/radar-parts";
@@ -13,22 +12,22 @@ import { releases, updates, regionalSeo } from "@/lib/public/read";
 import { countryNames } from "@/lib/public/domain";
 import { publicMetadata, radarPath, indexedRegion } from "@/lib/public/seo";
 
-type Props = {params: Promise<{region:string}>; searchParams: Promise<Record<string,string|string[]|undefined>>};
-export async function generateMetadata({params,searchParams}:Props) {
+type Props = {params: Promise<{region:string}>};
+// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
+export const revalidate = 900;
+
+export async function generateMetadata({params}:Props) {
   const region = regionCode((await params).region);
   const country = countryNames.of(region);
-  const filtered = Object.values(await searchParams).some(Boolean);
-  const catalog = filtered ? null : await regionalSeo(region,0).catch(()=>null);
+  const catalog = await regionalSeo(region,0).catch(()=>null);
   return publicMetadata(radarPath(region),`${country} release radar`,
     `Browse movie release timelines for ${country}, with theatrical, digital and subscription updates and supporting evidence.`,
-    !filtered && (indexedRegion(region) || Boolean(catalog?.eligible)));
+    indexedRegion(region) || Boolean(catalog?.eligible));
 }
 
-export default async function Radar({params,searchParams}:Props) {
+export default async function Radar({params}:Props) {
   const {region:slug} = await params;
   const region = regionCode(slug);
-  const filters = await searchParams;
-  const offset = (value: unknown) => z.string().regex(/^\d{1,7}$/).transform(Number).safeParse(value).data ?? 0;
   const range = week(region);
   const zone = calendarZone(region);
   const today = todayIn(zone);
@@ -37,7 +36,7 @@ export default async function Radar({params,searchParams}:Props) {
     upcoming(region,range.from).catch(()=>[]),
     releases({region,limit:40,cursor:0},range).catch(()=>null),
     updates({region,limit:6,cursor:0}).catch(()=>null),
-    regionalSeo(region,offset(filters.movies)).catch(()=>null),
+    regionalSeo(region,0).catch(()=>null),
     trending().catch(()=>[]),
     theatreList(region,today,"soon",null).catch(()=>[]),
     digital(region,today).catch(()=>[]),
@@ -97,7 +96,6 @@ export default async function Radar({params,searchParams}:Props) {
         {catalog!.items.map(movie=><li key={movie.id}><Link href={`/${slug}/titles/${movie.id}`}>{movie.title}</Link>
           {movie.release_year && <span>{movie.release_year}</span>}</li>)}
       </ul>
-      {catalog?.nextCursor && <Link className="home-link" href={`/${slug}?movies=${catalog.nextCursor}#movies`}>More movies</Link>}
     </section>}
   </main>;
 }

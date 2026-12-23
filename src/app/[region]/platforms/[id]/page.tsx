@@ -22,6 +22,10 @@ async function load({params}: Props) {
   return {region, code, id: parsed.data, list, service: list?.find(item => item.id === parsed.data)};
 }
 
+// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
+export const revalidate = 3600;
+export function generateStaticParams() { return []; }
+
 export async function generateMetadata(props: Props) {
   const {region, code, id, service} = await load(props);
   return publicMetadata(`/${region}/platforms/${id}`, service ? `${service.name} in ${countryNames.of(code)}` : "Platform",

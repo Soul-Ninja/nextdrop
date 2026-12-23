@@ -28,6 +28,10 @@ async function load({params}: Props) {
   return {region, code, id: parsed.data, movie: await loadMovie(parsed.data).catch(() => undefined)};
 }
 
+// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
+export const revalidate = 3600;
+export function generateStaticParams() { return []; }
+
 export async function generateMetadata(props: Props) {
   const {region, code, id, movie} = await load(props);
   const country = countryNames.of(code);

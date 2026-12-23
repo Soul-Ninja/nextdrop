@@ -7,6 +7,9 @@ import { calendarZone } from "@/lib/public/calendar";
 import { todayIn } from "@/lib/public/release";
 import { countryNames } from "@/lib/public/domain";
 
+// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
+export const revalidate = 86400;
+
 export const metadata = {title:"Watchlist",robots:{index:false,follow:false}};
 
 export default async function WatchlistPage({params}:{params:Promise<{region:string}>}) {
