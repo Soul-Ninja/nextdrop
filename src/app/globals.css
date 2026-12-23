@@ -269,7 +269,7 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   .marquee-rail { grid-column: 1; grid-row: 1; flex-direction: row; justify-content: flex-start; gap: .7rem; padding: .75rem 1.25rem;
     }
   .marquee-rail h1 { writing-mode: horizontal-tb; font-size: .85rem; letter-spacing: .16em; }
-  .marquee-copy { grid-row: 2; padding: clamp(10rem, 48vw, 14rem) 1.25rem 1.25rem; }
+  .marquee-copy { grid-row: 2; padding: clamp(5.5rem, 28vw, 8rem) 1.25rem 1.25rem; }
   .marquee-deck { grid-row: 3; padding: 0 0 1.75rem 1.25rem; }
   .deck-head { padding-right: 1.25rem; }
   .marquee-art { object-position: 60% 0; }
@@ -677,8 +677,8 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .wk-poster img { object-fit: cover; }
 .wk-initial { font-weight: 800; font-stretch: 60%; font-size: .9rem; color: var(--mute); }
 .wk-copy { display: grid; gap: .05rem; min-width: 0; }
-.wk-name { font-weight: 650; font-size: .76rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wk-meta { font-size: .64rem; color: var(--mute); }
+.wk-name { font-weight: 650; font-size: .76rem; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+.wk-meta { font-size: .64rem; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-item:hover .wk-name { color: var(--red-hi); }
 .wk-none { font-size: .68rem; color: var(--mute); }
 .wk-more summary { list-style: none; cursor: pointer; font-weight: 700; font-size: .64rem; font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
@@ -744,3 +744,17 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .foot-star:hover { background: var(--raised); }
 .foot-star:hover svg:last-of-type { color: var(--red-hi); }
 .foot-star:active { transform: scale(.97); }
+
+/* ---- Phones: keep heading links beside titles, denser OTT grid, shorter updates list */
+@media (max-width: 560px) {
+  .home-head { flex-wrap: nowrap; align-items: center; }
+  .home-title { font-size: 1.4rem; min-width: 0; }
+  .home-link { flex: none; }
+  .wide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; }
+  .wide-grid .wide-art { border-radius: 14px; }
+  .wide-grid .wide-name { font-size: .88rem; }
+  .wide-grid .wide-meta, .wide-grid .wide-platform { font-size: .72rem; }
+  .upd-list li:nth-child(n+5) { display: none; }
+  .upd-card { padding: .55rem .7rem; gap: .7rem; grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .wk-strip { grid-template-columns: repeat(7, 10rem); }
+}
