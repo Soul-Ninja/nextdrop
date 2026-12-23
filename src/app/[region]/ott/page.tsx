@@ -47,11 +47,7 @@ export default async function Ott({params, searchParams}: Props) {
     {href: link({when: "dates", provider: null, service: null}), label: "Digital release dates", on: when === "dates"},
     {href: link({when: "new", service: null}), label: "New on digital", on: when === "new"}];
   return <main id="main" className="site-frame inner-page list-page">
-    <ListHead title="OTT releases" note={when === "platforms"
-      ? `Titles scheduled to join a streaming service in ${country} over the next month, with the service named. Listed by Movie of the Night for Netflix, Prime Video, Apple TV and Mubi; not verified.`
-      : when === "dates" ? `Upcoming digital release dates listed on TMDB for ${country}. TMDB lists the date, not the service, so a platform is shown only when a source names it.`
-      : provider ? `Recently released titles streaming on ${provider.name} in ${country} now, from JustWatch via TMDB. Release dates are first releases, not the day a title joined ${provider.name}.`
-      : `Films released digitally in ${country} in the last six weeks, with where each one streams now.`}>
+    <ListHead title="OTT releases">
       <div className="list-controls">
         <Tabs label="View" items={tabs}/>
         {when === "platforms" && scheduled.length > 1 && <Tabs label="Service" items={[{href: link({service: null}), label: "All services", on: !service},

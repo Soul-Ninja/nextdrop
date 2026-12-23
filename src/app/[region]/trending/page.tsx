@@ -23,7 +23,7 @@ export default async function Trending({params, searchParams}: Props) {
   const found = await trendingPage(media, window, page).catch(() => null);
   const pages = Math.min(20, found?.pages ?? 0);
   return <main id="main" className="site-frame inner-page list-page">
-    <ListHead title="Trending" note={`Most-watched on TMDB ${window === "day" ? "today" : "this week"}, worldwide. TMDB has no country-level trending list.`}>
+    <ListHead title="Trending">
       <div className="list-controls">
         <Tabs label="Type" items={[{href: link({media: null}), label: "All", on: media === "all"},
           {href: link({media: "movie"}), label: "Movies", on: media === "movie"}, {href: link({media: "tv"}), label: "Series", on: media === "tv"}]}/>

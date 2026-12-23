@@ -55,7 +55,7 @@ export default async function Radar({params,searchParams}:Props) {
   return <main id="main" className="site-frame radar-layout">
     <Hero key={region} films={featured.slice(0,6)} today={today} zone={zone} region={region} windowLabel={windowLabel}/>
     {hot.length > 0 && <section className="home-section" aria-labelledby="trending">
-      <Head id="trending" title="Trending now" note="Most-watched movies and series on TMDB today, worldwide." link={{href: `/${slug}/trending`, label: "View all"}}/>
+      <Head id="trending" title="Trending now" link={{href: `/${slug}/trending`, label: "View all"}}/>
       <TrendingRow items={hot} slug={slug}/>
     </section>}
     {Boolean(board?.items.length) && <section className="home-section" aria-labelledby="weekly">
@@ -63,12 +63,11 @@ export default async function Radar({params,searchParams}:Props) {
       <WeekStrip rows={board!.items} posters={art} slug={slug} from={range.from} today={today}/>
     </section>}
     {cinema.length > 0 && <section className="home-section" aria-labelledby="theatres">
-      <Head id="theatres" title="Coming to theatres" note={`Cinema dates listed on TMDB for ${country}, by month. Not verified.`} link={{href: `/${slug}/theatres`, label: "View all"}}/>
+      <Head id="theatres" title="Coming to theatres" link={{href: `/${slug}/theatres`, label: "View all"}}/>
       <MonthRow rows={cinema} slug={slug} today={today} zone={zone}/>
     </section>}
     {(stream.length > 0 || streamers.length > 0) && <section className="home-section" aria-labelledby="ott">
-      <Head id="ott" title="Coming to OTT" note={arriving.length ? `Titles scheduled to join a streaming service in ${country}, from Movie of the Night. Listed, not verified.`
-        : `Digital release dates listed on TMDB for ${country}. A platform is named only when a source names it.`} link={{href: `/${slug}/ott`, label: "View all"}}/>
+      <Head id="ott" title="Coming to OTT" link={{href: `/${slug}/ott`, label: "View all"}}/>
       {streamers.length > 0 && <nav className="ott-filter" aria-label="Browse a streaming platform">
         {streamers.slice(0, 10).map(p => <Link key={p.id} href={`/${slug}/platforms/${p.id}`} className="ott-chip">{p.name}</Link>)}
         <Link href={`/${slug}/platforms`} className="ott-chip ott-all">All platforms</Link>
@@ -81,19 +80,19 @@ export default async function Radar({params,searchParams}:Props) {
       <WatchlistPreview region={region} zone={zone} today={today}/>
     </section>
     {fresh.length > 0 && <section className="home-section" aria-labelledby="recent">
-      <Head id="recent" title="Recently released" note={`Released in ${country} in the last five weeks, with where each one streams now.`}/>
+      <Head id="recent" title="Recently released"/>
       <RecentRow rows={fresh} slug={slug} country={country}/>
     </section>}
     {Boolean(news?.items.length) && <section className="home-section" aria-labelledby="updates">
-      <Head id="updates" title="Latest updates" note="The newest changes to release records, with their status."/>
+      <Head id="updates" title="Latest updates"/>
       <UpdateList rows={news!.items} posters={art} slug={slug}/>
     </section>}
     {streamers.length > 0 && <section className="home-section" aria-labelledby="platforms">
-      <Head id="platforms" title="Explore by platform" note={`Streaming services available in ${country}, from JustWatch via TMDB.`} link={{href: `/${slug}/platforms`, label: "All platforms"}}/>
+      <Head id="platforms" title="Explore by platform" link={{href: `/${slug}/platforms`, label: "All platforms"}}/>
       <PlatformTiles items={streamers.slice(0, 12)} slug={slug}/>
     </section>}
     {Boolean(catalog?.items.length) && <section className="home-section" aria-labelledby="movies">
-      <Head id="movies" title="Confirmed release dates" note={`Movies with an officially confirmed date in ${country}.`}/>
+      <Head id="movies" title="Confirmed release dates"/>
       <ul className="confirmed-list">
         {catalog!.items.map(movie=><li key={movie.id}><Link href={`/${slug}/titles/${movie.id}`}>{movie.title}</Link>
           {movie.release_year && <span>{movie.release_year}</span>}</li>)}

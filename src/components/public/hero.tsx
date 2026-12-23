@@ -83,9 +83,6 @@ export function Hero({films,today,region,windowLabel,zone="Asia/Kolkata"}:{films
         <p className="tally-line">
           {film.limited ? "Limited cinema release" : "In cinemas"} · {where} · <time dateTime={film.date}>{longDate.format(new Date(film.date))}</time>
         </p>
-        <p className="tally-note">
-          {film.regional ? "" : "No "+country+" date listed yet · "}Date listed on TMDB, time not announced
-        </p>
         {film.overview && <p className="marquee-overview">{film.overview}</p>}
         <div className="marquee-actions">
           {film.trailer && <a className="pill pill-red" href={"https://www.youtube.com/watch?v="+film.trailer} target="_blank"

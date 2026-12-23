@@ -36,7 +36,7 @@ export default async function SearchPage({params, searchParams}: Props) {
     provider, release: filters.release === "any" ? null : filters.release, status: filters.status === "any" ? null : filters.status});
   const years = Array.from({length: 60}, (_, i) => Number(today.slice(0, 4)) + 2 - i);
   return <main id="main" className="site-frame inner-page list-page">
-    <ListHead title="Search" note="Find movies, series and people on TMDB, or leave the search empty and browse with filters.">
+    <ListHead title="Search">
       <form method="get" action={`/${region}/search`} className="search-form" role="search">
         <label className="search-control search-main">
           <span className="sr-only">Search movies, series and people</span>

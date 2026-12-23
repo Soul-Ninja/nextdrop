@@ -36,7 +36,7 @@ export function ReleaseCountdown({info, today, zone = "Asia/Kolkata", size = "lg
     return <div className="count count-lg" role="timer" aria-label={`${parts[0]} days ${parts[1]} hours to go${dayClock ? " until release day begins" : ""}`}>
       <span className="count-clock" suppressHydrationWarning>{parts.map((value, i) =>
         <span key={units[i]} className="count-cell"><b>{String(value).padStart(2, "0")}</b><small>{units[i]}</small></span>)}</span>
-      {dayClock && <span className="count-basis">Until release day begins · 00:00 {zoneName(zone)}</span>}
+      {dayClock && <span className="count-basis">Until release day begins · 00:00 {zoneName(zone)}{note ? "" : " · time not announced"}</span>}
       {sub}
     </div>;
   }

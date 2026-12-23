@@ -6,10 +6,9 @@ import { art } from "./title-parts";
 
 // Shared pieces of the full-list pages (Trending, Theatres, OTT, Search).
 
-export function ListHead({title, note, children}: {title: string; note: string; children?: React.ReactNode}) {
+export function ListHead({title, children}: {title: string; children?: React.ReactNode}) {
   return <header className="list-head">
     <h1 className="list-title">{title}</h1>
-    <p className="list-note">{note}</p>
     {children}
   </header>;
 }

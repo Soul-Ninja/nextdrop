@@ -135,7 +135,6 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .tally-unit { font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.35rem); line-height: 1; color: var(--red-hi); padding-bottom: .35rem; }
 .tally-word { font-weight: 800; font-stretch: 60%; font-size: clamp(3.5rem, 7vw, 6rem); line-height: .85; text-transform: uppercase; }
 .tally-line { font-weight: 650; font-size: 1.05rem; padding-top: .9rem; border-top: 3px solid var(--red); min-width: min(100%, 22rem); }
-.tally-note { margin-top: -.45rem; font-size: .88rem; color: var(--dim); }
 .marquee-overview { max-width: 50ch; color: #cfcdca; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
   line-clamp: 3; overflow: hidden; }
 .marquee-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .5rem; }
@@ -342,7 +341,7 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .count-approx { color: var(--dim); font-weight: 600; margin-right: .05em; }
 .count-unit { font-weight: 800; font-size: 1.05rem; line-height: 1; color: var(--red-hi); text-transform: uppercase; padding-bottom: .3rem; font-stretch: 75%; letter-spacing: .04em; }
 .count-done { display: inline-flex; align-items: center; gap: .5rem; height: 2rem; padding: 0 .85rem; border-radius: 999px; font-weight: 700; font-size: .8rem;
-  font-stretch: 75%; text-transform: uppercase; letter-spacing: .07em; border: 1px solid var(--line); background: rgb(30 32 39 / .8); }
+  font-stretch: 75%; text-transform: uppercase; letter-spacing: .07em; background: rgb(30 32 39 / .8); }
 .count-done::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
 .count-word { font-weight: 800; font-stretch: 60%; font-size: clamp(2.6rem, 5vw, 4rem); line-height: .85; text-transform: uppercase; }
 .count-clock { display: flex; gap: .5rem; }
@@ -351,15 +350,15 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .count-cell small { font-size: .66rem; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
 .count-note { font-size: .82rem; color: var(--dim); }
 .count-chip { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 .55rem; border-radius: 999px; font-weight: 700; font-size: .72rem;
-  font-stretch: 75%; letter-spacing: .05em; text-transform: uppercase; background: rgb(11 12 16 / .8); border: 1px solid var(--line); color: var(--text); font-variant-numeric: tabular-nums; }
-.count-hot { border-color: rgb(229 72 77 / .55); color: var(--red-hi); }
+  font-stretch: 75%; letter-spacing: .05em; text-transform: uppercase; background: rgb(11 12 16 / .8); color: var(--text); font-variant-numeric: tabular-nums; }
+.count-hot { background: rgb(229 72 77 / .18); color: var(--red-hi); }
 
 /* Poster rows and badges */
 .poster-row { display: flex; gap: 1rem; overflow-x: auto; padding: .4rem .2rem 1rem; scroll-snap-type: x proximity; scrollbar-width: none; }
 .poster-row li { flex: none; width: clamp(8.5rem, 11vw, 10rem); scroll-snap-align: start; }
 .poster-row .poster-card { color: inherit; text-decoration: none; }
 .poster-badge { position: absolute; top: .6rem; left: .6rem; padding: .15rem .5rem; border-radius: 999px; font-size: .66rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .06em; background: rgb(11 12 16 / .78); border: 1px solid rgb(242 240 237 / .18); }
+  text-transform: uppercase; letter-spacing: .06em; background: rgb(11 12 16 / .78); }
 
 /* Cast and crew */
 .cast-row { display: flex; gap: 1rem; overflow-x: auto; padding: .3rem .2rem 1rem; scroll-snap-type: x proximity; scrollbar-width: none; }
@@ -518,8 +517,8 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 /* Coming to OTT: platform chips and wide backdrop cards */
 .ott-filter { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .9rem; scrollbar-width: none; }
 .ott-chip { flex: none; display: inline-flex; align-items: center; height: 2.25rem; padding: 0 .95rem; border-radius: 999px; font-weight: 700; font-size: .82rem;
-  border: 1px solid var(--line); background: var(--stage); color: var(--dim); transition: color .2s var(--ease), border-color .2s var(--ease); white-space: nowrap; }
-.ott-chip:hover { color: var(--text); border-color: rgb(229 72 77 / .55); }
+  background: var(--stage); color: var(--dim); transition: color .2s var(--ease), background-color .2s var(--ease); white-space: nowrap; }
+.ott-chip:hover { color: var(--text); background: var(--raised); }
 .ott-all { color: var(--text); }
 .wide-row { display: flex; gap: 1rem; overflow-x: auto; padding: .2rem .2rem 1rem; scroll-snap-type: x proximity; scrollbar-width: none; }
 .wide-row li { flex: none; width: clamp(16rem, 24vw, 21rem); scroll-snap-align: start; }
@@ -559,16 +558,15 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .platform-hero { display: flex; align-items: center; gap: 1.5rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 28px; background:
   radial-gradient(70% 140% at 100% 0%, rgb(229 72 77 / .1), transparent 60%), var(--stage); }
 .platform-hero-logo { width: 5.25rem; height: 5.25rem; border-radius: 20px; flex: none; }
-.ott-chip[aria-current=page] { color: var(--text); border-color: var(--red); background: rgb(229 72 77 / .12); }
+.ott-chip[aria-current=page] { color: var(--red-hi); background: rgb(229 72 77 / .16); }
 
 /* ---- Full-list pages: Trending, Theatres, OTT, Search */
 .list-page { display: grid; align-content: start; gap: 1.5rem; }
 .list-head { display: grid; gap: .6rem; padding-top: .5rem; }
 .list-title { font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; font-size: clamp(2.6rem, 6vw, 4.6rem); }
-.list-note { color: var(--dim); max-width: 70ch; }
 .list-controls { display: grid; gap: .25rem; margin-top: .9rem; min-width: 0; }
 .list-tabs { padding-bottom: .5rem; }
-.ott-chip[aria-pressed=true] { color: var(--text); border-color: var(--red); background: rgb(229 72 77 / .12); }
+.ott-chip[aria-pressed=true] { color: var(--red-hi); background: rgb(229 72 77 / .16); }
 .list-page .listing-grid { margin-top: 0; }
 .list-count { font-size: .85rem; font-weight: 700; color: var(--dim); }
 .list-warning { border: 1px solid rgb(229 72 77 / .45); padding: .5rem .95rem; background: rgb(229 72 77 / .07); border-radius: 12px; color: var(--text); }

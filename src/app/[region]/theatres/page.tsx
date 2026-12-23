@@ -31,9 +31,7 @@ export default async function Theatres({params, searchParams}: Props) {
   const link = linker(`/${region}/theatres`, {when: when === "soon" ? null : when, genre});
   const rows = await theatreList(code, today, when, genre).catch(() => null);
   return <main id="main" className="site-frame inner-page list-page">
-    <ListHead title="Theatres" note={when === "soon"
-      ? `Cinema dates listed on TMDB for ${country} over the next six months, soonest first. Listed, not verified.`
-      : `Films released in ${country} cinemas in the last six weeks, newest first. A release date does not confirm a film is still showing.`}>
+    <ListHead title="Theatres">
       <div className="list-controls">
         <Tabs label="When" items={[{href: link({when: null}), label: "Coming soon", on: when === "soon"},
           {href: link({when: "now"}), label: "Recently released", on: when === "now"}]}/>

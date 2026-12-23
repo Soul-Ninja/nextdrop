@@ -13,9 +13,9 @@ const href = (slug: string, card: FeedCard) => `/${slug}/${card.media_type === "
 const MONTH = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "short"});
 const MONTH_LONG = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "long", year: "numeric"});
 
-export function Head({id, title, note, link}: {id: string; title: string; note?: string; link?: {href: string; label: string}}) {
+export function Head({id, title, link}: {id: string; title: string; link?: {href: string; label: string}}) {
   return <div className="home-head">
-    <div><h2 id={id} className="home-title">{title}</h2>{note && <p className="home-note">{note}</p>}</div>
+    <h2 id={id} className="home-title">{title}</h2>
     {link && <Link href={link.href} className="home-link">{link.label} <ArrowRight size={16} aria-hidden="true"/></Link>}
   </div>;
 }
