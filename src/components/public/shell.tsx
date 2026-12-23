@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { PrimaryNav } from "./nav";
 import { HeaderSearch, RegionPicker } from "./header-tools";
 import { countryCodes } from "@/lib/domain/countries";
@@ -28,6 +29,13 @@ export function Header({region}: {region:string}) {
   </header>;
 }
 
+// GitHub's mark, drawn inline (lucide no longer ships brand icons).
+function GitHubMark() {
+  return <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </svg>;
+}
+
 // Footer: what the site covers, by section, genre and platform, then sources and the TMDB notice.
 // Genre links open upcoming movies of that genre in search (TMDB movie genre ids).
 const GENRES = [[28, "Action"], [35, "Comedy"], [18, "Drama"], [53, "Thriller"], [27, "Horror"], [10749, "Romance"]] as const;
@@ -47,6 +55,8 @@ export async function Footer({region}: {region: string}) {
       <div className="foot-brand">
         <Link href={root} className="site-brand"><Mark/>NextDrop</Link>
         <p>Release dates for {country}, from cinemas to streaming, counted down in your own time zone. Listings refresh every few hours.</p>
+        <a className="foot-star" href="https://github.com/Soul-Ninja/nextdrop" target="_blank" rel="noopener noreferrer">
+          <GitHubMark/>Star on GitHub<Star size={15} aria-hidden="true"/><span className="sr-only"> (opens in a new tab)</span></a>
       </div>
       {columns.map(([title, links]) => <nav key={title} className="foot-col" aria-label={title}>
         <h2>{title}</h2>
