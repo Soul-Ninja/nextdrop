@@ -19,7 +19,7 @@ export function Header({region}: {region:string}) {
   const root = "/" + region.toLowerCase();
   return <header className="site-header">
     <div className="site-frame header-grid">
-      <Link href={root} className="site-brand">
+      <Link prefetch={false} href={root} className="site-brand">
         <Mark/>NextDrop
       </Link>
       <PrimaryNav root={root}/>
@@ -53,14 +53,14 @@ export async function Footer({region}: {region: string}) {
   return <footer className="site-footer">
     <div className="site-frame foot-grid">
       <div className="foot-brand">
-        <Link href={root} className="site-brand"><Mark/>NextDrop</Link>
+        <Link prefetch={false} href={root} className="site-brand"><Mark/>NextDrop</Link>
         <p>Release dates for {country}, from cinemas to streaming, counted down in your own time zone. Listings refresh every few hours.</p>
         <a className="foot-star" href="https://github.com/Soul-Ninja/nextdrop" target="_blank" rel="noopener noreferrer">
           <GitHubMark/>Star on GitHub<Star size={15} aria-hidden="true"/><span className="sr-only"> (opens in a new tab)</span></a>
       </div>
       {columns.map(([title, links]) => <nav key={title} className="foot-col" aria-label={title}>
         <h2>{title}</h2>
-        <ul>{links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+        <ul>{links.map(([label, href]) => <li key={href}><Link prefetch={false} href={href}>{label}</Link></li>)}</ul>
       </nav>)}
     </div>
     <div className="site-frame foot-base">

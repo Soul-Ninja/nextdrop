@@ -68,8 +68,8 @@ export default async function Radar({params}:Props) {
     {(stream.length > 0 || streamers.length > 0) && <section className="home-section" aria-labelledby="ott">
       <Head id="ott" title="Coming to OTT" link={{href: `/${slug}/ott`, label: "View all"}}/>
       {streamers.length > 0 && <nav className="ott-filter" aria-label="Browse a streaming platform">
-        {streamers.slice(0, 10).map(p => <Link key={p.id} href={`/${slug}/platforms/${p.id}`} className="ott-chip">{p.name}</Link>)}
-        <Link href={`/${slug}/platforms`} className="ott-chip ott-all">All platforms</Link>
+        {streamers.slice(0, 10).map(p => <Link prefetch={false} key={p.id} href={`/${slug}/platforms/${p.id}`} className="ott-chip">{p.name}</Link>)}
+        <Link prefetch={false} href={`/${slug}/platforms`} className="ott-chip ott-all">All platforms</Link>
       </nav>}
       {stream.length > 0 ? <DigitalStrip rows={stream} slug={slug} today={today} zone={zone}/>
         : <p className="home-note">No upcoming digital dates listed for {country} right now.</p>}
@@ -93,7 +93,7 @@ export default async function Radar({params}:Props) {
     {Boolean(catalog?.items.length) && <section className="home-section" aria-labelledby="movies">
       <Head id="movies" title="Confirmed release dates"/>
       <ul className="confirmed-list">
-        {catalog!.items.map(movie=><li key={movie.id}><Link href={`/${slug}/titles/${movie.id}`}>{movie.title}</Link>
+        {catalog!.items.map(movie=><li key={movie.id}><Link prefetch={false} href={`/${slug}/titles/${movie.id}`}>{movie.title}</Link>
           {movie.release_year && <span>{movie.release_year}</span>}</li>)}
       </ul>
     </section>}

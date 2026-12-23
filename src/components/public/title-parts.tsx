@@ -26,7 +26,7 @@ export function PosterRow({items, slug, label}: {items: Card[]; slug: string; la
       const name = (item.title ?? item.name)!;
       const when = year(item.release_date ?? item.first_air_date);
       return <li key={(tv ? "tv" : "m") + item.id}>
-        <Link href={`/${slug}/${tv ? "tv" : "movie"}/${item.id}`} className="poster-card" aria-label={`${name}${when ? ", " + when : ""}${tv ? ", series" : ""}`}>
+        <Link prefetch={false} href={`/${slug}/${tv ? "tv" : "movie"}/${item.id}`} className="poster-card" aria-label={`${name}${when ? ", " + when : ""}${tv ? ", series" : ""}`}>
           <Image src={art("w342", item.poster_path!)} alt="" fill unoptimized sizes="10rem"/>
           {tv && <span className="poster-badge">Series</span>}
           <span className="poster-meta"><span className="poster-name">{name}</span>
@@ -42,7 +42,7 @@ export function CastRow({cast, slug}: {cast: CastCard[]; slug: string}) {
   if (!cast.length) return <p className="detail-empty">No cast listed on TMDB yet.</p>;
   const main = cast.slice(0, 14), rest = cast.slice(14);
   const cardFor = (person: CastCard) => <li key={person.id + person.character}>
-    <Link href={`/${slug}/person/${person.id}`} className="cast-card">
+    <Link prefetch={false} href={`/${slug}/person/${person.id}`} className="cast-card">
       <span className="cast-photo">{person.profile_path
         ? <Image src={art("w185", person.profile_path)} alt="" fill unoptimized sizes="9rem"/>
         : <span className="cast-initials" aria-hidden="true">{person.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}</span>
@@ -56,7 +56,7 @@ export function CastRow({cast, slug}: {cast: CastCard[]; slug: string}) {
     {rest.length > 0 && <details className="cast-more">
       <summary>Full cast · {cast.length} people</summary>
       <ul className="cast-list">{rest.map(person => <li key={person.id + person.character}>
-        <Link href={`/${slug}/person/${person.id}`}>{person.name}</Link>{person.character && <span> as {person.character}</span>}
+        <Link prefetch={false} href={`/${slug}/person/${person.id}`}>{person.name}</Link>{person.character && <span> as {person.character}</span>}
       </li>)}</ul>
     </details>}
   </>;
@@ -66,7 +66,7 @@ export function CrewGrid({crew, slug}: {crew: {id: number; name: string; jobs: s
   if (!crew.length) return null;
   return <ul className="crew-grid" aria-label="Key crew">{crew.map(member => <li key={member.id}>
     <span className="crew-job">{member.jobs.join(", ")}</span>
-    <Link href={`/${slug}/person/${member.id}`} className="crew-name">{member.name}</Link>
+    <Link prefetch={false} href={`/${slug}/person/${member.id}`} className="crew-name">{member.name}</Link>
   </li>)}</ul>;
 }
 

@@ -41,7 +41,7 @@ export default async function Timeline({params,searchParams}:Props) {
   return <main id="main" className="site-frame inner-page">
     {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(schema)}}/>}
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <Link className="page-back underline" href={"/"+region}>{countryNames.of(code)} release radar</Link>
+      <Link prefetch={false} className="page-back underline" href={"/"+region}>{countryNames.of(code)} release radar</Link>
       {movie && <><span aria-hidden="true">/</span><span aria-current="page">{movie.title.title}</span></>}
     </nav>
     {!movie ? <h1 className="mt-6 text-3xl">Release data is unavailable</h1> : <>
@@ -62,7 +62,7 @@ export default async function Timeline({params,searchParams}:Props) {
           </section>;
         })}
       </div>
-      {movie.nextCursor && <Link className="mt-6 inline-block underline" href={`?cursor=${movie.nextCursor}`}>More timeline entries</Link>}
+      {movie.nextCursor && <Link prefetch={false} className="mt-6 inline-block underline" href={`?cursor=${movie.nextCursor}`}>More timeline entries</Link>}
     </>}
   </main>;
 }

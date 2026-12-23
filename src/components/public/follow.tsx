@@ -173,11 +173,11 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
         if (f.streaming.length) lines.push(["Streaming on", f.streaming.slice(0, 3).map(p => p.name).join(", ")]);
       }
       return <li key={row.type + row.id} className="follow-row">
-        <Link href={href} className="follow-poster" aria-label={row.title}>
+        <Link prefetch={false} href={href} className="follow-poster" aria-label={row.title}>
           {row.poster ? <Image src={"https://image.tmdb.org/t/p/w185" + row.poster} alt="" fill unoptimized sizes="4.5rem"/> : null}
         </Link>
         <div className="follow-copy">
-          <Link href={href} className="follow-name">{row.title}</Link>
+          <Link prefetch={false} href={href} className="follow-name">{row.title}</Link>
           <span className="follow-meta">{row.type === "tv" ? "Series" : "Movie"}{next ? ` · ${kindLabel[next.kind]}${next.label ? " · " + next.label : ""} · ${formatRelease(next, "short")}` : " · Date to be announced"}</span>
           {lines.length > 0 && <dl className="follow-dates">{lines.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
           {row.type === "movie" && f && !f.cinema && !f.digital && !f.arriving && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed on TMDB yet.</span>}
@@ -198,7 +198,7 @@ export function WatchlistPreview({region, zone, today}: {region: string; zone: s
   if (!rows.length) return <p className="preview-empty">Follow a movie or series with <strong>Add to watchlist</strong> and its countdown appears here. Saved on this device only.</p>;
   const upcoming = [...rows].sort((a, b) => (a.release?.date ?? "9999").localeCompare(b.release?.date ?? "9999")).slice(0, 6);
   return <ul className="preview-list">{upcoming.map(row => <li key={row.type + row.id}>
-    <Link href={`/${slug}/${row.type}/${row.id}`} className="preview-card">
+    <Link prefetch={false} href={`/${slug}/${row.type}/${row.id}`} className="preview-card">
       <span className="preview-poster">{row.poster ? <Image src={"https://image.tmdb.org/t/p/w154" + row.poster} alt="" fill unoptimized sizes="3.5rem"/> : null}</span>
       <span className="preview-copy"><span className="preview-name">{row.title}</span>
         <span className="preview-meta">{row.release ? `${kindLabel[row.release.kind]} · ${formatRelease(row.release, "short")}` : "Date to be announced"}</span></span>

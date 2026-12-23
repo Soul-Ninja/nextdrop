@@ -88,7 +88,7 @@ export function Hero({films,today,region,windowLabel,zone="Asia/Kolkata"}:{films
           {film.trailer && <a className="pill pill-red" href={"https://www.youtube.com/watch?v="+film.trailer} target="_blank"
             rel="noopener noreferrer" aria-label={"Watch the official "+film.title+" trailer on YouTube (opens in new tab)"}>
             <Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
-          <Link className="pill pill-line" href={"/"+region.toLowerCase()+"/movie/"+film.id}>Explore <ArrowRight size={17} aria-hidden="true"/></Link>
+          <Link prefetch={false} className="pill pill-line" href={"/"+region.toLowerCase()+"/movie/"+film.id}>Explore <ArrowRight size={17} aria-hidden="true"/></Link>
           <FollowButton item={{type: "movie", id: film.id, title: film.title, poster: film.poster, region, release}}/>
         </div>
       </div>

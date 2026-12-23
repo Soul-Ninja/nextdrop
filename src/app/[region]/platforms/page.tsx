@@ -23,7 +23,7 @@ export default async function Platforms({params}: Props) {
   const country = countryNames.of(code) ?? code;
   const list = await services(code).catch(() => null);
   return <main id="main" className="site-frame inner-page">
-    <Link className="page-back underline" href={"/" + region}>Back to discover</Link>
+    <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <div className="inner-hero my-6">
       <h1 className="summary">Platforms</h1>
       <p className="mt-4 text-muted-foreground">Streaming services in {country}, in the order JustWatch ranks them for {country}. Pick one to see its popular and recent titles.</p>

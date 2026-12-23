@@ -12,7 +12,7 @@ export function ReleaseRow({row, linked = false}:{row:Release;linked?:boolean}) 
   return <li className="release-row">
     <span className="release-glyph" data-kind={row.release_type} aria-hidden="true"><Icon size={19}/></span>
     <div className="min-w-0">
-      {linked && <Link className="mb-1 inline-block text-lg leading-tight font-semibold hover:text-primary"
+      {linked && <Link prefetch={false} className="mb-1 inline-block text-lg leading-tight font-semibold hover:text-primary"
         href={"/"+row.region.toLowerCase()+"/titles/"+row.title_id}>{row.title}</Link>}
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{typeLabel[row.release_type]}</Badge>

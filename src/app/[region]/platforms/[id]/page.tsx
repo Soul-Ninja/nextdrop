@@ -39,14 +39,14 @@ export default async function PlatformPage(props: Props) {
   const titles = await onService(code, id, todayIn(calendarZone(code))).catch(() => null);
   return <main id="main" className="title-page">
     <div className="site-frame platform-head">
-      <Link className="page-back underline" href={"/" + region + "/platforms"}>All platforms</Link>
+      <Link prefetch={false} className="page-back underline" href={"/" + region + "/platforms"}>All platforms</Link>
       <div className="platform-hero">
         {service?.logo && <Image src={art("w154", service.logo)} alt="" width={84} height={84} unoptimized className="platform-hero-logo"/>}
         <div><h1 className="summary">{service?.name ?? "Platform"}</h1>
           <p className="mt-3 text-muted-foreground">What streams on {service?.name ?? "this service"} in {country}, from JustWatch via TMDB. Included with subscription, free or with ads; checked every few hours.</p></div>
       </div>
       {list && <nav className="ott-filter" aria-label="Other platforms">{list.slice(0, 14).map(item =>
-        <Link key={item.id} href={`/${region}/platforms/${item.id}`} className="ott-chip" aria-current={item.id === id ? "page" : undefined}>{item.name}</Link>)}</nav>}
+        <Link prefetch={false} key={item.id} href={`/${region}/platforms/${item.id}`} className="ott-chip" aria-current={item.id === id ? "page" : undefined}>{item.name}</Link>)}</nav>}
     </div>
     <div className="site-frame title-body">
       {!titles ? <p className="detail-empty">Titles could not be loaded from TMDB. Try again in a moment.</p> : <>

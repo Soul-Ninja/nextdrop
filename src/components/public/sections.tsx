@@ -16,7 +16,7 @@ const MONTH_LONG = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "lo
 export function Head({id, title, link}: {id: string; title: string; link?: {href: string; label: string}}) {
   return <div className="home-head">
     <h2 id={id} className="home-title">{title}</h2>
-    {link && <Link href={link.href} className="home-link">{link.label} <ArrowRight size={16} aria-hidden="true"/></Link>}
+    {link && <Link prefetch={false} href={link.href} className="home-link">{link.label} <ArrowRight size={16} aria-hidden="true"/></Link>}
   </div>;
 }
 
@@ -24,7 +24,7 @@ export function Head({id, title, link}: {id: string; title: string; link?: {href
 export function TrendingRow({items, slug}: {items: FeedCard[]; slug: string}) {
   return <ol className="rank-row">{items.map((item, i) => <li key={item.media_type + "" + item.id} className="rank-item">
     <span className="rank-num" aria-hidden="true">{i + 1}</span>
-    <Link href={href(slug, item)} className="poster-card rank-card" aria-label={`${i + 1}. ${titleOf(item)}${item.media_type === "tv" ? ", series" : ", movie"}${yearOf(item) ? ", " + yearOf(item) : ""}`}>
+    <Link prefetch={false} href={href(slug, item)} className="poster-card rank-card" aria-label={`${i + 1}. ${titleOf(item)}${item.media_type === "tv" ? ", series" : ", movie"}${yearOf(item) ? ", " + yearOf(item) : ""}`}>
       <Image src={art("w342", item.poster_path!)} alt="" fill unoptimized sizes="10rem"/>
       <span className="poster-badge">{item.media_type === "tv" ? "Series" : "Movie"}</span>
       <span className="poster-meta"><span className="poster-name">{titleOf(item)}</span>
@@ -40,7 +40,7 @@ export function Schedule({rows, slug, today, zone}: {rows: Dated[]; slug: string
   return <div className="schedule">{[...months].map(([month, list]) => <section key={month} id={"m-" + month} className="schedule-month" aria-label={MONTH_LONG.format(new Date(month + "-01"))}>
     <h3 className="schedule-label">{MONTH_LONG.format(new Date(month + "-01"))}</h3>
     <ul>{list.map(({card, release}) => <li key={card.id}>
-      <Link href={href(slug, card)} className="schedule-row">
+      <Link prefetch={false} href={href(slug, card)} className="schedule-row">
         <span className="schedule-date" aria-hidden="true"><b>{release.date!.slice(8, 10)}</b><small>{MONTH.format(new Date(release.date!))}</small></span>
         <span className="schedule-poster">{card.poster_path && <Image src={art("w154", card.poster_path)} alt="" fill unoptimized sizes="3.5rem"/>}</span>
         <span className="schedule-copy"><span className="schedule-name">{titleOf(card)}</span>
@@ -63,7 +63,7 @@ export function MonthRow({rows, slug, today, zone}: {rows: Dated[]; slug: string
     const first = list[0];
     const name = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "long"}).format(new Date(month + "-01"));
     return <li key={month}>
-      <Link href={`/${slug}/theatres#m-${month}`} className="month-card" aria-label={`${MONTH_LONG.format(new Date(month + "-01"))}: ${list.length} ${list.length === 1 ? "film" : "films"} listed, first ${titleOf(first.card)} on ${formatDay(first.release.date)}`}>
+      <Link prefetch={false} href={`/${slug}/theatres#m-${month}`} className="month-card" aria-label={`${MONTH_LONG.format(new Date(month + "-01"))}: ${list.length} ${list.length === 1 ? "film" : "films"} listed, first ${titleOf(first.card)} on ${formatDay(first.release.date)}`}>
         <span className="month-head"><span className="month-name">{name}<small>{month.slice(0, 4)}</small></span>
           <span className="month-count"><b>{list.length}</b> {list.length === 1 ? "film" : "films"}</span></span>
         <span className="month-fan" aria-hidden="true">{list.slice(0, 5).map((row, i) => row.card.poster_path &&
@@ -80,7 +80,7 @@ export function MonthRow({rows, slug, today, zone}: {rows: Dated[]; slug: string
 // Wide backdrop cards for digital arrivals; the platform is named only when a source names it.
 export function DigitalStrip({rows, slug, today, zone, grid = false}: {rows: Dated[]; slug: string; today: string; zone: string; grid?: boolean}) {
   return <ul className={grid ? "wide-grid" : "wide-row"}>{rows.map(({card, release, watch}) => <li key={card.id}>
-    <Link href={href(slug, card)} className="wide-card">
+    <Link prefetch={false} href={href(slug, card)} className="wide-card">
       <span className="wide-art">{(card.backdrop_path || card.poster_path) && <Image src={art("w780", (card.backdrop_path ?? card.poster_path)!)} alt="" fill unoptimized sizes="22rem"/>}
         <span className="wide-chip"><ReleaseCountdown info={release} today={today} zone={zone} size="sm" note={false}/></span></span>
       <span className="wide-name">{titleOf(card)}</span>
@@ -98,7 +98,7 @@ export function RecentRow({rows, slug, country, grid = false}: {rows: Dated[]; s
     const label = where.length ? "" : release.kind === "digital" ? (watch.rent.length || watch.buy.length ? "Rent or buy" : "Digital release")
       : "In cinemas";
     return <li key={card.id}>
-      <Link href={href(slug, card)} className="poster-card" aria-label={`${titleOf(card)}, released ${formatDay(release.date)}${where.length ? ", streaming on " + where.map(p => p.name).join(", ") : ", " + label} in ${country}`}>
+      <Link prefetch={false} href={href(slug, card)} className="poster-card" aria-label={`${titleOf(card)}, released ${formatDay(release.date)}${where.length ? ", streaming on " + where.map(p => p.name).join(", ") : ", " + label} in ${country}`}>
         <Image src={art("w342", card.poster_path!)} alt="" fill unoptimized sizes="10rem"/>
         <span className="poster-meta"><span className="poster-name">{titleOf(card)}</span>
           <span className="poster-date">{formatDay(release.date)}</span>
@@ -112,7 +112,7 @@ export function RecentRow({rows, slug, country, grid = false}: {rows: Dated[]; s
 
 export function PlatformTiles({items, slug}: {items: {id: number; name: string; logo: string | null}[]; slug: string}) {
   return <ul className="platform-tiles">{items.map(p => <li key={p.id}>
-    <Link href={`/${slug}/platforms/${p.id}`} className="platform-tile">
+    <Link prefetch={false} href={`/${slug}/platforms/${p.id}`} className="platform-tile">
       {p.logo ? <Image src={art("w154", p.logo)} alt="" width={56} height={56} unoptimized className="platform-logo"/> : <span className="platform-logo" aria-hidden="true"/>}
       <span className="platform-name">{p.name}</span>
     </Link>

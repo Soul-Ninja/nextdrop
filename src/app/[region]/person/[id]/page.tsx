@@ -42,7 +42,7 @@ export default async function PersonPage(props: Props) {
   const {region, code, who} = await load(props);
   if (who === null) notFound();
   if (!who) return <main id="main" className="site-frame inner-page">
-    <Link className="page-back underline" href={"/" + region}>Back to discover</Link>
+    <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <h1 className="mt-6 text-3xl">Profile is unavailable</h1>
     <p className="mt-2 text-muted-foreground">TMDB could not be reached. Try again in a moment.</p>
   </main>;
@@ -70,7 +70,7 @@ export default async function PersonPage(props: Props) {
   return <main id="main" className="title-page">
     <article className="title-hero person-hero">
       <div className="site-frame title-hero-grid">
-        <nav aria-label="Breadcrumb" className="title-crumbs"><Link href={"/" + region}>Discover</Link><span aria-hidden="true">/</span><span>People</span></nav>
+        <nav aria-label="Breadcrumb" className="title-crumbs"><Link prefetch={false} href={"/" + region}>Discover</Link><span aria-hidden="true">/</span><span>People</span></nav>
         <div className="title-poster">{who.profile_path
           ? <Image src={art("h632", who.profile_path)} alt={who.name} fill unoptimized priority sizes="(max-width: 700px) 45vw, 18rem"/>
           : <span className="cast-initials" aria-hidden="true">{who.name.split(" ").map(p => p[0]).slice(0, 2).join("")}</span>}</div>
@@ -96,7 +96,7 @@ export default async function PersonPage(props: Props) {
       {dated.length > 0 && <Section id="filmography" title="Filmography" aside={<span className="detail-muted">{dated.length} titles</span>}>
         <ul className="filmography">{dated.slice(0, 120).map(c => <li key={c.media_type + c.id}>
           <span className="film-year">{when(c)!.slice(0, 4)}</span>
-          <Link href={`/${region}/${c.media_type === "tv" ? "tv" : "movie"}/${c.id}`} className="film-name">{c.title ?? c.name}</Link>
+          <Link prefetch={false} href={`/${region}/${c.media_type === "tv" ? "tv" : "movie"}/${c.id}`} className="film-name">{c.title ?? c.name}</Link>
           <span className="film-role">{c.media_type === "tv" ? "Series" : "Movie"}{c.role ? ` · ${c.role}` : ""}</span>
         </li>)}</ul>
         <p className="detail-muted season-note">Credits from TMDB for {countryNames.of(code)} visitors; dates are first releases.</p>

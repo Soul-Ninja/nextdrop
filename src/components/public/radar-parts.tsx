@@ -23,7 +23,7 @@ export function WeekStrip({rows, posters, slug, from, today}: {rows: Release[]; 
   const days = Array.from({length: 7}, (_, i) => new Date(Date.parse(from) + i * 86_400_000).toISOString().slice(0, 10));
   const onDay = (day: string) => rows.filter(r => r.precision === "day" && r.date_start === day);
   const item = (row: Release) => <li key={row.id}>
-    <Link href={hrefOf(slug, row)} className="wk-item">
+    <Link prefetch={false} href={hrefOf(slug, row)} className="wk-item">
       <span className="wk-poster"><Poster row={row} posters={posters} size="3rem"/></span>
       <span className="wk-copy"><span className="wk-name">{row.title}</span>
         <span className="wk-meta">{kind(row)} · {statusLabel[row.status]}</span></span>
@@ -44,13 +44,13 @@ export function WeekStrip({rows, posters, slug, from, today}: {rows: Release[]; 
       </li>;
     })}</ol>
     {loose.length > 0 && <ul className="wk-loose">{loose.map(row => <li key={row.id}>
-      <Link href={hrefOf(slug, row)}>{row.title}</Link> · {kind(row)} · {releaseDate(row)}</li>)}</ul>}
+      <Link prefetch={false} href={hrefOf(slug, row)}>{row.title}</Link> · {kind(row)} · {releaseDate(row)}</li>)}</ul>}
   </>;
 }
 
 export function UpdateList({rows, posters, slug}: {rows: Update[]; posters: Map<number, string>; slug: string}) {
   return <ul className="upd-list">{rows.map(row => <li key={row.update_id}>
-    <Link href={hrefOf(slug, row)} className="upd-card">
+    <Link prefetch={false} href={hrefOf(slug, row)} className="upd-card">
       <span className="upd-poster"><Poster row={row} posters={posters} size="3.2rem"/></span>
       <span className="upd-copy"><span className="upd-name">{row.title}</span>
         <span className="upd-meta">{kind(row)} · {statusLabel[row.status]} · {releaseDate(row)}</span>

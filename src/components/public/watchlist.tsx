@@ -88,7 +88,7 @@ function SavedRow({row,onSeen,onRemove}:{row:Saved;onSeen:(value:string)=>void;o
     <div>
       {current && "fingerprint" in current && current.fingerprint === "unavailable"
         ? <strong>{row.title}</strong>
-        : <Link className="font-semibold underline" href={`/${row.region.toLowerCase()}/titles/${row.id}`}>{row.title}</Link>}
+        : <Link prefetch={false} className="font-semibold underline" href={`/${row.region.toLowerCase()}/titles/${row.id}`}>{row.title}</Link>}
       {changed && <p className="text-sm text-primary">{row.seen === null ? "Release information available"
         : current.fingerprint === "unavailable" ? "Regional listing is unavailable" : "Release information changed"}</p>}
       {current && "error" in current && <p className="text-sm text-muted-foreground">Could not check for changes.</p>}
@@ -106,7 +106,7 @@ export function Watchlist({region}:{region:string}) {
   const local = entries.filter(row=>row.region===region);
   if (!local.length) return <div className="py-7 text-muted-foreground">
     <p>No saved movies in this region.</p>
-    <Link href={"/"+region.toLowerCase()} className="mt-2 inline-block font-semibold text-primary underline">Browse the radar</Link>
+    <Link prefetch={false} href={"/"+region.toLowerCase()} className="mt-2 inline-block font-semibold text-primary underline">Browse the radar</Link>
   </div>;
   return <><ul>{local.map(row=><SavedRow key={row.id} row={row}
     onSeen={seen=>setError(!write(entries.map(item=>item.id===row.id && item.region===region ? {...item,seen} : item)))}

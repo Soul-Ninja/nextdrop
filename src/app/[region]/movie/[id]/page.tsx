@@ -44,7 +44,7 @@ export default async function MoviePage(props: Props) {
   if (movie === null) notFound();
   const country = countryNames.of(code) ?? code;
   if (!movie) return <main id="main" className="site-frame inner-page">
-    <Link className="page-back underline" href={"/" + region}>Back to discover</Link>
+    <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <h1 className="mt-6 text-3xl">Movie details are unavailable</h1>
     <p className="mt-2 text-muted-foreground">TMDB could not be reached. Try again in a moment.</p>
   </main>;
@@ -76,7 +76,7 @@ export default async function MoviePage(props: Props) {
     <article className="title-hero">
       {movie.backdrop_path && <Image src={art("w1280", movie.backdrop_path)} alt="" fill unoptimized priority sizes="100vw" className="title-art"/>}
       <div className="site-frame title-hero-grid">
-        <nav aria-label="Breadcrumb" className="title-crumbs"><Link href={"/" + region}>Discover</Link><span aria-hidden="true">/</span><span>Movies</span></nav>
+        <nav aria-label="Breadcrumb" className="title-crumbs"><Link prefetch={false} href={"/" + region}>Discover</Link><span aria-hidden="true">/</span><span>Movies</span></nav>
         {movie.poster_path && <div className="title-poster"><Image src={art("w500", movie.poster_path)} alt={movie.title + " poster"} fill unoptimized priority sizes="(max-width: 700px) 45vw, 18rem"/></div>}
         <div className="title-copy">
           <p className="title-kind">Movie{movie.status && movie.status !== "Released" ? " · " + movie.status : ""}</p>

@@ -42,7 +42,7 @@ export default async function SeriesPage(props: Props) {
   if (show === null) notFound();
   const country = countryNames.of(code) ?? code;
   if (!show) return <main id="main" className="site-frame inner-page">
-    <Link className="page-back underline" href={"/" + region}>Back to discover</Link>
+    <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <h1 className="mt-6 text-3xl">Series details are unavailable</h1>
     <p className="mt-2 text-muted-foreground">TMDB could not be reached. Try again in a moment.</p>
   </main>;
@@ -80,7 +80,7 @@ export default async function SeriesPage(props: Props) {
     <article className="title-hero">
       {show.backdrop_path && <Image src={art("w1280", show.backdrop_path)} alt="" fill unoptimized priority sizes="100vw" className="title-art"/>}
       <div className="site-frame title-hero-grid">
-        <nav aria-label="Breadcrumb" className="title-crumbs"><Link href={"/" + region}>Discover</Link><span aria-hidden="true">/</span><span>Series</span></nav>
+        <nav aria-label="Breadcrumb" className="title-crumbs"><Link prefetch={false} href={"/" + region}>Discover</Link><span aria-hidden="true">/</span><span>Series</span></nav>
         {show.poster_path && <div className="title-poster"><Image src={art("w500", show.poster_path)} alt={show.name + " poster"} fill unoptimized priority sizes="(max-width: 700px) 45vw, 18rem"/></div>}
         <div className="title-copy">
           <p className="title-kind">Series{show.status ? " · " + show.status : ""}{show.networks[0] ? " · " + show.networks.map(n => n.name).slice(0, 2).join(", ") : ""}</p>

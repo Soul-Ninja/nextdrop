@@ -16,7 +16,7 @@ export default async function WatchlistPage({params}:{params:Promise<{region:str
   const {region} = await params;
   const code = regionCode(region);
   return <main id="main" className="site-frame inner-page">
-    <Link href={"/"+region} className="page-back underline">Back to discover</Link>
+    <Link prefetch={false} href={"/"+region} className="page-back underline">Back to discover</Link>
     <div className="inner-hero my-6">
       <h1 className="summary text-5xl md:text-7xl">Watchlist</h1>
       <p className="mt-4 text-muted-foreground">Saved on this device for {countryNames.of(code)}.</p>
