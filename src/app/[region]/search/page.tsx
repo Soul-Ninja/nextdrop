@@ -1,4 +1,4 @@
-import { Search as SearchIcon } from "lucide-react";
+import { ChevronDown, Search as SearchIcon, SlidersHorizontal } from "lucide-react";
 import { ListHead, Pager, ResultGrid, linker } from "@/components/public/browse-parts";
 import { browse, genreOptions, search } from "@/lib/public/browse";
 import { calendarZone } from "@/lib/public/calendar";
@@ -34,6 +34,7 @@ export default async function SearchPage({params, searchParams}: Props) {
   const ignored = mode === "search" ? ignoredInSearch(filters) : [];
   const link = linker(`/${region}/search`, {q: filters.q, type: filters.type === "all" ? null : filters.type, genre: filters.genre, year: filters.year,
     provider, release: filters.release === "any" ? null : filters.release, status: filters.status === "any" ? null : filters.status});
+  const active = [filters.type !== "all", filters.genre, filters.year, filters.status !== "any", filters.release !== "any", provider].filter(Boolean).length;
   const years = Array.from({length: 60}, (_, i) => Number(today.slice(0, 4)) + 2 - i);
   return <main id="main" className="site-frame inner-page list-page">
     <ListHead title="Search">
@@ -42,6 +43,10 @@ export default async function SearchPage({params, searchParams}: Props) {
           <span className="sr-only">Search movies, series and people</span>
           <SearchIcon aria-hidden="true"/>
           <input name="q" type="search" maxLength={100} defaultValue={filters.q} placeholder="Title or name" className="control w-full" autoComplete="off"/>
+        </label>
+        <input type="checkbox" id="search-more" className="search-toggle sr-only" defaultChecked={active > 0} aria-label="Show search filters"/>
+        <label htmlFor="search-more" className="search-more" aria-hidden="true">
+          <SlidersHorizontal aria-hidden="true" size={16}/>Filters{active > 0 && <b>{active}</b>}<ChevronDown aria-hidden="true" size={16} className="search-more-chev"/>
         </label>
         <div className="search-filters">
           <label><span className="filter-label">Type</span>
