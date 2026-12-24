@@ -177,7 +177,8 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .deck-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .deck-title { font-weight: 800; font-size: 1.35rem; }
 .deck-arrows { display: flex; gap: .6rem; }
-.deck-cards { display: flex; gap: 1rem; width: clamp(19rem, 30vw, 31rem); overflow-x: auto; padding: 1rem .25rem .5rem;
+/* Room inside the scroller for the lifted card's ring and glow, taken back from the layout below. */
+.deck-cards { display: flex; gap: 1rem; width: clamp(19rem, 30vw, 31rem); overflow-x: auto; padding: 1rem .5rem 2.25rem; margin: 0 -.5rem -1.75rem; scroll-padding-inline: .5rem;
   scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .deck-cards::-webkit-scrollbar { display: none; }
 .deck-cards li { flex: none; width: clamp(8.25rem, 9.5vw, 9.75rem); scroll-snap-align: start; }
@@ -276,7 +277,7 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   .header-grid { gap: 1.5rem; }
   .marquee-panel { grid-template-columns: minmax(0, 1fr) 4.25rem; }
   .marquee-deck { grid-column: 1; grid-row: 2; padding: 0 clamp(2rem, 4.5vw, 4.25rem) 2.5rem; }
-  .deck-cards { width: 100%; }
+  .deck-cards { width: calc(100% + 1rem); }
   .marquee-rail { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (max-width: 1040px) {
@@ -301,11 +302,14 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   .marquee-panel { grid-template-columns: minmax(0, 1fr); width: 94%; border-radius: 24px; }
   /* The side rail has no room on phones: its heading stays for screen readers only. */
   .marquee-rail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .marquee-copy { grid-row: 2; padding: clamp(3.5rem, 18vw, 5rem) 1.25rem 1.25rem; }
+  /* Phones: the artwork is a band at the top that fades into the panel; text sits below it, never on the picture. */
+  .marquee-panel { --band: min(62vw, 15rem); }
+  .marquee-art { inset: 0 0 auto 0 !important; height: var(--band) !important; object-position: 60% 25%; }
+  .marquee-copy { grid-row: 2; padding: calc(var(--band) - 3.25rem) 1.25rem 1.25rem; }
   .marquee-deck { grid-row: 3; padding: 0 0 1.75rem 1.25rem; }
   .deck-head { padding-right: 1.25rem; }
-  .marquee-art { object-position: 60% 0; }
-  .marquee-panel::before { background: linear-gradient(0deg, var(--stage) 52%, rgb(23 25 31 / .55) 72%, rgb(23 25 31 / .1)); }
+  .marquee-panel::before { background: linear-gradient(180deg, rgb(23 25 31 / .05) 0, rgb(23 25 31 / .35) calc(var(--band) * .55),
+    var(--stage) calc(var(--band) - .25rem)); }
   .marquee-plain .marquee-panel { grid-template-columns: minmax(0, 1fr); }
   .marquee-plain .marquee-rail { grid-column: 1; }
   .marquee-plain .marquee-copy { padding-top: 2rem; }
@@ -595,15 +599,20 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .list-page { display: grid; align-content: start; gap: 1.5rem; }
 .list-head { display: grid; gap: .6rem; padding-top: .5rem; }
 .list-title { font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; font-size: clamp(2.6rem, 6vw, 4.6rem); }
-.list-controls { display: grid; gap: .25rem; margin-top: .9rem; min-width: 0; }
-.list-tabs { padding-bottom: .5rem; }
-.list-pair { display: grid; gap: .25rem; min-width: 0; }
+.list-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem .75rem; margin-top: 1.1rem; min-width: 0; }
+.list-pair { display: contents; }
+/* Filter groups as segmented tracks: one dark rail per group, the chosen option filled crimson. */
+.list-tabs { display: inline-flex; gap: 2px; max-width: 100%; padding: 4px; border-radius: 999px; background: var(--stage); overflow-x: auto; }
+.list-tabs .ott-chip { height: 2.1rem; padding: 0 .95rem; background: transparent; }
+.list-tabs .ott-chip:hover { background: var(--raised); color: var(--text); }
+.list-tabs .ott-chip[aria-current=page] { background: var(--red-fill); color: #fff; }
+.list-tabs .ott-chip:active { transform: scale(.97); }
 @media (max-width: 700px) {
-  /* Filter rows scroll sideways; the fading edge says there is more. Two related rows share one line. */
-  .list-tabs, .list-pair { mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); padding-right: 2.5rem; }
-  .list-pair { display: flex; gap: 1rem; overflow-x: auto; scrollbar-width: none; }
-  .list-pair::-webkit-scrollbar { display: none; }
-  .list-pair .list-tabs { flex: none; overflow: visible; mask-image: none; padding-right: 0; }
+  /* Each group on its own line; a long group scrolls inside its rail. */
+  .list-controls { gap: .5rem; }
+  .list-tabs { scrollbar-width: none; }
+  .list-tabs::-webkit-scrollbar { display: none; }
+  .list-tabs .ott-chip { height: 2.5rem; }
 }
 .ott-chip[aria-pressed=true] { color: var(--red-hi); background: rgb(229 72 77 / .16); }
 .list-page .listing-grid { margin-top: 0; }
