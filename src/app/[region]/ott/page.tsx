@@ -52,10 +52,12 @@ export default async function Ott({params, searchParams}: Props) {
     <ListHead title="OTT releases">
       <div className="list-controls">
         <Tabs label="View" items={tabs}/>
-        {when === "platforms" && scheduled.length > 1 && <Tabs label="Service" items={[{href: link({service: null}), label: "All services", on: !service},
-          ...scheduled.map(([id, name]) => ({href: link({service: id}), label: name, on: service === id}))]}/>}
-        {when === "platforms" && kinds.size > 1 && <Tabs label="Type" items={[{href: link({type: null}), label: "Movies and series", on: !type},
+        {when === "platforms" && <div className="list-pair">
+        {kinds.size > 1 && <Tabs label="Type" items={[{href: link({type: null}), label: "Movies and series", on: !type},
           {href: link({type: "movie"}), label: "Movies", on: type === "movie"}, {href: link({type: "tv"}), label: "Series", on: type === "tv"}]}/>}
+        {scheduled.length > 1 && <Tabs label="Service" items={[{href: link({service: null}), label: "All services", on: !service},
+          ...scheduled.map(([id, name]) => ({href: link({service: id}), label: name, on: service === id}))]}/>}
+        </div>}
         {when === "new" && streamers.length > 0 && <Tabs label="Platform" items={[{href: link({provider: null}), label: "All platforms", on: !provider},
           ...streamers.slice(0, 14).map(p => ({href: link({provider: p.id, genre: null}), label: p.name, on: provider?.id === p.id}))]}/>}
         {when !== "platforms" && !provider && lists && <Tabs label="Genre" items={[{href: link({genre: null}), label: "All genres", on: genre === null},
