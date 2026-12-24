@@ -217,3 +217,16 @@ test("release-day clocks count to midnight in the visitor's zone", async () => {
   assert.equal(new Date(dayStart("2027-03-28", "Europe/Paris")).toISOString(), "2027-03-27T23:00:00.000Z"); // DST starts that day
   assert.equal(new Date(dayStart("2027-07-04", "America/New_York")).toISOString(), "2027-07-04T04:00:00.000Z");
 });
+
+test("date groups follow the release's own precision and never invent a day", async () => {
+  const { dateGroup } = await import("../src/lib/public/release");
+  const today = "2026-12-24";
+  assert.equal(dateGroup({date: "2026-12-24", precision: "day"}, today), "Today");
+  assert.equal(dateGroup({date: "2026-12-25", precision: "day"}, today), "Tomorrow");
+  assert.equal(dateGroup({date: "2026-12-30", precision: "day"}, today), "Next 7 days");
+  assert.equal(dateGroup({date: "2026-12-31", precision: "day"}, today), "Later in December");
+  assert.equal(dateGroup({date: "2027-01-09", precision: "day"}, today), "January 2027");
+  assert.equal(dateGroup({date: "2027-02-01", precision: "month"}, today), "February 2027");
+  assert.equal(dateGroup({date: "2027-01-01", precision: "year"}, today), "2027");
+  assert.equal(dateGroup({date: null, precision: "unknown"}, today), "Date not announced");
+});

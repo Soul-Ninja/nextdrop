@@ -1,11 +1,10 @@
 import { ListHead, ResultGrid, Tabs, linker } from "@/components/public/browse-parts";
-import { DigitalStrip, RecentRow } from "@/components/public/sections";
+import { DatedGroups, RecentRow } from "@/components/public/sections";
 import { genreOptions } from "@/lib/public/browse";
 import { calendarZone } from "@/lib/public/calendar";
 import { countryNames } from "@/lib/public/domain";
 import { arrivalCards, digitalList, onService, services } from "@/lib/public/feeds";
 import { arrivals } from "@/lib/public/arrivals";
-import { MOTN_ABOUT } from "@/lib/sources/motn";
 import { regionCode } from "@/lib/public/region";
 import { todayIn } from "@/lib/public/release";
 import { publicMetadata, indexedRegion } from "@/lib/public/seo";
@@ -34,24 +33,29 @@ export default async function Ott({params, searchParams}: Props) {
   const when = asked === "new" || asked === "dates" || (asked === "platforms" && arriving.length) ? asked : arriving.length ? "platforms" : "dates";
   const scheduled = [...new Map(arriving.map(a => [a.service, a.serviceName.replace(/^.* on /, "")])).entries()];
   const service = when === "platforms" ? scheduled.find(([id]) => id === one(query.service))?.[0] ?? null : null;
+  // Movies or series, offered only when the scheduled list holds both.
+  const kinds = new Set(arriving.map(a => a.type));
+  const type = when === "platforms" && kinds.size > 1 ? (["movie", "tv"] as const).find(t => t === one(query.type)) ?? null : null;
   // A JustWatch platform narrows "New" only: TMDB names no platform for an upcoming digital date.
   const provider = when === "new" ? streamers.find(p => String(p.id) === one(query.provider)) ?? null : null;
   const genre = provider || when === "platforms" ? null : lists?.movie.find(g => String(g.id) === one(query.genre))?.id ?? null;
-  const link = linker(`/${region}/ott`, {when, genre, provider: provider?.id ?? null, service});
+  const link = linker(`/${region}/ott`, {when, genre, provider: provider?.id ?? null, service, type});
   const [rows, onPlatform, cards] = await Promise.all([
     when === "platforms" || provider ? null : digitalList(code, today, when === "new" ? "new" : "soon", genre).catch(() => null),
     provider ? onService(code, provider.id, today).catch(() => null) : null,
-    when === "platforms" ? arrivalCards(code, today, 40, service ?? undefined).catch(() => null) : null,
+    when === "platforms" ? arrivalCards(code, today, 40, service ?? undefined, type ?? undefined).catch(() => null) : null,
   ]);
   const tabs = [...(arriving.length ? [{href: link({when: "platforms", genre: null, provider: null}), label: "Arriving on platforms", on: when === "platforms"}] : []),
-    {href: link({when: "dates", provider: null, service: null}), label: "Digital release dates", on: when === "dates"},
-    {href: link({when: "new", service: null}), label: "New on digital", on: when === "new"}];
+    {href: link({when: "dates", provider: null, service: null, type: null}), label: "Digital release dates", on: when === "dates"},
+    {href: link({when: "new", service: null, type: null}), label: "New on digital", on: when === "new"}];
   return <main id="main" className="site-frame inner-page list-page">
     <ListHead title="OTT releases">
       <div className="list-controls">
         <Tabs label="View" items={tabs}/>
         {when === "platforms" && scheduled.length > 1 && <Tabs label="Service" items={[{href: link({service: null}), label: "All services", on: !service},
           ...scheduled.map(([id, name]) => ({href: link({service: id}), label: name, on: service === id}))]}/>}
+        {when === "platforms" && kinds.size > 1 && <Tabs label="Type" items={[{href: link({type: null}), label: "Movies and series", on: !type},
+          {href: link({type: "movie"}), label: "Movies", on: type === "movie"}, {href: link({type: "tv"}), label: "Series", on: type === "tv"}]}/>}
         {when === "new" && streamers.length > 0 && <Tabs label="Platform" items={[{href: link({provider: null}), label: "All platforms", on: !provider},
           ...streamers.slice(0, 14).map(p => ({href: link({provider: p.id, genre: null}), label: p.name, on: provider?.id === p.id}))]}/>}
         {when !== "platforms" && !provider && lists && <Tabs label="Genre" items={[{href: link({genre: null}), label: "All genres", on: genre === null},
@@ -59,15 +63,14 @@ export default async function Ott({params, searchParams}: Props) {
       </div>
     </ListHead>
     {when === "platforms" ? (!cards ? <p className="detail-empty">Scheduled arrivals could not be loaded. Try again in a moment.</p>
-        : cards.length ? <DigitalStrip rows={cards} slug={region} today={today} zone={zone} grid/>
-        : <p className="detail-empty">No scheduled arrivals listed for this service in {country}.</p>)
+        : cards.length ? <DatedGroups rows={cards} slug={region} today={today} zone={zone}/>
+        : <p className="detail-empty">No scheduled arrivals listed for this {type ? "service and type" : "service"} in {country}.</p>)
       : provider ? (!onPlatform ? <p className="detail-empty">Titles could not be loaded from TMDB. Try again in a moment.</p>
         : onPlatform.recent.length ? <ResultGrid items={onPlatform.recent} slug={region}/>
         : <p className="detail-empty">No recent titles listed on {provider.name} in {country}.</p>)
       : !rows ? <p className="detail-empty">Digital dates could not be loaded from TMDB. Try again in a moment.</p>
       : !rows.length ? <p className="detail-empty">No digital dates listed for {country}{genre ? " in this genre" : ""}.</p>
-      : when === "dates" ? <DigitalStrip rows={rows} slug={region} today={today} zone={zone} grid/>
+      : when === "dates" ? <DatedGroups rows={rows} slug={region} today={today} zone={zone}/>
       : <RecentRow rows={rows} slug={region} country={country} grid/>}
-    {when === "platforms" && <p className="detail-muted">Streaming availability information provided by <a className="underline" href={MOTN_ABOUT} target="_blank" rel="noopener noreferrer">Streaming Availability API by Movie of the Night</a>. Artwork from TMDB.</p>}
   </main>;
 }

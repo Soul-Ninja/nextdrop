@@ -603,6 +603,52 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .ott-chip[aria-pressed=true] { color: var(--red-hi); background: rgb(229 72 77 / .16); }
 .list-page .listing-grid { margin-top: 0; }
 .list-count { font-size: .85rem; font-weight: 700; color: var(--dim); }
+/* Trending: the top three as wide artwork, #1 large with its synopsis. */
+.trend-lead { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+.trend-lead > li:first-child { grid-row: 1 / span 2; }
+.trend-card { position: relative; isolation: isolate; display: block; height: 100%; min-height: 12rem; border-radius: 28px; overflow: hidden;
+  background: var(--raised); color: inherit; text-decoration: none; transition: translate .35s var(--ease), box-shadow .35s var(--ease); }
+.trend-lead > li:first-child .trend-card { aspect-ratio: 16 / 9; border-radius: 28px; }
+.trend-card img { z-index: -2; object-fit: cover; transition: scale .6s var(--ease); }
+.trend-card::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, rgb(11 12 16 / .96) 8%, rgb(11 12 16 / .55) 45%, transparent 75%), linear-gradient(90deg, rgb(11 12 16 / .55), transparent 60%); }
+.trend-card:hover { translate: 0 -.3rem; box-shadow: 0 26px 40px -20px rgb(0 0 0 / .95), 0 0 0 1px rgb(229 72 77 / .45); }
+.trend-card:hover img { scale: 1.04; }
+.trend-card:active { transform: scale(.99); }
+.trend-card:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
+.trend-rank { position: absolute; top: .9rem; left: 1.2rem; font-weight: 800; line-height: .8; font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+  font-size: clamp(2.6rem, 4vw, 3.6rem); color: var(--text); text-shadow: 0 4px 24px rgb(0 0 0 / .6); }
+.trend-lead > li:first-child .trend-rank { font-size: clamp(4rem, 8vw, 6rem); color: var(--red); top: 1.1rem; left: 1.5rem; }
+.trend-body { position: absolute; inset: auto 0 0; display: grid; gap: .4rem; padding: 1.1rem 1.25rem; }
+.trend-lead > li:first-child .trend-body { padding: clamp(1.25rem, 2.5vw, 2rem); gap: .55rem; }
+.trend-facts { font-weight: 700; font-size: .74rem; font-stretch: 75%; letter-spacing: .08em; text-transform: uppercase; color: var(--red-hi); }
+.trend-name { font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -.01em; font-size: clamp(1.05rem, 1.5vw, 1.3rem); text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.trend-lead > li:first-child .trend-name { font-size: clamp(1.7rem, 3.4vw, 3rem); }
+.trend-over { max-width: 58ch; color: var(--dim); line-height: 1.5; font-size: .95rem;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-width: 700px) {
+  .trend-lead { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: .75rem; }
+  .trend-lead > li:first-child { grid-row: auto; grid-column: 1 / -1; }
+  .trend-lead > li:first-child .trend-card { aspect-ratio: 4 / 3.4; border-radius: 22px; }
+  .trend-card { min-height: 0; aspect-ratio: 4 / 3.6; border-radius: 18px; }
+  .trend-rank { font-size: 2rem; top: .6rem; left: .8rem; }
+  .trend-body { padding: .7rem .8rem; }
+  .trend-name { font-size: .88rem; }
+  .trend-facts { font-size: .66rem; }
+  .trend-over { font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .trend-card, .trend-card img { transition: none; } .trend-card:hover { translate: none; } .trend-card:hover img { scale: 1; } }
+
+/* OTT lists grouped by date: a heading with its count, then the cards. */
+.date-groups { display: grid; gap: clamp(2rem, 3.5vw, 3rem); }
+.date-group { display: grid; gap: 1rem; }
+.date-group-title { display: flex; align-items: baseline; gap: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .01em;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1; text-wrap: balance; }
+.date-group-title > span { font-size: .8rem; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+/* Countdown chips on artwork keep a dark base so they read on bright stills. */
+.wide-chip .count-chip { backdrop-filter: blur(8px); }
+.wide-chip .count-hot { background: rgb(44 14 17 / .86); }
 .list-warning { border: 1px solid rgb(229 72 77 / .45); padding: .5rem .95rem; background: rgb(229 72 77 / .07); border-radius: 12px; color: var(--text); }
 .wide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.6rem 1.1rem; }
 .person-initials { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 2.2rem; color: var(--mute);
@@ -741,20 +787,24 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 
 /* ---- Footer: brand and promise, three link columns, then sources and the TMDB notice */
 .site-footer { margin-top: 2rem; }
-.foot-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 2.5rem; padding-block: clamp(2.5rem, 5vw, 4rem) 2.5rem; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 34ch) repeat(3, max-content); justify-content: space-between; gap: 2.5rem;
+  padding-block: clamp(2.5rem, 5vw, 4rem) 2.5rem; }
 .foot-brand { display: grid; align-content: start; gap: 1.1rem; }
 .foot-brand p { color: var(--dim); max-width: 34ch; line-height: 1.6; }
 .foot-col h2 { font-weight: 700; font-size: .74rem; font-stretch: 75%; text-transform: uppercase; letter-spacing: .14em; color: var(--mute); margin-bottom: 1rem; }
 .foot-col ul { display: grid; gap: .65rem; }
 .foot-col a { color: var(--text); transition: color .2s var(--ease); }
 .foot-col a:hover { color: var(--red-hi); }
-.foot-base { display: grid; gap: .55rem; padding-block: 1.6rem 2.4rem; font-size: .85rem; color: var(--dim); }
+/* Credits row: copyright left, sources right, like a colophon. */
+.foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .6rem 3rem;
+  padding-block: 1.6rem 2.4rem; font-size: .82rem; color: var(--dim); }
+.foot-credit { max-width: 100ch; text-align: right; line-height: 1.6; }
 .foot-base a { color: var(--text); }
 .foot-base a:hover { color: var(--red-hi); }
-.foot-fine { font-size: .76rem; color: var(--mute); }
 @media (max-width: 900px) {
   .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .foot-brand { grid-column: 1 / -1; }
+  .foot-credit { text-align: left; }
 }
 @media (max-width: 560px) {
   .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }

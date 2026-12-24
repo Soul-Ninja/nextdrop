@@ -49,6 +49,30 @@ export function ResultGrid({items, slug, ranked = 0}: {items: (FeedCard | Person
   })}</ol>;
 }
 
+// The top three of a ranked list as wide artwork cards: #1 large with its synopsis, #2 and #3 stacked beside it.
+export function TrendLead({items, slug}: {items: FeedCard[]; slug: string}) {
+  return <ol className="trend-lead">{items.map((item, i) => {
+    const tv = item.media_type === "tv";
+    const name = (item.title ?? item.name)!;
+    const year = yearOf(item);
+    const picture = item.backdrop_path ?? item.poster_path;
+    const facts = [tv ? "Series" : "Movie", year, item.vote_count >= 20 && item.vote_average ? "★ " + item.vote_average.toFixed(1) : ""].filter(Boolean);
+    return <li key={(tv ? "tv" : "m") + item.id}>
+      <Link prefetch={false} href={`/${slug}/${tv ? "tv" : "movie"}/${item.id}`} className="trend-card"
+        aria-label={`${i + 1}. ${name}, ${facts.join(", ")}`}>
+        {picture && <Image src={art(i === 0 ? "w1280" : "w780", picture)} alt="" fill unoptimized priority={i === 0}
+          sizes={i === 0 ? "(max-width: 700px) 100vw, 60vw" : "(max-width: 700px) 100vw, 30vw"}/>}
+        <span className="trend-rank" aria-hidden="true">{i + 1}</span>
+        <span className="trend-body">
+          <span className="trend-facts">{facts.join(" · ")}</span>
+          <span className="trend-name">{name}</span>
+          {i === 0 && item.overview && <span className="trend-over">{item.overview}</span>}
+        </span>
+      </Link>
+    </li>;
+  })}</ol>;
+}
+
 export function Pager({page, pages, href}: {page: number; pages: number; href: (page: number) => string}) {
   if (pages <= 1) return null;
   return <nav className="pager" aria-label="Pages">

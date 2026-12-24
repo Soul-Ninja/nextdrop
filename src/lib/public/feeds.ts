@@ -91,8 +91,8 @@ export const onService = (region: string, provider: number, today: string) => ca
 // Titles scheduled to join a named streaming service (Movie of the Night), soonest first, with TMDB artwork.
 // A title TMDB cannot describe is left out rather than shown without a poster or name.
 const none: WatchOptions = {link: null, stream: [], rent: [], buy: []};
-export async function arrivalCards(region: string, today: string, limit: number, service?: string) {
-  const list = (await arrivals(region, today)).filter(item => !service || item.service === service).slice(0, limit);
+export async function arrivalCards(region: string, today: string, limit: number, service?: string, type?: "movie" | "tv") {
+  const list = (await arrivals(region, today)).filter(item => (!service || item.service === service) && (!type || item.type === type)).slice(0, limit);
   const checkedAt = new Date().toISOString();
   const rows = await Promise.all(list.map(async (item): Promise<Dated | null> => {
     const info = await (item.type === "movie" ? brief(item.id) : cached("tvbrief:" + item.id, () => seriesBrief(token(), item.id))).catch(() => null);

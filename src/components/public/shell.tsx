@@ -64,10 +64,10 @@ export async function Footer({region}: {region: string}) {
       </nav>)}
     </div>
     <div className="site-frame foot-base">
-      <p>© {new Date().getFullYear()} NextDrop · No accounts; your watchlist stays on this device.</p>
-      <p>Data and images from <a href="https://www.themoviedb.org/">TMDB</a>; streaming availability from <a href="https://www.justwatch.com/">JustWatch</a>;
-        {" "}upcoming streaming availability information provided by <a href="https://www.movieofthenight.com/about/api">Streaming Availability API by Movie of the Night</a>. Artwork © its rights holders.</p>
-      <p className="foot-fine">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+      <p>© {new Date().getFullYear()} NextDrop · No accounts, your watchlist stays on this device.</p>
+      <p className="foot-credit">Data and images from <a href="https://www.themoviedb.org/">TMDB</a> · Streaming from <a href="https://www.justwatch.com/">JustWatch</a>
+        {" "}· Upcoming streaming information provided by <a href="https://www.movieofthenight.com/about/api">Streaming Availability API by Movie of the Night</a>.
+        {" "}This product uses the TMDB API but is not endorsed or certified by TMDB. Artwork © respective owners.</p>
     </div>
   </footer>;
 }

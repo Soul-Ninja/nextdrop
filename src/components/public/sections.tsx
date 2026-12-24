@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { FeedCard } from "@/lib/sources/catalog";
 import type { Dated } from "@/lib/public/feeds";
-import { formatDay, kindLabel } from "@/lib/public/release";
+import { dateGroup, formatDay, kindLabel } from "@/lib/public/release";
 import { ReleaseCountdown } from "./countdown";
 import { art } from "./title-parts";
 
@@ -89,6 +89,19 @@ export function DigitalStrip({rows, slug, today, zone, grid = false}: {rows: Dat
         : watch.stream[0] ? `Streams on ${watch.stream[0].name} now` : "Platform not announced"}</span>
     </Link>
   </li>)}</ul>;
+}
+
+// The same cards under date headings (Today, Tomorrow, Next 7 days, then by month), each with its count.
+export function DatedGroups({rows, slug, today, zone}: {rows: Dated[]; slug: string; today: string; zone: string}) {
+  const groups = new Map<string, Dated[]>();
+  for (const row of rows) {
+    const key = dateGroup(row.release, today);
+    groups.set(key, [...groups.get(key) ?? [], row]);
+  }
+  return <div className="date-groups">{[...groups].map(([label, list], i) => <section key={label} className="date-group" aria-labelledby={`dg-${i}`}>
+    <h2 id={`dg-${i}`} className="date-group-title">{label}<span>{list.length}<span className="sr-only"> titles</span></span></h2>
+    <DigitalStrip rows={list} slug={slug} today={today} zone={zone} grid/>
+  </section>)}</div>;
 }
 
 // Recent releases with where they can be watched right now in this country.

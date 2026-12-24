@@ -20,8 +20,9 @@ export function HeaderSearch({root}: {root: string}) {
   }, []);
   return <form action={root + "/search"} method="get" role="search" className="head-search">
     <Search aria-hidden="true" size={16}/>
+    {/* 1.3M+: TMDB's dated catalogue summed by date range on 24 Dec 2026 (1,092,065 movies, 209,013 series); it only grows. */}
     <label className="sr-only" htmlFor="head-q">Search movies, series and people</label>
-    <input ref={input} id="head-q" name="q" type="search" maxLength={100} placeholder="Search movies, series, people" autoComplete="off"/>
+    <input ref={input} id="head-q" name="q" type="search" maxLength={100} placeholder="Search 1.3M+ movies & series" autoComplete="off"/>
     <kbd aria-hidden="true">/</kbd>
   </form>;
 }

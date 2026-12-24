@@ -1,4 +1,5 @@
-import { ListHead, Pager, ResultGrid, Tabs, linker } from "@/components/public/browse-parts";
+import { ListHead, Pager, ResultGrid, Tabs, TrendLead, linker } from "@/components/public/browse-parts";
+import { isPerson, type FeedCard } from "@/lib/sources/catalog";
 import { trendingPage } from "@/lib/public/browse";
 import { regionCode } from "@/lib/public/region";
 import { publicMetadata, indexedRegion } from "@/lib/public/seo";
@@ -22,6 +23,9 @@ export default async function Trending({params, searchParams}: Props) {
   const link = linker(`/${region}/trending`, {media: media === "all" ? null : media, window: window === "day" ? null : window, page});
   const found = await trendingPage(media, window, page).catch(() => null);
   const pages = Math.min(20, found?.pages ?? 0);
+  // Page one leads with the top three as large artwork; the grid continues the ranking from #4.
+  const titles = (found?.items ?? []).filter((item): item is FeedCard => !isPerson(item));
+  const lead = page === 1 && titles.length > 6 ? titles.slice(0, 3) : [];
   return <main id="main" className="site-frame inner-page list-page">
     <ListHead title="Trending">
       <div className="list-controls">
@@ -32,7 +36,10 @@ export default async function Trending({params, searchParams}: Props) {
       </div>
     </ListHead>
     {!found ? <p className="detail-empty">Trending titles could not be loaded from TMDB. Try again in a moment.</p>
-      : found.items.length ? <ResultGrid items={found.items} slug={region} ranked={(page - 1) * 20 + 1}/>
+      : titles.length ? <>
+        {lead.length > 0 && <TrendLead items={lead} slug={region}/>}
+        <ResultGrid items={titles.slice(lead.length)} slug={region} ranked={(page - 1) * 20 + 1 + lead.length}/>
+      </>
       : <p className="detail-empty">Nothing is trending in this list right now.</p>}
     <Pager page={page} pages={pages} href={p => link({page: p})}/>
   </main>;

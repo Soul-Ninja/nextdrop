@@ -124,3 +124,18 @@ export function dayStart(date: string, zone: string) {
 
 export const zoneName = (zone: string) =>
   new Intl.DateTimeFormat("en-IN", {timeZone: zone, timeZoneName: "short"}).formatToParts(new Date()).find(p => p.type === "timeZoneName")?.value ?? zone;
+
+// Which heading a release sits under on a date-grouped list. Never finer than its source: a month or year
+// window groups under that month or year, an unknown date under "Date not announced".
+const MONTH_NAME = new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", month: "long"});
+export function dateGroup(info: Pick<ReleaseInfo, "date" | "precision">, today: string) {
+  if (info.precision === "unknown" || !valid(info.date)) return "Date not announced";
+  if (info.precision === "year") return info.date.slice(0, 4);
+  if (info.precision === "month") return MONTH.format(new Date(info.date));
+  const days = daysBetween(today, info.date);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days < 7) return "Next 7 days";
+  if (info.date.slice(0, 7) === today.slice(0, 7)) return "Later in " + MONTH_NAME.format(new Date(info.date));
+  return MONTH.format(new Date(info.date));
+}
