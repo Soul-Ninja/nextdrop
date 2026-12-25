@@ -23,8 +23,8 @@ async function load({params}: Props) {
 }
 
 // Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
-export const revalidate = 3600;
-export function generateStaticParams() { return []; }
+// Rendered per visit, never stored as ISR: the set of title ids times countries is endless, and each stored page is a paid write.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: Props) {
   const {region, code, id, service} = await load(props);

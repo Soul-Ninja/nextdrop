@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { movieSchema, publicMetadata, serializeSchema, siteOrigin } from "../src/lib/public/seo";
+import { crawlRules, movieSchema, publicMetadata, serializeSchema, siteOrigin } from "../src/lib/public/seo";
 
 test("configured origins and escaped JSON-LD are safe and conservative",()=>{
   assert.equal(siteOrigin("https://example.invalid/"),"https://example.invalid");
@@ -66,4 +66,22 @@ test("crawler sees consistent metadata, canonical URLs and verified structured d
   await get("/in/titles/80300000-0000-4000-8000-000000000002",404);
   const redirect = await get("/IN/titles/"+id,308);
   assert.ok(redirect.headers.get("location")?.endsWith("/in/titles/"+id));
+});
+
+// Google/RFC 9309 matching: the longest matching rule wins, Allow on a tie; "*" is any run, "$" ends the path.
+function allowed(agent: string, path: string) {
+  const groups = crawlRules();
+  const group = groups.find(g => g.userAgent !== "*" && [g.userAgent].flat().includes(agent)) ?? groups.find(g => g.userAgent === "*")!;
+  const match = (rule: string) => new RegExp("^" + rule.replace(/[.+?^{}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$|\$$/, "$")).test(path);
+  let best = {length: -1, allow: true};
+  for (const [list, allow] of [[group.allow, true], [group.disallow, false]] as const)
+    for (const rule of [list ?? []].flat()) if (match(rule) && (rule.length > best.length || (rule.length === best.length && allow))) best = {length: rule.length, allow};
+  return best.allow;
+}
+
+test("robots keeps crawlers to the India pages and out of endless query and region pages", () => {
+  for (const path of ["/", "/in", "/in/movie/550", "/in/tv/1399", "/in/ott", "/in/platforms/8"]) assert.equal(allowed("Googlebot", path), true, path);
+  for (const path of ["/us", "/us/tv/73806", "/gb/movie/550", "/in/ott?when=dates", "/in/trending?page=2", "/in/search?q=dune", "/in/watchlist"])
+    assert.equal(allowed("Googlebot", path), false, path);
+  for (const path of ["/", "/in", "/in/movie/550"]) assert.equal(allowed("ClaudeBot", path), false, path);
 });

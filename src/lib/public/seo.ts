@@ -45,3 +45,14 @@ export function serializeSchema(value:object) {
 // "listed, not verified"; release-database pages keep the confirmed-only rule (public_movie_seo).
 // shortcut: India only, as the pilot market; add a country once its listings are reviewed.
 export const indexedRegion = (code: string) => code === "IN";
+
+// Crawl rules. Every page links to more TMDB titles in every country, so an open crawl never ends and each new
+// page costs an ISR write. Search engines get the India pages without query strings (the sitemap's set and
+// what links from it); AI-training crawlers, which send no visitors, get nothing.
+export const AI_CRAWLERS = ["ClaudeBot", "anthropic-ai", "GPTBot", "CCBot", "Bytespider", "Amazonbot", "meta-externalagent", "Diffbot", "Omgilibot"];
+export function crawlRules() {
+  return [
+    {userAgent: AI_CRAWLERS, disallow: "/"},
+    {userAgent: "*", allow: ["/$", "/in$", "/in/"], disallow: ["/", "/in/*?", "/in/search", "/in/watchlist", "/api/"], crawlDelay: 5},
+  ];
+}
