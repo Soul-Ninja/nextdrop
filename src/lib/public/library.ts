@@ -25,3 +25,9 @@ export function placeTitle(rows: Followed[], item: Omit<Followed, "savedAt" | "s
   return [...rest, {...current, ...item, savedAt: current?.savedAt ?? now, status, fav, movedAt: now}];
 }
 
+
+// Numbered pages, five at a time around the current one; the window moves on as the collection grows.
+export function pageWindow(page: number, pages: number, span = 5) {
+  const start = Math.max(1, Math.min(page - Math.floor(span / 2), pages - span + 1));
+  return Array.from({length: Math.min(span, pages)}, (_, i) => start + i);
+}

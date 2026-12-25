@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, Heart } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { formatRelease, kindLabel, type ReleaseInfo } from "@/lib/public/release";
 import { ReleaseCountdown } from "./countdown";
-import { placeTitle, sameTitle, STATUSES, statusLabel, type Followed, type Status } from "@/lib/public/library";
+import { Dropdown, type Option } from "./dropdown";
+import { pageWindow, placeTitle, sameTitle, STATUSES, statusLabel, type Followed, type Status } from "@/lib/public/library";
 export { type Followed } from "@/lib/public/library";
 
 // Followed TMDB titles live under their own versioned key so the original watchlist of reviewed records
@@ -57,8 +58,10 @@ export function writeFollowed(rows: Followed[]) {
   catch { return false; }
 }
 
-// Add to the library, then file it: plan, watching or watched, and a Top pick heart. A native select keeps it
-// keyboard- and screen-reader-friendly on every device.
+// Shelf choices for the dropdown, with removal set apart at the end.
+const shelfOptions: Option[] = [...STATUSES.map(status => ({value: status, label: statusLabel[status]})), {value: "remove", label: "Remove from library", danger: true}];
+
+// Add to the library, then file it: plan, watching or watched, and a Top pick heart.
 export function FollowButton({item}: {item: Omit<Followed, "savedAt" | "status" | "fav" | "movedAt">}) {
   const rows = useFollowed();
   const [error, setError] = useState(false);
@@ -68,11 +71,8 @@ export function FollowButton({item}: {item: Omit<Followed, "savedAt" | "status" 
     {!entry ? <button type="button" className="pill pill-line" onClick={() => save({status: "plan"})}>
       <Bookmark size={17} aria-hidden="true"/>Add to watchlist</button>
     : <span className="shelf-control">
-      <label className="shelf-select pill pill-on"><span className="sr-only">In your library as</span>
-        <select value={entry.status} onChange={event => save(event.target.value === "remove" ? "remove" : {status: event.target.value as Status})}>
-          {STATUSES.map(status => <option key={status} value={status}>{statusLabel[status]}</option>)}
-          <option value="remove">Remove from library</option>
-        </select></label>
+      <span className="shelf-select"><Dropdown label="In your library as" triggerClass="pill pill-on" options={shelfOptions} value={entry.status}
+        onChange={next => save(next === "remove" ? "remove" : {status: next as Status})}/></span>
       <button type="button" className={"shelf-fav" + (entry.fav ? " shelf-fav-on" : "")} aria-pressed={entry.fav} onClick={() => save({fav: !entry.fav})}
         title={entry.fav ? "Top pick" : "Mark as a Top pick"}>
         <Heart size={18} aria-hidden="true" fill={entry.fav ? "currentColor" : "none"}/><span className="sr-only">Top pick</span></button>
@@ -82,7 +82,7 @@ export function FollowButton({item}: {item: Omit<Followed, "savedAt" | "status" 
 }
 
 type Fresh = {type: "movie" | "tv"; id: number; cinema: ReleaseInfo | null; digital: ReleaseInfo | null; next: ReleaseInfo | null; arriving: ReleaseInfo | null;
-  streaming: {name: string; logo: string | null}[]; genres?: string[]; rating?: number | null};
+  streaming: {name: string; logo: string | null}[]; genres?: string[]; rating?: number | null; year?: string};
 type Shelf = "all" | Status | "top";
 const shelfLabel: Record<Shelf, string> = {all: "Everything", plan: statusLabel.plan, watching: statusLabel.watching, watched: statusLabel.watched, top: "Top picks"};
 type View = "all" | "cinema" | "ott" | "tv";
@@ -105,7 +105,8 @@ function useFresh(region: string, rows: Followed[]) {
         ? (data.states as Fresh[]).filter(s => (s.type === "movie" || s.type === "tv") && Number.isInteger(s.id) &&
           [s.cinema, s.digital, s.next, s.arriving ?? null].every(validRelease) && Array.isArray(s.streaming))
           .map(s => ({...s, genres: Array.isArray(s.genres) ? s.genres.filter((x): x is string => typeof x === "string").slice(0, 3) : [],
-            rating: typeof s.rating === "number" && s.rating > 0 && s.rating <= 10 ? s.rating : null})) : []}))
+            rating: typeof s.rating === "number" && s.rating > 0 && s.rating <= 10 ? s.rating : null,
+            year: typeof s.year === "string" && /^\d{4}$/.test(s.year) ? s.year : undefined})) : []}))
       .catch(() => { if (!abort.signal.aborted) setState({ids, fresh: null, failed: true}); });
     return () => abort.abort();
   }, [region, ids]);
@@ -120,6 +121,8 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
   const [view, setView] = useState<View>("all");
   const [shelf, setShelf] = useState<Shelf>("all");
   const [sort, setSort] = useState<Sort>("date");
+  const [page, setPage] = useState(1);
+  const top = useRef<HTMLElement>(null);
   const {fresh, failed} = useFresh(region, rows);
   const latest = (row: Followed) => fresh?.find(f => same(f, row));
 
@@ -160,66 +163,74 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
   const counts: Record<View, number> = {all: inShelf.length, cinema: inShelf.filter(isCinema).length, ott: inShelf.filter(isOtt).length, tv: inShelf.filter(r => r.type === "tv").length};
   const move = (row: Followed, change: Parameters<typeof placeTitle>[2]) => setError(!writeFollowed(placeTitle(all, row, change)));
   const labels: Record<View, string> = {all: "All", cinema: "Cinemas", ott: "OTT", tv: "Series"};
+  // Pages of PAGE titles; changing shelf, view or sort starts again at page 1. Removing titles never strands you past the end.
+  const pages = Math.max(1, Math.ceil(sorted.length / PAGE));
+  const current = Math.min(page, pages);
+  const visible = sorted.slice((current - 1) * PAGE, current * PAGE);
+  const goTo = (next: number) => { setPage(next); top.current?.scrollIntoView({block: "start", behavior: "smooth"}); };
+  const country = new Intl.DisplayNames(["en"], {type: "region"}).of(region);
 
   return <>
-    <nav className="ott-filter list-tabs shelf-tabs" aria-label="Library shelves">
+    <nav ref={top} className="ott-filter list-tabs shelf-tabs" aria-label="Library shelves">
       {(Object.keys(shelfLabel) as Shelf[]).map(key => <button key={key} type="button" className="ott-chip" aria-current={shelf === key ? "page" : undefined}
-        onClick={() => setShelf(key)}>{key === "top" && <Heart size={14} aria-hidden="true" fill="currentColor"/>}{shelfLabel[key]}<span className="chip-count">{shelfCounts[key]}</span></button>)}
+        onClick={() => { setShelf(key); setPage(1); }}>{key === "top" && <Heart size={14} aria-hidden="true" fill="currentColor"/>}{shelfLabel[key]}<span className="chip-count">{shelfCounts[key]}</span></button>)}
     </nav>
     <div className="follow-tools">
       <div className="ott-filter follow-views" role="group" aria-label="Show">
-        {(Object.keys(labels) as View[]).map(key => <button key={key} type="button" className="ott-chip" aria-pressed={view === key} onClick={() => setView(key)}>
+        {(Object.keys(labels) as View[]).map(key => <button key={key} type="button" className="ott-chip" aria-pressed={view === key} onClick={() => { setView(key); setPage(1); }}>
           {labels[key]} <span className="chip-count">{counts[key]}</span></button>)}
       </div>
-      <label className="follow-sort"><span className="filter-label">Sort</span>
-        <select value={sort} onChange={event => setSort(event.target.value as Sort)} className="control">
-          <option value="date">Release date</option><option value="added">Recently added</option><option value="title">Title</option>
-        </select></label>
+      <div className="follow-sort"><span className="filter-label" aria-hidden="true">Sort</span>
+        <Dropdown label="Sort" align="right" value={sort} onChange={next => { setSort(next as Sort); setPage(1); }}
+          options={[{value: "date", label: "Release date"}, {value: "added", label: "Recently added"}, {value: "title", label: "Title"}]}/></div>
     </div>
     <p className="follow-status" role="status">{failed ? "Could not refresh dates from TMDB. Showing the dates saved when you followed each title."
-      : fresh ? "Dates refreshed just now." : "Checking for date changes…"}</p>
+      : fresh ? `${sorted.length} ${sorted.length === 1 ? "title" : "titles"}${pages > 1 ? ` · page ${current} of ${pages}` : ""} · dates refreshed just now`
+      : "Checking for date changes…"}</p>
     {!sorted.length ? <p className="detail-empty follow-empty">{shelf === "top" ? "No Top picks yet. Tap the heart on anything you love; Top picks shape your recommendations most."
       : shelf === "all" ? "No titles in this view." : `Nothing in ${shelfLabel[shelf]} yet. Move a title here with its shelf menu.`}</p> :
-    <ul className="follow-list">{sorted.map(row => {
+    <ul className="lib-grid">{visible.map(row => {
       const f = latest(row);
       const next = f ? f.next ?? row.release : row.release;
+      const upcoming = !!next && (dayOf(next) ?? "") >= today;
       const href = `/${region.toLowerCase()}/${row.type}/${row.id}`;
-      const lines: [string, string][] = [];
-      if (row.type === "movie" && f) {
-        if (f.cinema) lines.push(["Cinemas", formatRelease(f.cinema, "short")]);
-        if (f.digital) lines.push(["Digital", formatRelease(f.digital, "short")]);
-        if (f.arriving) lines.push([`Coming to ${f.arriving.provider}`, formatRelease(f.arriving, "short")]);
-        if (f.streaming.length) lines.push(["Streaming now", f.streaming.slice(0, 3).map(p => p.name).join(", ")]);
-      } else if (row.type === "tv" && f) {
-        if (f.arriving) lines.push([`Coming to ${f.arriving.provider}`, formatRelease(f.arriving, "short")]);
-        if (f.streaming.length) lines.push(["Streaming on", f.streaming.slice(0, 3).map(p => p.name).join(", ")]);
-      }
-      return <li key={row.type + row.id} className="follow-row">
-        <Link prefetch={false} href={href} className="follow-poster" aria-label={row.title}>
-          {row.poster ? <Image src={"https://image.tmdb.org/t/p/w185" + row.poster} alt="" fill unoptimized sizes="4.5rem"/> : null}
-        </Link>
-        <div className="follow-copy">
-          <Link prefetch={false} href={href} className="follow-name">{row.title}</Link>
-          <span className="follow-meta">{row.type === "tv" ? "Series" : "Movie"}{next ? ` · ${kindLabel[next.kind]}${next.label ? " · " + next.label : ""} · ${formatRelease(next, "short")}` : " · Date to be announced"}</span>
-          {(f?.genres?.length || f?.rating) ? <span className="follow-meta follow-facts">{[f.genres?.slice(0, 3).join(", "), f.rating ? "★ " + f.rating.toFixed(1) : ""].filter(Boolean).join(" · ")}</span> : null}
-          {lines.length > 0 && <dl className="follow-dates">{lines.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
-          {row.type === "movie" && f && !f.cinema && !f.digital && !f.arriving && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed yet.</span>}
+      const facts = [f?.year, f?.genres?.[0], f?.rating ? "★ " + f.rating.toFixed(1) : ""].filter(Boolean).join(" · ");
+      // One line on where it is, soonest news first; the title page has the full breakdown.
+      const where = f?.arriving ? `Coming to ${f.arriving.provider} · ${formatRelease(f.arriving, "short")}`
+        : f?.streaming.length ? `On ${f.streaming[0].name}${f.streaming.length > 1 ? ` +${f.streaming.length - 1}` : ""}`
+        : upcoming && next ? `${kindLabel[next.kind]} · ${formatRelease(next, "short")}`
+        : f && row.type === "movie" && !f.cinema && !f.digital ? `No ${country} dates yet` : "";
+      return <li key={row.type + row.id} className="lib-card">
+        <div className="lib-art">
+          <Link prefetch={false} href={href} className="poster-card lib-poster" aria-label={row.title}>
+            {row.poster && <Image src={"https://image.tmdb.org/t/p/w342" + row.poster} alt="" fill unoptimized sizes="(max-width: 560px) 45vw, 11rem"/>}
+          </Link>
+          {upcoming && next && <span className="lib-chip"><ReleaseCountdown info={next} today={today} zone={zone} size="sm" note={false}/></span>}
+          <button type="button" className={"shelf-fav lib-fav" + (row.fav ? " shelf-fav-on" : "")} aria-pressed={row.fav} onClick={() => move(row, {fav: !row.fav})}
+            title={row.fav ? "Top pick" : "Mark as a Top pick"}><Heart size={16} aria-hidden="true" fill={row.fav ? "currentColor" : "none"}/>
+            <span className="sr-only">Top pick: {row.title}</span></button>
         </div>
-        <div className="follow-when">{next && <ReleaseCountdown info={next} today={today} zone={zone} size="sm" note={false}/>}
-          <span className="shelf-control shelf-compact">
-            <label className="shelf-select pill pill-line pill-sm"><span className="sr-only">Shelf for {row.title}</span>
-              <select value={row.status} onChange={event => move(row, event.target.value === "remove" ? "remove" : {status: event.target.value as Status})}>
-                {STATUSES.map(status => <option key={status} value={status}>{statusLabel[status]}</option>)}
-                <option value="remove">Remove from library</option>
-              </select></label>
-            <button type="button" className={"shelf-fav" + (row.fav ? " shelf-fav-on" : "")} aria-pressed={row.fav} onClick={() => move(row, {fav: !row.fav})}
-              title={row.fav ? "Top pick" : "Mark as a Top pick"}><Heart size={17} aria-hidden="true" fill={row.fav ? "currentColor" : "none"}/>
-              <span className="sr-only">Top pick: {row.title}</span></button>
-          </span></div>
+        <Link prefetch={false} href={href} className="lib-name">{row.title}</Link>
+        <span className="lib-facts">{facts || (row.type === "tv" ? "Series" : "Movie")}</span>
+        {/* Always present (blank when there is no news) so every card in a row keeps its shelf button on the same line. */}
+        <span className="lib-where" aria-hidden={!where || undefined}>{where || "\u00a0"}</span>
+        <Dropdown label={`Shelf for ${row.title}`} triggerClass="pill pill-line pill-sm lib-shelf" options={shelfOptions} value={row.status}
+          onChange={nextShelf => move(row, nextShelf === "remove" ? "remove" : {status: nextShelf as Status})}/>
       </li>;
     })}</ul>}
+    {pages > 1 && <LibraryPager page={current} pages={pages} onPage={goTo}/>}
     {error && <p role="status" className="detail-muted">This browser could not save your watchlist.</p>}
   </>;
+}
+
+const PAGE = 24;
+function LibraryPager({page, pages, onPage}: {page: number; pages: number; onPage: (page: number) => void}) {
+  return <nav className="lib-pager" aria-label="Library pages">
+    <button type="button" className="lib-page lib-step" onClick={() => onPage(page - 1)} disabled={page === 1} aria-label="Previous page"><ChevronLeft size={17} aria-hidden="true"/></button>
+    {pageWindow(page, pages).map(n => <button key={n} type="button" className="lib-page" aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}
+      aria-label={`Page ${n}`}>{n}</button>)}
+    <button type="button" className="lib-page lib-step" onClick={() => onPage(page + 1)} disabled={page === pages} aria-label="Next page"><ChevronRight size={17} aria-hidden="true"/></button>
+  </nav>;
 }
 
 // Homepage preview: the next few followed releases for this country, soonest first.

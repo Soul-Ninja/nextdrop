@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { regionCode } from "@/lib/public/region";
 import { Bookmark, Library, Sparkles } from "lucide-react";
 import { Watchlist } from "@/components/public/watchlist";
@@ -17,11 +16,11 @@ export default async function WatchlistPage({params}:{params:Promise<{region:str
   const {region} = await params;
   const code = regionCode(region);
   return <main id="main" className="site-frame inner-page">
-    <Link prefetch={false} href={"/"+region} className="page-back underline">Back to discover</Link>
-    <div className="inner-hero my-6">
-      <h1 className="summary text-5xl md:text-7xl">Watchlist</h1>
-      <p className="mt-4 text-muted-foreground">Your library for {countryNames.of(code)}: what you plan to watch, are watching, have watched and love. Saved on this device only.</p>
-    </div>
+    {/* Same plain heading as the other list pages: no banner box, so the collection starts high on the screen. */}
+    <header className="list-head watch-head">
+      <h1 className="list-title">Watchlist</h1>
+      <p className="watch-intro">Your library for {countryNames.of(code)}: what you plan to watch, are watching, have watched and love. Saved on this device only.</p>
+    </header>
     <section className="console-panel mb-6" aria-labelledby="following">
       <div className="console-header"><h2 id="following" className="console-heading"><Library aria-hidden="true"/>Your library</h2></div>
       <FollowedList region={code} zone={calendarZone(code)} today={todayIn(calendarZone(code))}/>

@@ -1,4 +1,5 @@
 import { ChevronDown, Search as SearchIcon, SlidersHorizontal } from "lucide-react";
+import { Dropdown } from "@/components/public/dropdown";
 import { ListHead, Pager, ResultGrid, linker } from "@/components/public/browse-parts";
 import { browse, genreOptions, search } from "@/lib/public/browse";
 import { calendarZone } from "@/lib/public/calendar";
@@ -50,29 +51,23 @@ export default async function SearchPage({params, searchParams}: Props) {
         </label>
         <div className="search-filters">
           <label><span className="filter-label">Type</span>
-            <select name="type" defaultValue={filters.type} className="control">
-              <option value="all">Everything</option><option value="movie">Movies</option><option value="tv">Series</option><option value="person">People</option>
-            </select></label>
+            <Dropdown name="type" label="Type" defaultValue={filters.type} options={[{value: "all", label: "Everything"}, {value: "movie", label: "Movies"},
+              {value: "tv", label: "Series"}, {value: "person", label: "People"}]}/></label>
           <label><span className="filter-label">Genre</span>
-            <select name="genre" defaultValue={filters.genre ?? ""} className="control">
-              <option value="">Any genre</option>{genres.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-            </select></label>
+            <Dropdown name="genre" label="Genre" defaultValue={String(filters.genre ?? "")}
+              options={[{value: "", label: "Any genre"}, ...genres.map(g => ({value: String(g.id), label: g.name}))]}/></label>
           <label><span className="filter-label">Year</span>
-            <select name="year" defaultValue={filters.year ?? ""} className="control">
-              <option value="">Any year</option>{years.map(y => <option key={y} value={y}>{y}</option>)}
-            </select></label>
+            <Dropdown name="year" label="Year" defaultValue={String(filters.year ?? "")}
+              options={[{value: "", label: "Any year"}, ...years.map(y => ({value: String(y), label: String(y)}))]}/></label>
           <label><span className="filter-label">Status</span>
-            <select name="status" defaultValue={filters.status} className="control">
-              <option value="any">Any</option><option value="upcoming">Upcoming</option><option value="released">Released</option>
-            </select></label>
+            <Dropdown name="status" label="Status" defaultValue={filters.status} options={[{value: "any", label: "Any"}, {value: "upcoming", label: "Upcoming"},
+              {value: "released", label: "Released"}]}/></label>
           <label><span className="filter-label">Release in {country}</span>
-            <select name="release" defaultValue={filters.release} className="control">
-              <option value="any">Any</option><option value="theatrical">In cinemas</option><option value="digital">Digital (OTT)</option>
-            </select></label>
+            <Dropdown name="release" label={`Release in ${country}`} defaultValue={filters.release} options={[{value: "any", label: "Any"},
+              {value: "theatrical", label: "In cinemas"}, {value: "digital", label: "Digital (OTT)"}]}/></label>
           <label><span className="filter-label">Streaming on</span>
-            <select name="provider" defaultValue={provider ?? ""} className="control">
-              <option value="">Any platform</option>{streamers.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select></label>
+            <Dropdown name="provider" label="Streaming on" defaultValue={String(provider ?? "")} align="right"
+              options={[{value: "", label: "Any platform"}, ...streamers.map(p => ({value: String(p.id), label: p.name}))]}/></label>
           <button type="submit" className="pill pill-red search-submit">Search</button>
         </div>
       </form>

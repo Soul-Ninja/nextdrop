@@ -211,7 +211,7 @@ export async function genres(token: string, kind: "movie" | "tv", read = request
 // A light per-film read for cards: its dates and where it streams, in one request.
 const briefSchema = z.object({
   id: z.int(), title: text(300).min(1), poster_path: img, backdrop_path: img, overview: text(4000).default(""), adult: z.boolean().optional(),
-  vote_average: z.number().default(0), vote_count: z.int().default(0), genres: list(named, 8),
+  vote_average: z.number().default(0), vote_count: z.int().default(0), genres: list(named, 8), release_date: day.optional(),
   release_dates: movieSchema.shape.release_dates, "watch/providers": providers,
 });
 export type Brief = z.infer<typeof briefSchema>;

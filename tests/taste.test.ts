@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildProfile, favouriteCast, favouriteMakers, favouriteThemes, pickDiverse, score, WEIGHT, type Features, type Seed } from "../src/lib/public/taste";
-import { placeTitle, type Followed } from "../src/lib/public/library";
+import { pageWindow, placeTitle, type Followed } from "../src/lib/public/library";
 
 const g = {scifi: {id: 878, name: "Science Fiction"}, drama: {id: 18, name: "Drama"}, comedy: {id: 35, name: "Comedy"}, thriller: {id: 53, name: "Thriller"}};
 const film = (id: number, over: Partial<Features> = {}): Features => ({type: "movie", id, title: "Film " + id, poster: "/p.jpg", year: "2020",
@@ -82,4 +82,13 @@ test("library shelves: a Top pick is filed as watched, moving back clears it, an
   rows = placeTitle(rows, item, {fav: false}, "t4");
   assert.equal(rows[0].status, "watching");
   assert.deepEqual(placeTitle(rows, item, "remove"), []);
+});
+
+test("library pages show five numbers around the current page and keep going as the collection grows", () => {
+  assert.deepEqual(pageWindow(1, 1), [1]);
+  assert.deepEqual(pageWindow(1, 3), [1, 2, 3]);
+  assert.deepEqual(pageWindow(1, 9), [1, 2, 3, 4, 5]);
+  assert.deepEqual(pageWindow(5, 9), [3, 4, 5, 6, 7]);
+  assert.deepEqual(pageWindow(9, 9), [5, 6, 7, 8, 9]);
+  assert.deepEqual(pageWindow(12, 40), [10, 11, 12, 13, 14]);
 });

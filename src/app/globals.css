@@ -128,6 +128,33 @@ input[type=search]::-webkit-search-cancel-button { filter: invert(1); }
 .region-empty { padding: 1rem .75rem 1.1rem; color: var(--dim); font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .region-panel { animation-name: region-fade; } .region-chevron { transition: none; } }
 @keyframes region-fade { from { opacity: 0; } }
+
+/* Dropdowns: the site's one select, drawn like the country picker. The trigger takes the caller's look
+   (a field, a pill); the open panel is always the same raised list with the chosen option in crimson. */
+.dd { position: relative; min-width: 0; }
+.dd-trigger { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; text-align: left; cursor: pointer; font: inherit; }
+.dd-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chevron { flex: none; color: var(--dim); transition: rotate .2s var(--ease), color .2s var(--ease); }
+.dd-trigger:hover .dd-chevron, .dd[data-open] .dd-chevron { color: var(--red-hi); }
+.dd[data-open] .dd-chevron { rotate: 180deg; }
+.dd[data-open] .dd-trigger.control { border-color: var(--red); box-shadow: 0 0 0 4px rgb(229 72 77 / .16); }
+.dd-trigger:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
+.dd-trigger.control:focus-visible { outline: none; border-color: var(--red); box-shadow: 0 0 0 4px rgb(229 72 77 / .16); }
+.dd-panel { position: absolute; z-index: 70; top: calc(100% + .45rem); left: 0; min-width: 100%; width: max-content; max-width: min(20rem, calc(100vw - 1.5rem));
+  max-height: min(21rem, 55vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: grid; gap: 2px; padding: .4rem;
+  border-radius: 18px; background: var(--raised); box-shadow: 0 24px 48px -12px rgb(0 0 0 / .75), 0 8px 16px -8px rgb(0 0 0 / .6);
+  transform-origin: top left; animation: region-in .18s cubic-bezier(.23, 1, .32, 1); outline: none; }
+.dd-panel::-webkit-scrollbar { display: none; }
+.dd-panel[data-align=right] { left: auto; right: 0; transform-origin: top right; }
+.dd-panel[data-up] { top: auto; bottom: calc(100% + .45rem); transform-origin: bottom left; }
+.dd-panel li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.6rem; padding: 0 .8rem; border-radius: 11px;
+  cursor: pointer; color: var(--dim); font-weight: 600; font-size: .9rem; text-transform: none; letter-spacing: 0; white-space: nowrap; scroll-margin: .4rem 0; }
+.dd-panel li[data-active] { background: var(--stage); color: var(--text); }
+.dd-panel li[aria-selected=true] { color: var(--red-hi); }
+.dd-panel li[data-danger] { margin-top: .3rem; color: var(--dim); box-shadow: 0 -1px 0 rgb(242 240 237 / .07); border-radius: 0 0 11px 11px; }
+.dd-panel li[data-danger][data-active] { color: var(--red-hi); background: rgb(229 72 77 / .1); }
+.dd-check { flex: none; }
+@media (prefers-reduced-motion: reduce) { .dd-panel { animation-name: region-fade; } .dd-chevron { transition: none; } }
 .region-select { min-height: 44px; max-width: 9.5rem; background: none; border: 0; color: var(--text); font: 700 .9rem var(--face); font-stretch: 75%; }
 select option { background: var(--stage); color: var(--text); text-transform: none; }
 .site-footer { color: var(--mute); }
@@ -490,18 +517,6 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 
 /* Following (watchlist) */
 .follow-empty { padding-top: 1.25rem; }
-.follow-list { margin-top: .5rem; }
-.follow-row { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .9rem 0; }
-.follow-row:last-child { border-bottom: 0; }
-.follow-poster { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--raised); }
-.follow-poster img { object-fit: cover; }
-.follow-copy { display: grid; gap: .2rem; min-width: 0; }
-.follow-name { font-weight: 700; font-size: 1.05rem; }
-.follow-name:hover { color: var(--red-hi); }
-.follow-meta { font-size: .85rem; color: var(--dim); }
-.follow-when { display: flex; align-items: center; gap: .75rem; }
-.follow-remove { font-size: .8rem; font-weight: 700; color: var(--dim); text-decoration: underline; text-underline-offset: .2em; }
-.follow-remove:hover { color: var(--red-hi); }
 
 /* ---- Homepage discovery sections: each section has its own shape */
 .home-section { min-width: 0; }
@@ -597,6 +612,8 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 /* ---- Full-list pages: Trending, Theatres, OTT, Search */
 .list-page { display: grid; align-content: start; gap: 1.5rem; }
 .list-head { display: grid; gap: .6rem; padding-top: .5rem; }
+.watch-head { margin-bottom: 1.5rem; }
+.watch-intro { max-width: 62ch; color: var(--dim); }
 .list-title { font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; font-size: clamp(2.6rem, 6vw, 4.6rem); }
 .list-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem .75rem; margin-top: 1.1rem; min-width: 0; }
 .list-pair { display: contents; }
@@ -686,33 +703,18 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .chip-count { margin-left: .4rem; font-variant-numeric: tabular-nums; color: var(--mute); }
 .ott-chip[aria-pressed=true] .chip-count { color: var(--red-hi); }
 .follow-status { margin-top: .8rem; font-size: .8rem; color: var(--mute); }
-.follow-dates { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-top: .15rem; font-size: .82rem; }
-.follow-dates div { display: flex; gap: .4rem; }
-.follow-dates dt { color: var(--mute); font-weight: 700; white-space: nowrap; }
-.follow-dates dd { color: var(--text); }
 
 /* Library shelves: the same segmented rail as list pages; the shelf picker is a native select dressed as a pill. */
 .shelf-tabs { margin-top: 1rem; }
 .shelf-tabs .ott-chip { gap: .35rem; }
 .list-tabs .ott-chip[aria-current=page] .chip-count { color: rgb(255 255 255 / .78); }
 .shelf-control { display: inline-flex; align-items: center; gap: .5rem; }
-.shelf-select { position: relative; padding: 0; }
-.shelf-select select { appearance: none; height: 100%; min-height: inherit; padding: 0 2.4rem 0 1.25rem; border: 0; border-radius: inherit; background: transparent;
-  color: inherit; font: inherit; font-weight: 700; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
-.shelf-select::after { content: ""; position: absolute; right: 1rem; top: 50%; width: .45rem; height: .45rem; border: solid currentColor;
-  border-width: 0 2px 2px 0; translate: 0 -70%; rotate: 45deg; pointer-events: none; }
-.shelf-select select:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
-.shelf-select option { background: var(--stage); color: var(--text); }
 .shelf-fav { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; color: var(--dim);
   background: rgb(11 12 16 / .4); border: 1px solid rgb(242 240 237 / .24); transition: color .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease); }
 .shelf-fav:hover { color: var(--text); border-color: rgb(242 240 237 / .55); }
 .shelf-fav-on { color: var(--red-hi); border-color: var(--red); background: rgb(229 72 77 / .12); }
 .shelf-fav:active { transform: scale(.94); }
 .shelf-fav:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
-.shelf-compact .shelf-select select { padding: 0 2.1rem 0 1rem; font-size: .8rem; }
-.shelf-compact .shelf-select::after { right: .85rem; }
-.shelf-compact .shelf-fav { width: 40px; height: 40px; }
-.follow-facts { color: var(--mute); }
 
 /* For you: poster rows with the reason under each card, so every pick says why it is here. */
 .rec-intro { margin-top: .9rem; max-width: 70ch; font-size: .88rem; color: var(--dim); }
@@ -730,17 +732,48 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .rec-loading svg { color: var(--red-hi); animation: rec-pulse 1.4s ease-in-out infinite; }
 @keyframes rec-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .rec-loading svg { animation: none; } }
+/* Library: a poster wall, not a list. Each card is poster, title, one facts line, one where line and its shelf. */
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 9.75rem), 1fr)); gap: 1.6rem 1rem; margin-top: 1.25rem; }
+.lib-card { display: grid; align-content: start; gap: .3rem; min-width: 0; }
+.lib-art { position: relative; margin-bottom: .35rem; }
+.lib-poster { color: inherit; }
+.lib-poster::after { background: linear-gradient(0deg, rgb(11 12 16 / .55), transparent 40%), linear-gradient(180deg, rgb(11 12 16 / .55), transparent 30%); }
+.lib-card:hover .lib-poster { translate: 0 -.3rem; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .95), 0 0 0 1px rgb(229 72 77 / .45); }
+.lib-card:hover .lib-poster img { scale: 1.04; }
+.lib-chip { position: absolute; top: .55rem; left: .55rem; pointer-events: none; }
+.lib-chip .count-chip { backdrop-filter: blur(8px); }
+.lib-chip .count-hot { background: rgb(44 14 17 / .86); }
+.lib-fav { position: absolute; top: .45rem; right: .45rem; width: 36px; height: 36px; background: rgb(11 12 16 / .62); backdrop-filter: blur(8px);
+  border-color: rgb(242 240 237 / .18); }
+.lib-name { font-weight: 700; font-size: .92rem; line-height: 1.2; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.lib-name { min-height: 2.4em; }
+.lib-name:hover { color: var(--red-hi); }
+.lib-name:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 2px; border-radius: 4px; }
+.lib-facts, .lib-where { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-facts { color: var(--dim); }
+.lib-where { color: var(--mute); }
+.lib-card .dd { margin-top: .45rem; }
+.lib-shelf.pill { min-height: 38px; padding: 0 .85rem 0 1rem; font-size: .74rem; }
+.shelf-select { display: inline-flex; }
+.shelf-select .pill { padding-inline: 1.25rem 1rem; }
+.dd-native { appearance: auto; }
+/* Pages: numbered circles, the current one filled crimson; arrows stay put at the ends. */
+.lib-pager { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; margin-top: 2rem; }
+.lib-page { display: inline-grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .5rem; border-radius: 999px; background: var(--stage);
+  color: var(--dim); font-weight: 700; font-size: .88rem; font-variant-numeric: tabular-nums; transition: color .2s var(--ease), background-color .2s var(--ease); }
+.lib-page:hover:not(:disabled) { color: var(--text); background: var(--raised); }
+.lib-page[aria-current=page] { background: var(--red-fill); color: #fff; }
+.lib-page:disabled { opacity: .35; cursor: default; }
+.lib-page:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
+.lib-page:active:not(:disabled) { transform: scale(.95); }
+@media (max-width: 560px) {
+  .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem .8rem; }
+  .lib-fav { width: 40px; height: 40px; }
+  .lib-shelf.pill { min-height: 44px; }
+}
 /* Phones: two and a bit cards per row, so the next one peeks in and the row reads as scrollable. */
 @media (max-width: 560px) { .rec-row li { width: 40%; } }
-@media (max-width: 560px) {
-  .follow-row { grid-template-columns: 3.25rem minmax(0, 1fr); }
-  .follow-when { grid-column: 2; justify-content: space-between; }
-  .follow-when { flex-wrap: wrap; gap: .5rem; }
-  .follow-when .count-chip, .follow-when .count-hot, .follow-when .count-done { flex: none; white-space: nowrap; }
-  .shelf-compact { flex: 1 1 12rem; min-width: 0; }
-  .shelf-compact .shelf-select { flex: 1; min-width: 0; }
-  .shelf-compact .shelf-select select { width: 100%; }
-}
 
 /* ---- Named-platform arrivals (Movie of the Night) */
 .wide-platform.wide-named { color: var(--red-hi); }
@@ -943,8 +976,6 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 
   .home-link, .page-back { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .ott-chip { height: 2.75rem; }
-  .shelf-compact .shelf-fav { width: 44px; height: 44px; }
-  .shelf-compact .shelf-select { min-height: 44px; }
   .wk-more summary { display: flex; align-items: center; min-height: 2.25rem; margin-bottom: -.5rem; font-size: .72rem; }
   .poster-date, .avail-text, .poster-badge, .schedule-date small { font-size: .72rem; }
   .wk-meta, .wk-date small { font-size: .72rem; }
