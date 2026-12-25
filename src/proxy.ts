@@ -7,7 +7,14 @@ export function proxy(request: NextRequest) {
     canonical.pathname = path.toLowerCase();
     return NextResponse.redirect(canonical,308);
   }
+  // Homepages outside India render per visit (see [region]/now); the address bar keeps /us.
+  const home = /^\/([a-z]{2})$/.exec(path);
+  if (home && home[1] !== "in") {
+    const live = request.nextUrl.clone();
+    live.pathname = `/${home[1]}/now`;
+    return NextResponse.rewrite(live);
+  }
   return NextResponse.next();
 }
-// Run only on paths that can need the lowercase redirect, so ordinary visits skip the proxy (it bills per call).
-export const config = {matcher:["/((?:[A-Z][A-Za-z]|[a-z][A-Z])(?:/.*)?)", "/([A-Za-z]{2}/titles/[^/]*[A-F][^/]*)"]};
+// Run only on paths that need a redirect or rewrite, so ordinary visits (and all of India) skip the proxy (it bills per call).
+export const config = {matcher:["/((?:[A-Z][A-Za-z]|[a-z][A-Z])(?:/.*)?)", "/([A-Za-z]{2}/titles/[^/]*[A-F][^/]*)", "/((?!in$)[a-z]{2})"]};
