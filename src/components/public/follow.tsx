@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Bookmark, Heart } from "lucide-react";
@@ -48,7 +48,8 @@ export function parseFollowed(raw: string): Followed[] {
 
 export function useFollowed() {
   const raw = useSyncExternalStore(subscribe, snapshot, () => "[]");
-  return parseFollowed(raw);
+  // Parse only when the stored text changes: a fresh array on every render makes effects that depend on it re-run forever.
+  return useMemo(() => parseFollowed(raw), [raw]);
 }
 
 export function writeFollowed(rows: Followed[]) {

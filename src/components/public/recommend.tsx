@@ -30,7 +30,9 @@ function useRecommendations(rows: Followed[]) {
   const items = useMemo(() => libraryOf(rows), [rows]);
   const key = JSON.stringify([...items].sort((a, b) => (a.type + a.id).localeCompare(b.type + b.id)));
   const [state, setState] = useState<{key: string; answer: Answer | null; failed: boolean}>({key: "", answer: null, failed: false});
+  // Keyed on the library's content only, so a re-render with the same titles never asks again.
   useEffect(() => {
+    const items: ReturnType<typeof libraryOf> = JSON.parse(key);
     if (!items.length) return;
     const abort = new AbortController();
     const load = async (): Promise<Answer> => {
@@ -46,7 +48,7 @@ function useRecommendations(rows: Followed[]) {
     load().then(answer => setState({key, answer, failed: false}))
       .catch(() => { if (!abort.signal.aborted) setState({key, answer: null, failed: true}); });
     return () => abort.abort();
-  }, [key, items]);
+  }, [key]);
   return {count: items.length, ...(state.key === key ? state : {answer: null, failed: false})};
 }
 
