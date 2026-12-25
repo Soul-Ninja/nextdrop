@@ -14,11 +14,15 @@ export function siteOrigin(value = process.env.SITE_ORIGIN): string | undefined 
 export const radarPath = (region:string) => "/" + region.toLowerCase();
 export const moviePath = (region:string,id:string) => radarPath(region) + "/titles/" + id.toLowerCase();
 
-export function publicMetadata(path:string, title:string, description:string, eligible:boolean): Metadata {
+// image: a title's own artwork (TMDB backdrop) for link previews; without it the site's share card is used.
+export function publicMetadata(path:string, title:string, description:string, eligible:boolean, image?: string | null): Metadata {
   const origin = siteOrigin();
   return {
     title,description,
     ...(origin ? {alternates:{canonical:origin+path}} : {}),
+    openGraph:{type:"website", siteName:"NextDrop", title, description, ...(origin ? {url:origin+path} : {}),
+      images:[image ? {url:image, width:1280, height:720} : {url:"/opengraph-image", width:1200, height:630}]},
+    twitter:{card:"summary_large_image", title, description, images:[image ?? "/opengraph-image"]},
     robots:{index:Boolean(origin && eligible),follow:true},
   };
 }

@@ -34,7 +34,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(props: Props) {
   const {region, code, id, show} = await load(props);
   return publicMetadata(`/${region}/tv/${id}`, show ? `${show.name} (TV series)` : "Series",
-    show ? `${show.name}: seasons, next episode, where to watch in ${countryNames.of(code)}, cast and trailers.` : "TV series.", indexedRegion(code) && !!show);
+    show ? `${show.name}: seasons, next episode, where to watch in ${countryNames.of(code)}, cast and trailers.` : "TV series.", indexedRegion(code) && !!show,
+    show?.backdrop_path ? art("w1280", show.backdrop_path) : null);
 }
 
 export default async function SeriesPage(props: Props) {

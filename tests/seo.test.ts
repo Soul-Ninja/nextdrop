@@ -85,3 +85,11 @@ test("robots keeps crawlers to the India pages and out of endless query and regi
     assert.equal(allowed("Googlebot", path), false, path);
   for (const path of ["/", "/in", "/in/movie/550"]) assert.equal(allowed("ClaudeBot", path), false, path);
 });
+
+test("every page carries link-preview tags: a title's artwork when it has one, the site card otherwise", () => {
+  const plain = publicMetadata("/in", "India release radar", "Dates.", true);
+  assert.deepEqual(plain.openGraph?.images, [{url: "/opengraph-image", width: 1200, height: 630}]);
+  const film = publicMetadata("/in/movie/550", "Fight Club (1999)", "Dates.", true, "https://image.tmdb.org/t/p/w1280/x.jpg");
+  assert.deepEqual(film.openGraph?.images, [{url: "https://image.tmdb.org/t/p/w1280/x.jpg", width: 1280, height: 720}]);
+  assert.equal(film.openGraph?.title, "Fight Club (1999)");
+});

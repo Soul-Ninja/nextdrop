@@ -36,7 +36,8 @@ export async function generateMetadata(props: Props) {
   const {region, code, id, movie} = await load(props);
   const country = countryNames.of(code);
   return publicMetadata(`/${region}/movie/${id}`, movie ? `${movie.title}${movie.release_date ? ` (${movie.release_date.slice(0, 4)})` : ""}` : "Movie",
-    movie ? `${movie.title}: release dates for ${country}, where to watch, cast, crew and trailers.` : `Movies for ${country}.`, indexedRegion(code) && !!movie);
+    movie ? `${movie.title}: release dates for ${country}, where to watch, cast, crew and trailers.` : `Movies for ${country}.`, indexedRegion(code) && !!movie,
+    movie?.backdrop_path ? art("w1280", movie.backdrop_path) : null);
 }
 
 export default async function MoviePage(props: Props) {
