@@ -39,7 +39,7 @@ export function PosterRow({items, slug, label}: {items: Card[]; slug: string; la
 
 type CastCard = {id: number; name: string; character: string; profile_path: string | null; extra?: string};
 export function CastRow({cast, slug}: {cast: CastCard[]; slug: string}) {
-  if (!cast.length) return <p className="detail-empty">No cast listed on TMDB yet.</p>;
+  if (!cast.length) return <p className="detail-empty">No cast listed yet.</p>;
   const main = cast.slice(0, 14), rest = cast.slice(14);
   const cardFor = (person: CastCard) => <li key={person.id + person.character}>
     <Link prefetch={false} href={`/${slug}/person/${person.id}`} className="cast-card">
@@ -98,30 +98,28 @@ export function WatchPanel({options, country, theatrical, digital, arriving = []
       </div>}
       {options.link && <a className="watch-link" href={options.link} target="_blank" rel="noopener noreferrer">
         All watch options for {country} <ArrowUpRight size={15} aria-hidden="true"/></a>}
-      <p className="watch-credit">Availability data by JustWatch via TMDB. Checked every few hours.</p>
       {arriving.length > 0 && <div className="watch-sub watch-arriving">
         <h4>Coming to streaming</h4>
         <ul>{arriving.map(info => <li key={info.provider! + info.date}>
           <strong>{info.provider}</strong> · {formatRelease(info)}{info.label ? <span className="detail-muted"> · {info.label.toLowerCase()}</span> : null}
           {info.source.url.startsWith("https://") && info.source.url !== MOTN_ABOUT ? <> · <a className="underline" href={info.source.url} target="_blank" rel="noopener noreferrer">Open</a></> : null}
         </li>)}</ul>
-        <p className="watch-credit">Scheduled additions from <a className="underline" href={MOTN_ABOUT} target="_blank" rel="noopener noreferrer">Streaming Availability API by Movie of the Night</a>. Listed, not verified.</p>
       </div>}
     </div>
     {film && <div className="watch-block">
       <h3 className="watch-title"><Clapperboard aria-hidden="true"/>Coming to digital</h3>
-      {digitalSoon ? <p><strong>{formatRelease(digital!)}</strong><br/><span className="detail-muted">Digital release listed on TMDB for {country}. {arriving.length
-          ? "TMDB does not name the platform; see “Coming to streaming” for scheduled services."
+      {digitalSoon ? <p><strong>{formatRelease(digital!)}</strong><br/><span className="detail-muted">Digital release listed for {country}. {arriving.length
+          ? "The platform is not named; see “Coming to streaming” for scheduled services."
           : "Platform not announced; this can mean rental, not subscription."}</span></p>
         : <p className="detail-empty">No upcoming digital date listed for {country}.</p>}
     </div>}
     {film && <div className="watch-block">
       <h3 className="watch-title"><Ticket aria-hidden="true"/>Cinemas</h3>
-      {inCinemas ? <p><strong>In cinemas since {formatRelease(theatrical!, "short")}</strong><br/><span className="detail-muted">TMDB listing for {country}; check local showtimes.</span></p>
-        : cinemaSoon ? <p><strong>{formatRelease(theatrical!)}</strong><br/><span className="detail-muted">Cinema date listed on TMDB for {country}.</span></p>
+      {inCinemas ? <p><strong>In cinemas since {formatRelease(theatrical!, "short")}</strong><br/><span className="detail-muted">Check local showtimes.</span></p>
+        : cinemaSoon ? <p><strong>{formatRelease(theatrical!)}</strong><br/><span className="detail-muted">Cinema date listed for {country}.</span></p>
         : <p className="detail-empty">No current or upcoming cinema run listed for {country}.</p>}
     </div>}
-    {!any && !inCinemas && !cinemaSoon && !digitalSoon && !arriving.length && <p className="watch-none"><Tv aria-hidden="true"/>Not currently available to watch in {country} according to TMDB and JustWatch.</p>}
+    {!any && !inCinemas && !cinemaSoon && !digitalSoon && !arriving.length && <p className="watch-none"><Tv aria-hidden="true"/>Not currently available to watch in {country}.</p>}
   </div>;
 }
 

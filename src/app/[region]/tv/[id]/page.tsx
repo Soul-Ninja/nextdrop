@@ -119,12 +119,12 @@ export default async function SeriesPage(props: Props) {
             </span>
           </li>;
         })}</ul>
-        <p className="detail-muted season-note">Air dates listed on TMDB, not verified. Episode dates are the original broadcast dates and may differ by platform in {country}.</p>
+        <p className="detail-muted season-note">Air dates are listed, not verified. Episode dates are the original broadcast dates and may differ by platform in {country}.</p>
       </Section>}
       <Section id="cast" title="Cast and characters"><CastRow cast={cast} slug={region}/></Section>
       {crew.length > 0 && <Section id="crew" title="Creators and crew"><CrewGrid crew={crew} slug={region}/></Section>}
       <div className="title-columns">
-        <Section id="story" title="Storyline" className="title-story"><p className="title-overview">{show.overview || "No synopsis on TMDB yet."}</p></Section>
+        <Section id="story" title="Storyline" className="title-story"><p className="title-overview">{show.overview || "No synopsis yet."}</p></Section>
         <Section id="details" title="Details" className="title-facts">
           <Facts rows={[
             ["First aired", formatDay(show.first_air_date)],

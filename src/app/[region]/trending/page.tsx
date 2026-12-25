@@ -10,7 +10,7 @@ const one = (value: string | string[] | undefined) => Array.isArray(value) ? val
 export async function generateMetadata({params}: Props) {
   const {region} = await params;
   const code = regionCode(region);
-  return publicMetadata(`/${region}/trending`, "Trending movies and series", "What the world is watching on TMDB today and this week.", indexedRegion(code));
+  return publicMetadata(`/${region}/trending`, "Trending movies and series", "What the world is watching today and this week.", indexedRegion(code));
 }
 
 export default async function Trending({params, searchParams}: Props) {

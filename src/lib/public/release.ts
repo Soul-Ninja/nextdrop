@@ -88,7 +88,7 @@ export const kindLabel: Record<ReleaseKind, string> = {
 export function confidenceLabel(info: ReleaseInfo) {
   if (info.confidence === "confirmed") return "Confirmed";
   if (info.confidence === "estimated") return info.precision === "year" ? "Estimated · year announced" : "Estimated · month announced";
-  return `Listed on ${info.source.name} · not verified`;
+  return "Listed · not verified"; // sources are credited in the footer
 }
 
 // Prefer the soonest upcoming release; otherwise the most recent past one.

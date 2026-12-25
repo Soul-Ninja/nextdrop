@@ -26,7 +26,7 @@ export default async function Platforms({params}: Props) {
     <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <div className="inner-hero my-6">
       <h1 className="summary">Platforms</h1>
-      <p className="mt-4 text-muted-foreground">Streaming services in {country}, in the order JustWatch ranks them for {country}. Pick one to see its popular and recent titles.</p>
+      <p className="mt-4 text-muted-foreground">Streaming services in {country}. Pick one to see its popular and recent titles.</p>
     </div>
     {list === null ? <p className="detail-empty">Platforms could not be loaded from TMDB. Try again in a moment.</p>
       : list.length ? <PlatformTiles items={list} slug={region}/> : <p className="detail-empty">No streaming services are listed for {country}.</p>}

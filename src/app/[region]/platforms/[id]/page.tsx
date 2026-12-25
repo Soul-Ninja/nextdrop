@@ -43,7 +43,7 @@ export default async function PlatformPage(props: Props) {
       <div className="platform-hero">
         {service?.logo && <Image src={art("w154", service.logo)} alt="" width={84} height={84} unoptimized className="platform-hero-logo"/>}
         <div><h1 className="summary">{service?.name ?? "Platform"}</h1>
-          <p className="mt-3 text-muted-foreground">What streams on {service?.name ?? "this service"} in {country}, from JustWatch via TMDB. Included with subscription, free or with ads; checked every few hours.</p></div>
+          <p className="mt-3 text-muted-foreground">What streams on {service?.name ?? "this service"} in {country}: included with subscription, free or with ads.</p></div>
       </div>
       {list && <nav className="ott-filter" aria-label="Other platforms">{list.slice(0, 14).map(item =>
         <Link prefetch={false} key={item.id} href={`/${region}/platforms/${item.id}`} className="ott-chip" aria-current={item.id === id ? "page" : undefined}>{item.name}</Link>)}</nav>}
@@ -54,7 +54,7 @@ export default async function PlatformPage(props: Props) {
         {titles.movies.length > 0 && <Section id="movies" title="Popular movies"><PosterRow items={titles.movies} slug={region} label="Popular movies"/></Section>}
         {titles.series.length > 0 && <Section id="series" title="Popular series"><PosterRow items={titles.series} slug={region} label="Popular series"/></Section>}
         {!titles.recent.length && !titles.movies.length && !titles.series.length && <p className="detail-empty">No titles listed for this platform in {country}.</p>}
-        <p className="detail-muted">Upcoming arrivals by platform are not available from TMDB; titles appear here once they stream. Release dates are first releases, not the date a title joined {service?.name ?? "the service"}.</p>
+        <p className="detail-muted">Titles appear here once they stream. Release dates are first releases, not the date a title joined {service?.name ?? "the service"}.</p>
       </>}
     </div>
   </main>;

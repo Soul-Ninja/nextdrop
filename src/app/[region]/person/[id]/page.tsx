@@ -99,7 +99,7 @@ export default async function PersonPage(props: Props) {
           <Link prefetch={false} href={`/${region}/${c.media_type === "tv" ? "tv" : "movie"}/${c.id}`} className="film-name">{c.title ?? c.name}</Link>
           <span className="film-role">{c.media_type === "tv" ? "Series" : "Movie"}{c.role ? ` · ${c.role}` : ""}</span>
         </li>)}</ul>
-        <p className="detail-muted season-note">Credits from TMDB for {countryNames.of(code)} visitors; dates are first releases.</p>
+        <p className="detail-muted season-note">Dates are first releases.</p>
       </Section>}
     </div>
   </main>;

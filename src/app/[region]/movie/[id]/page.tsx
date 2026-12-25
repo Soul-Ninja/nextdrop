@@ -109,12 +109,12 @@ export default async function MoviePage(props: Props) {
       {crew.length > 0 && <Section id="crew" title="Crew"><CrewGrid crew={crew} slug={region}/></Section>}
       <div className="title-columns">
         <Section id="story" title="Storyline" className="title-story">
-          <p className="title-overview">{movie.overview || "No synopsis on TMDB yet."}</p>
+          <p className="title-overview">{movie.overview || "No synopsis yet."}</p>
           {local.length > 0 && <>
             <h3 className="facts-title">Release dates in {country}</h3>
             <ul className="date-list">{local.sort((a, b) => a.date!.localeCompare(b.date!)).map(info => <li key={info.kind + info.date + info.label}>
               <span>{kindLabel[info.kind]}{info.label ? ` · ${info.label}` : ""}</span><strong>{formatRelease(info, "short")}</strong></li>)}</ul>
-            <p className="detail-muted">Listed on TMDB, not verified. Checked {new Date(checked).toISOString().slice(0, 10)}.</p>
+            <p className="detail-muted">Listed, not verified. Checked {new Date(checked).toISOString().slice(0, 10)}.</p>
           </>}
         </Section>
         <Section id="details" title="Details" className="title-facts">

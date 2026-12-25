@@ -136,7 +136,7 @@ Large soft radii: 28px panels, 22px posters, 16px glyphs, full pills for every b
 - **Release row**: rounded glyph (crimson-tinted outline for theatrical, off-white for subscription, raised for digital), title, status badges, condensed date.
 
 ## Do's and Don'ts
-- Do label every date with its country and source; a TMDB listing is never shown as a verified NextDrop record.
+- Do label every date with its country and its standing (confirmed, listed · not verified, or estimated); a listing is never shown as a verified NextDrop record. Data sources (TMDB, JustWatch, Movie of the Night) are credited once, in the footer, not beside each date (owner decision, 25 Dec 2026).
 - Do count whole days for date-only releases in chips; large countdowns tick to the start of the release day in the visitor's zone, labelled as such. Don't show hours, minutes or a ticking clock unless a confirmed timestamp exists.
 - Do keep crimson as an accent: the primary action, active states and small markers. Don't paint fields, headers or whole cards red, and don't use it for body text or for status meaning "confirmed".
 - Don't add kicker labels above headings or gradient text.

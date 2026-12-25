@@ -177,7 +177,7 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
         </select></label>
     </div>
     <p className="follow-status" role="status">{failed ? "Could not refresh dates from TMDB. Showing the dates saved when you followed each title."
-      : fresh ? "Dates refreshed from TMDB just now." : "Checking for date changes…"}</p>
+      : fresh ? "Dates refreshed just now." : "Checking for date changes…"}</p>
     {!sorted.length ? <p className="detail-empty follow-empty">{shelf === "top" ? "No Top picks yet. Tap the heart on anything you love; Top picks shape your recommendations most."
       : shelf === "all" ? "No titles in this view." : `Nothing in ${shelfLabel[shelf]} yet. Move a title here with its shelf menu.`}</p> :
     <ul className="follow-list">{sorted.map(row => {
@@ -203,7 +203,7 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
           <span className="follow-meta">{row.type === "tv" ? "Series" : "Movie"}{next ? ` · ${kindLabel[next.kind]}${next.label ? " · " + next.label : ""} · ${formatRelease(next, "short")}` : " · Date to be announced"}</span>
           {(f?.genres?.length || f?.rating) ? <span className="follow-meta follow-facts">{[f.genres?.slice(0, 3).join(", "), f.rating ? "★ " + f.rating.toFixed(1) : ""].filter(Boolean).join(" · ")}</span> : null}
           {lines.length > 0 && <dl className="follow-dates">{lines.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
-          {row.type === "movie" && f && !f.cinema && !f.digital && !f.arriving && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed on TMDB yet.</span>}
+          {row.type === "movie" && f && !f.cinema && !f.digital && !f.arriving && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed yet.</span>}
         </div>
         <div className="follow-when">{next && <ReleaseCountdown info={next} today={today} zone={zone} size="sm" note={false}/>}
           <span className="shelf-control shelf-compact">

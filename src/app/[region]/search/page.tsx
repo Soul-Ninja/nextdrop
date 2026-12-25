@@ -78,12 +78,12 @@ export default async function SearchPage({params, searchParams}: Props) {
       </form>
     </ListHead>
     {ignored.length > 0 && <p className="detail-muted list-warning" role="status">
-      TMDB search cannot filter by {ignored.join(" or ")}. Clear the search box to browse with {ignored.length > 1 ? "those filters" : "that filter"}.</p>}
+      Search cannot filter by {ignored.join(" or ")}. Clear the search box to browse with {ignored.length > 1 ? "those filters" : "that filter"}.</p>}
     {mode === "idle" ? <p className="detail-empty">Type a title or a name, or pick filters and press Search to browse.</p>
       : !found ? <p className="detail-empty">Results could not be loaded from TMDB. Try again in a moment.</p>
       : <>
         <p className="list-count" role="status">{found.items.length
-          ? mode === "search" ? `${found.total.toLocaleString("en-IN")} TMDB matches for “${filters.q}”${found.items.length < 20 && found.pages > 1 ? " · this page narrowed by your filters" : ""}`
+          ? mode === "search" ? `${found.total.toLocaleString("en-IN")} matches for “${filters.q}”${found.items.length < 20 && found.pages > 1 ? " · this page narrowed by your filters" : ""}`
             : `${found.total.toLocaleString("en-IN")} titles match`
           : mode === "search" ? `No results for “${filters.q}” on this page${filters.genre || filters.year || filters.status !== "any" ? " with these filters" : ""}.` : "No titles match these filters."}</p>
         {found.items.length > 0 && <ResultGrid items={found.items} slug={region}/>}

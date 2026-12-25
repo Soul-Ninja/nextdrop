@@ -44,7 +44,7 @@ export function Schedule({rows, slug, today, zone}: {rows: Dated[]; slug: string
         <span className="schedule-date" aria-hidden="true"><b>{release.date!.slice(8, 10)}</b><small>{MONTH.format(new Date(release.date!))}</small></span>
         <span className="schedule-poster">{card.poster_path && <Image src={art("w154", card.poster_path)} alt="" fill unoptimized sizes="3.5rem"/>}</span>
         <span className="schedule-copy"><span className="schedule-name">{titleOf(card)}</span>
-          <span className="schedule-meta">{kindLabel[release.kind]} · {formatDay(release.date)} · listed on TMDB</span></span>
+          <span className="schedule-meta">{kindLabel[release.kind]} · {formatDay(release.date)} · listed</span></span>
         <ReleaseCountdown info={release} today={today} zone={zone} size="sm" note={false}/>
       </Link>
     </li>)}</ul>

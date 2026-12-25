@@ -434,7 +434,6 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .provider-type { display: block; font-size: .74rem; color: var(--dim); }
 .watch-link { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; color: var(--red-hi); width: fit-content; }
 .watch-link:hover { text-decoration: underline; }
-.watch-credit { font-size: .76rem; color: var(--mute); }
 .watch-none { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; color: var(--dim); }
 .watch-none svg { width: 1.1rem; height: 1.1rem; }
 
