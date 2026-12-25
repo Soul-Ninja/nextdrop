@@ -230,3 +230,13 @@ test("date groups follow the release's own precision and never invent a day", as
   assert.equal(dateGroup({date: "2027-01-01", precision: "year"}, today), "2027");
   assert.equal(dateGroup({date: null, precision: "unknown"}, today), "Date not announced");
 });
+
+test("a director listed past 200 crew entries is still found (TMDB lists crew in no set order)", async () => {
+  const { movieDetails, keyCrew } = await import("../src/lib/sources/catalog");
+  const crew = [...Array.from({length: 500}, (_, i) => ({id: 1000 + i, name: "Grip " + i, job: "Grip", department: "Crew", profile_path: null})),
+    {id: 1, name: "Chris Director", job: "Director", department: "Directing", profile_path: null}];
+  const read = async () => ({status: 200, body: JSON.stringify({id: 9, title: "Long Crew", release_date: "2014-11-05", genres: [], credits: {cast: [], crew}})});
+  const film = await movieDetails("token", 9, read as never);
+  assert.ok(film);
+  assert.deepEqual(keyCrew(film.credits.crew).map(c => c.name), ["Chris Director"]);
+});

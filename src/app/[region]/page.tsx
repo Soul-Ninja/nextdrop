@@ -4,6 +4,7 @@ import { DayWatch } from "@/components/public/day-watch";
 import { DigitalStrip, Head, MonthRow, PlatformTiles, RecentRow, TrendingRow } from "@/components/public/sections";
 import { UpdateList, WeekStrip } from "@/components/public/radar-parts";
 import { WatchlistPreview } from "@/components/public/follow";
+import { RecommendedRow } from "@/components/public/recommend";
 import { arrivalCards, digital, posters, recent, services, theatreList, trending } from "@/lib/public/feeds";
 import { calendarZone, week } from "@/lib/public/calendar";
 import { todayIn } from "@/lib/public/release";
@@ -81,6 +82,7 @@ export default async function Radar({params}:Props) {
       <Head id="following-preview" title="Your watchlist" link={{href: `/${slug}/watchlist`, label: "Open"}}/>
       <WatchlistPreview region={region} zone={zone} today={today}/>
     </section>
+    <RecommendedRow region={region}/>
     {fresh.length > 0 && <section className="home-section" aria-labelledby="recent">
       <Head id="recent" title="Recently released"/>
       <RecentRow rows={fresh} slug={slug} country={country}/>

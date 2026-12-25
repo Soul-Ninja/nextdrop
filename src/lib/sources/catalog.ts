@@ -8,8 +8,11 @@ const text = (max: number) => z.string().trim().max(max);
 const img = z.string().regex(/^\/[\w-]+\.(jpg|jpeg|png|svg|webp)$/).nullable().catch(null);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => !v.startsWith("0000")).nullable().catch(null);
 const named = z.object({id: z.int(), name: text(200)});
-const list = <T extends z.ZodType>(item: T, max: number) => z.array(z.unknown()).max(5000).default([])
-  .transform(rows => rows.flatMap(row => { const r = item.safeParse(row); return r.success ? [r.data as z.output<T>] : []; }).slice(0, max));
+const list = <T extends z.ZodType>(item: T, max: number, keep: (row: z.output<T>) => boolean = () => true) => z.array(z.unknown()).max(5000).default([])
+  .transform(rows => rows.flatMap(row => { const r = item.safeParse(row); return r.success && keep(r.data as z.output<T>) ? [r.data as z.output<T>] : []; }).slice(0, max));
+// The crew jobs this site shows. TMDB lists crew in no set order and big films have 500+ entries, so the list is
+// narrowed to these before it is cut; otherwise the director can fall past the cut.
+const crewOrder = ["Director", "Screenplay", "Writer", "Story", "Novel", "Characters", "Producer", "Original Music Composer", "Director of Photography", "Editor"];
 
 const video = z.object({site: z.string(), type: z.string(), official: z.boolean().optional(), key: z.string(), name: text(300).default("")});
 const provider = z.object({provider_id: z.int(), provider_name: text(120), logo_path: img, display_priority: z.int().optional()});
@@ -17,7 +20,8 @@ const providers = z.object({results: z.record(z.string(), z.object({
   link: z.string().url().optional(),
   flatrate: list(provider, 30), free: list(provider, 30), ads: list(provider, 30), rent: list(provider, 30), buy: list(provider, 30),
 }).loose())}).default({results: {}});
-const castMember = z.object({id: z.int(), name: text(200), character: text(300).default(""), profile_path: img, order: z.int().default(999)});
+// gender: TMDB's code (1 female, 2 male, 3 non-binary, 0 not set); used only to name a lead in a recommendation reason.
+const castMember = z.object({id: z.int(), name: text(200), character: text(300).default(""), profile_path: img, order: z.int().default(999), gender: z.int().default(0)});
 const crewMember = z.object({id: z.int(), name: text(200), job: text(120), department: text(120), profile_path: img});
 const card = z.object({
   id: z.int(), title: text(300).optional(), name: text(300).optional(), poster_path: img, media_type: z.string().optional(),
@@ -36,10 +40,11 @@ const movieSchema = z.object({
   release_dates: z.object({results: list(z.object({iso_3166_1: z.string().regex(/^[A-Z]{2}$/),
     release_dates: list(z.object({type: z.int().min(1).max(6), release_date: z.string(), note: text(200).default("")}), 20)}), 300)}).default({results: []}),
   videos: z.object({results: list(video, 60)}).default({results: []}),
-  credits: z.object({cast: list(castMember, 60), crew: list(crewMember, 200)}).default({cast: [], crew: []}),
+  credits: z.object({cast: list(castMember, 60), crew: list(crewMember, 200, c => crewOrder.includes(c.job))}).default({cast: [], crew: []}),
   "watch/providers": providers,
   recommendations: z.object({results: list(card, 20)}).default({results: []}),
   similar: z.object({results: list(card, 20)}).default({results: []}),
+  keywords: z.object({keywords: list(named, 40)}).default({keywords: []}),
 });
 
 const season = z.object({season_number: z.int(), name: text(200), air_date: day, episode_count: z.int().default(0), poster_path: img, overview: text(2000).default("")});
@@ -57,13 +62,14 @@ const tvSchema = z.object({
   origin_country: z.array(z.string()).default([]), spoken_languages: list(z.object({english_name: text(80)}), 8),
   videos: z.object({results: list(video, 60)}).default({results: []}),
   aggregate_credits: z.object({
-    cast: list(z.object({id: z.int(), name: text(200), profile_path: img, total_episode_count: z.int().default(0), order: z.int().default(999),
+    cast: list(z.object({id: z.int(), name: text(200), profile_path: img, total_episode_count: z.int().default(0), order: z.int().default(999), gender: z.int().default(0),
       roles: list(z.object({character: text(300), episode_count: z.int().default(0)}), 6)}), 60),
     crew: list(z.object({id: z.int(), name: text(200), profile_path: img, department: text(120),
-      jobs: list(z.object({job: text(120), episode_count: z.int().default(0)}), 6)}), 200),
+      jobs: list(z.object({job: text(120), episode_count: z.int().default(0)}), 6)}), 200, c => c.jobs.some(j => crewOrder.includes(j.job) || j.job === "Executive Producer" || j.job === "Showrunner")),
   }).default({cast: [], crew: []}),
   "watch/providers": providers,
   recommendations: z.object({results: list(card, 20)}).default({results: []}),
+  keywords: z.object({results: list(named, 40)}).default({results: []}),
 });
 
 const personSchema = z.object({
@@ -98,9 +104,9 @@ const parse = <T extends z.ZodType>(schema: T, raw: unknown) => {
 };
 
 export const movieDetails = async (token: string, id: number, read = request) =>
-  parse(movieSchema, await get(token, "/movie/" + id, {append_to_response: "release_dates,videos,credits,watch/providers,recommendations,similar"}, read));
+  parse(movieSchema, await get(token, "/movie/" + id, {append_to_response: "release_dates,videos,credits,watch/providers,recommendations,similar,keywords"}, read));
 export const seriesDetails = async (token: string, id: number, read = request) =>
-  parse(tvSchema, await get(token, "/tv/" + id, {append_to_response: "aggregate_credits,videos,watch/providers,recommendations"}, read));
+  parse(tvSchema, await get(token, "/tv/" + id, {append_to_response: "aggregate_credits,videos,watch/providers,recommendations,keywords"}, read));
 export const personDetails = async (token: string, id: number, read = request) =>
   parse(personSchema, await get(token, "/person/" + id, {append_to_response: "combined_credits"}, read));
 
@@ -138,7 +144,6 @@ export const trailer = (videos: Video[]) =>
 export const youtube = (videos: Video[]) => videos.filter(v => v.site === "YouTube" && /^[\w-]{11}$/.test(v.key) &&
   ["Trailer", "Teaser", "Clip", "Featurette", "Behind the Scenes"].includes(v.type)).slice(0, 8);
 
-const crewOrder = ["Director", "Screenplay", "Writer", "Story", "Novel", "Characters", "Producer", "Original Music Composer", "Director of Photography", "Editor"];
 export function keyCrew(crew: {id: number; name: string; job: string; profile_path: string | null}[]) {
   const seen = new Map<number, {id: number; name: string; profile_path: string | null; jobs: string[]}>();
   for (const job of crewOrder) for (const member of crew.filter(c => c.job === job)) {

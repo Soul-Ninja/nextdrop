@@ -3,18 +3,15 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Bookmark, Heart } from "lucide-react";
 import { formatRelease, kindLabel, type ReleaseInfo } from "@/lib/public/release";
 import { ReleaseCountdown } from "./countdown";
+import { placeTitle, sameTitle, STATUSES, statusLabel, type Followed, type Status } from "@/lib/public/library";
+export { type Followed } from "@/lib/public/library";
 
 // Followed TMDB titles live under their own versioned key so the original watchlist of reviewed records
 // ("nextdrop:watchlist") is never rewritten. Stored on this device only; nothing is sent anywhere.
 export const FOLLOW_KEY = "nextdrop:follow:v1";
-export type Followed = {
-  type: "movie" | "tv"; id: number; title: string; poster: string | null; region: string;
-  release: ReleaseInfo | null; savedAt: string;
-};
-
 function subscribe(listener: () => void) {
   window.addEventListener("storage", listener);
   window.addEventListener(FOLLOW_KEY, listener);
@@ -43,7 +40,9 @@ export function parseFollowed(raw: string): Followed[] {
       (row.type === "movie" || row.type === "tv") && Number.isInteger(row.id) && row.id > 0 &&
       typeof row.title === "string" && row.title.length <= 300 && /^[A-Z]{2}$/.test(row.region) &&
       (row.poster === null || (typeof row.poster === "string" && /^\/[\w-]+\.(jpg|jpeg|png|webp)$/.test(row.poster))) &&
-      typeof row.savedAt === "string" && validRelease(row.release)) : [];
+      typeof row.savedAt === "string" && validRelease(row.release))
+      .map(row => ({...row, status: STATUSES.includes(row.status) ? row.status : "plan", fav: row.fav === true,
+        movedAt: typeof row.movedAt === "string" ? row.movedAt : undefined})) : [];
   } catch { return []; }
 }
 
@@ -57,25 +56,34 @@ export function writeFollowed(rows: Followed[]) {
   catch { return false; }
 }
 
-export function FollowButton({item}: {item: Omit<Followed, "savedAt">}) {
+// Add to the library, then file it: plan, watching or watched, and a Top pick heart. A native select keeps it
+// keyboard- and screen-reader-friendly on every device.
+export function FollowButton({item}: {item: Omit<Followed, "savedAt" | "status" | "fav" | "movedAt">}) {
   const rows = useFollowed();
   const [error, setError] = useState(false);
-  const active = rows.some(row => row.type === item.type && row.id === item.id && row.region === item.region);
-  function toggle() {
-    const rest = rows.filter(row => !(row.type === item.type && row.id === item.id && row.region === item.region));
-    setError(!writeFollowed(active ? rest : [...rest, {...item, savedAt: new Date().toISOString()}]));
-  }
+  const entry = rows.find(row => sameTitle(row, item) && row.region === item.region);
+  const save = (change: Parameters<typeof placeTitle>[2]) => setError(!writeFollowed(placeTitle(rows, item, change)));
   return <>
-    <button type="button" className={"pill " + (active ? "pill-on" : "pill-line")} aria-pressed={active} onClick={toggle}>
-      {active ? <BookmarkCheck size={17} aria-hidden="true"/> : <Bookmark size={17} aria-hidden="true"/>}
-      {active ? "In watchlist" : "Add to watchlist"}
-    </button>
+    {!entry ? <button type="button" className="pill pill-line" onClick={() => save({status: "plan"})}>
+      <Bookmark size={17} aria-hidden="true"/>Add to watchlist</button>
+    : <span className="shelf-control">
+      <label className="shelf-select pill pill-on"><span className="sr-only">In your library as</span>
+        <select value={entry.status} onChange={event => save(event.target.value === "remove" ? "remove" : {status: event.target.value as Status})}>
+          {STATUSES.map(status => <option key={status} value={status}>{statusLabel[status]}</option>)}
+          <option value="remove">Remove from library</option>
+        </select></label>
+      <button type="button" className={"shelf-fav" + (entry.fav ? " shelf-fav-on" : "")} aria-pressed={entry.fav} onClick={() => save({fav: !entry.fav})}
+        title={entry.fav ? "Top pick" : "Mark as a Top pick"}>
+        <Heart size={18} aria-hidden="true" fill={entry.fav ? "currentColor" : "none"}/><span className="sr-only">Top pick</span></button>
+    </span>}
     {error && <p role="status" className="detail-muted">This browser could not save your watchlist.</p>}
   </>;
 }
 
 type Fresh = {type: "movie" | "tv"; id: number; cinema: ReleaseInfo | null; digital: ReleaseInfo | null; next: ReleaseInfo | null; arriving: ReleaseInfo | null;
-  streaming: {name: string; logo: string | null}[]};
+  streaming: {name: string; logo: string | null}[]; genres?: string[]; rating?: number | null};
+type Shelf = "all" | Status | "top";
+const shelfLabel: Record<Shelf, string> = {all: "Everything", plan: statusLabel.plan, watching: statusLabel.watching, watched: statusLabel.watched, top: "Top picks"};
 type View = "all" | "cinema" | "ott" | "tv";
 type Sort = "date" | "added" | "title";
 const same = (a: {type: string; id: number}, b: {type: string; id: number}) => a.type === b.type && a.id === b.id;
@@ -94,7 +102,9 @@ function useFresh(region: string, rows: Followed[]) {
       .then(reply => reply.ok ? reply.json() : Promise.reject(new Error(String(reply.status))))
       .then((data: {states?: unknown}) => setState({ids, failed: false, fresh: Array.isArray(data.states)
         ? (data.states as Fresh[]).filter(s => (s.type === "movie" || s.type === "tv") && Number.isInteger(s.id) &&
-          [s.cinema, s.digital, s.next, s.arriving ?? null].every(validRelease) && Array.isArray(s.streaming)) : []}))
+          [s.cinema, s.digital, s.next, s.arriving ?? null].every(validRelease) && Array.isArray(s.streaming))
+          .map(s => ({...s, genres: Array.isArray(s.genres) ? s.genres.filter((x): x is string => typeof x === "string").slice(0, 3) : [],
+            rating: typeof s.rating === "number" && s.rating > 0 && s.rating <= 10 ? s.rating : null})) : []}))
       .catch(() => { if (!abort.signal.aborted) setState({ids, fresh: null, failed: true}); });
     return () => abort.abort();
   }, [region, ids]);
@@ -107,6 +117,7 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
   const rows = all.filter(row => row.region === region);
   const [error, setError] = useState(false);
   const [view, setView] = useState<View>("all");
+  const [shelf, setShelf] = useState<Shelf>("all");
   const [sort, setSort] = useState<Sort>("date");
   const {fresh, failed} = useFresh(region, rows);
   const latest = (row: Followed) => fresh?.find(f => same(f, row));
@@ -124,12 +135,16 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
     if (changed) writeFollowed(next);
   }, [fresh, all, region]);
 
-  if (!rows.length) return <p className="detail-empty follow-empty">Nothing followed yet. Use “Add to watchlist” on any movie or series page.</p>;
+  if (!rows.length) return <p className="detail-empty follow-empty">Your library is empty. Use “Add to watchlist” on any movie or series page, then file it as Plan to watch, Watching or Watched, and heart your Top picks.</p>;
 
   const isCinema = (row: Followed) => row.type === "movie" && !!(latest(row)?.cinema ?? (["theatrical", "limited"].includes(row.release?.kind ?? "") && row.release));
   const isOtt = (row: Followed) => row.type === "movie" && !!(latest(row)?.digital || latest(row)?.arriving || latest(row)?.streaming.length ||
     ["digital", "streaming"].includes(row.release?.kind ?? ""));
-  const shown = rows.filter(row => view === "all" || (view === "tv" ? row.type === "tv" : view === "cinema" ? isCinema(row) : isOtt(row)));
+  const onShelf = (row: Followed) => shelf === "all" || (shelf === "top" ? row.fav : row.status === shelf);
+  const shelfCounts = Object.fromEntries((Object.keys(shelfLabel) as Shelf[]).map(key =>
+    [key, rows.filter(row => key === "all" || (key === "top" ? row.fav : row.status === key)).length])) as Record<Shelf, number>;
+  const inShelf = rows.filter(onShelf);
+  const shown = inShelf.filter(row => view === "all" || (view === "tv" ? row.type === "tv" : view === "cinema" ? isCinema(row) : isOtt(row)));
   // Upcoming soonest first, then released newest first, then titles with no date.
   const rank = (row: Followed) => {
     const date = dayOf(latest(row)?.next ?? row.release);
@@ -141,10 +156,15 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
     const [ra, ka] = rank(a), [rb, kb] = rank(b);
     return ra - rb || ka.localeCompare(kb);
   });
-  const counts: Record<View, number> = {all: rows.length, cinema: rows.filter(isCinema).length, ott: rows.filter(isOtt).length, tv: rows.filter(r => r.type === "tv").length};
+  const counts: Record<View, number> = {all: inShelf.length, cinema: inShelf.filter(isCinema).length, ott: inShelf.filter(isOtt).length, tv: inShelf.filter(r => r.type === "tv").length};
+  const move = (row: Followed, change: Parameters<typeof placeTitle>[2]) => setError(!writeFollowed(placeTitle(all, row, change)));
   const labels: Record<View, string> = {all: "All", cinema: "Cinemas", ott: "OTT", tv: "Series"};
 
   return <>
+    <nav className="ott-filter list-tabs shelf-tabs" aria-label="Library shelves">
+      {(Object.keys(shelfLabel) as Shelf[]).map(key => <button key={key} type="button" className="ott-chip" aria-current={shelf === key ? "page" : undefined}
+        onClick={() => setShelf(key)}>{key === "top" && <Heart size={14} aria-hidden="true" fill="currentColor"/>}{shelfLabel[key]}<span className="chip-count">{shelfCounts[key]}</span></button>)}
+    </nav>
     <div className="follow-tools">
       <div className="ott-filter follow-views" role="group" aria-label="Show">
         {(Object.keys(labels) as View[]).map(key => <button key={key} type="button" className="ott-chip" aria-pressed={view === key} onClick={() => setView(key)}>
@@ -157,7 +177,8 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
     </div>
     <p className="follow-status" role="status">{failed ? "Could not refresh dates from TMDB. Showing the dates saved when you followed each title."
       : fresh ? "Dates refreshed from TMDB just now." : "Checking for date changes…"}</p>
-    {!sorted.length ? <p className="detail-empty follow-empty">No followed titles in this view.</p> :
+    {!sorted.length ? <p className="detail-empty follow-empty">{shelf === "top" ? "No Top picks yet. Tap the heart on anything you love; Top picks shape your recommendations most."
+      : shelf === "all" ? "No titles in this view." : `Nothing in ${shelfLabel[shelf]} yet. Move a title here with its shelf menu.`}</p> :
     <ul className="follow-list">{sorted.map(row => {
       const f = latest(row);
       const next = f ? f.next ?? row.release : row.release;
@@ -179,12 +200,21 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
         <div className="follow-copy">
           <Link prefetch={false} href={href} className="follow-name">{row.title}</Link>
           <span className="follow-meta">{row.type === "tv" ? "Series" : "Movie"}{next ? ` · ${kindLabel[next.kind]}${next.label ? " · " + next.label : ""} · ${formatRelease(next, "short")}` : " · Date to be announced"}</span>
+          {(f?.genres?.length || f?.rating) ? <span className="follow-meta follow-facts">{[f.genres?.slice(0, 3).join(", "), f.rating ? "★ " + f.rating.toFixed(1) : ""].filter(Boolean).join(" · ")}</span> : null}
           {lines.length > 0 && <dl className="follow-dates">{lines.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>}
           {row.type === "movie" && f && !f.cinema && !f.digital && !f.arriving && !f.streaming.length && <span className="follow-meta">No {new Intl.DisplayNames(["en"], {type: "region"}).of(region)} dates listed on TMDB yet.</span>}
         </div>
         <div className="follow-when">{next && <ReleaseCountdown info={next} today={today} zone={zone} size="sm" note={false}/>}
-          <button type="button" className="follow-remove" onClick={() => setError(!writeFollowed(all.filter(item => !(item.type === row.type && item.id === row.id && item.region === row.region))))}
-            aria-label={"Remove " + row.title}>Remove</button></div>
+          <span className="shelf-control shelf-compact">
+            <label className="shelf-select pill pill-line pill-sm"><span className="sr-only">Shelf for {row.title}</span>
+              <select value={row.status} onChange={event => move(row, event.target.value === "remove" ? "remove" : {status: event.target.value as Status})}>
+                {STATUSES.map(status => <option key={status} value={status}>{statusLabel[status]}</option>)}
+                <option value="remove">Remove from library</option>
+              </select></label>
+            <button type="button" className={"shelf-fav" + (row.fav ? " shelf-fav-on" : "")} aria-pressed={row.fav} onClick={() => move(row, {fav: !row.fav})}
+              title={row.fav ? "Top pick" : "Mark as a Top pick"}><Heart size={17} aria-hidden="true" fill={row.fav ? "currentColor" : "none"}/>
+              <span className="sr-only">Top pick: {row.title}</span></button>
+          </span></div>
       </li>;
     })}</ul>}
     {error && <p role="status" className="detail-muted">This browser could not save your watchlist.</p>}

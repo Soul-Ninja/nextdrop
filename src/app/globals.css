@@ -689,11 +689,58 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .follow-status { margin-top: .8rem; font-size: .8rem; color: var(--mute); }
 .follow-dates { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-top: .15rem; font-size: .82rem; }
 .follow-dates div { display: flex; gap: .4rem; }
-.follow-dates dt { color: var(--mute); font-weight: 700; }
+.follow-dates dt { color: var(--mute); font-weight: 700; white-space: nowrap; }
 .follow-dates dd { color: var(--text); }
+
+/* Library shelves: the same segmented rail as list pages; the shelf picker is a native select dressed as a pill. */
+.shelf-tabs { margin-top: 1rem; }
+.shelf-tabs .ott-chip { gap: .35rem; }
+.list-tabs .ott-chip[aria-current=page] .chip-count { color: rgb(255 255 255 / .78); }
+.shelf-control { display: inline-flex; align-items: center; gap: .5rem; }
+.shelf-select { position: relative; padding: 0; }
+.shelf-select select { appearance: none; height: 100%; min-height: inherit; padding: 0 2.4rem 0 1.25rem; border: 0; border-radius: inherit; background: transparent;
+  color: inherit; font: inherit; font-weight: 700; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+.shelf-select::after { content: ""; position: absolute; right: 1rem; top: 50%; width: .45rem; height: .45rem; border: solid currentColor;
+  border-width: 0 2px 2px 0; translate: 0 -70%; rotate: 45deg; pointer-events: none; }
+.shelf-select select:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
+.shelf-select option { background: var(--stage); color: var(--text); }
+.shelf-fav { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; color: var(--dim);
+  background: rgb(11 12 16 / .4); border: 1px solid rgb(242 240 237 / .24); transition: color .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease); }
+.shelf-fav:hover { color: var(--text); border-color: rgb(242 240 237 / .55); }
+.shelf-fav-on { color: var(--red-hi); border-color: var(--red); background: rgb(229 72 77 / .12); }
+.shelf-fav:active { transform: scale(.94); }
+.shelf-fav:focus-visible { outline: 2px solid var(--red-hi); outline-offset: 3px; }
+.shelf-compact .shelf-select select { padding: 0 2.1rem 0 1rem; font-size: .8rem; }
+.shelf-compact .shelf-select::after { right: .85rem; }
+.shelf-compact .shelf-fav { width: 40px; height: 40px; }
+.follow-facts { color: var(--mute); }
+
+/* For you: poster rows with the reason under each card, so every pick says why it is here. */
+.rec-intro { margin-top: .9rem; max-width: 70ch; font-size: .88rem; color: var(--dim); }
+.rec-sections { display: grid; gap: clamp(1.75rem, 3vw, 2.5rem); margin-top: 1.5rem; }
+.rec-section { display: grid; gap: .6rem; min-width: 0; }
+.rec-title { font-weight: 800; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.1; text-wrap: balance; }
+.rec-row li { width: clamp(9rem, 11.5vw, 10.75rem); }
+.rec-card { display: grid; gap: .55rem; color: inherit; text-decoration: none; }
+.rec-reason { font-size: .78rem; line-height: 1.35; color: var(--dim); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.rec-card:hover .rec-reason { color: var(--text); }
+.rec-card:hover .poster-card { translate: 0 -.35rem; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .95), 0 0 0 1px rgb(229 72 77 / .45); }
+.rec-card:focus-visible { outline: none; }
+.rec-card:focus-visible .poster-card { box-shadow: 0 0 0 2px var(--red-hi); }
+.rec-loading { display: flex; align-items: center; gap: .5rem; margin-top: 1.5rem; font-size: .88rem; color: var(--dim); }
+.rec-loading svg { color: var(--red-hi); animation: rec-pulse 1.4s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rec-loading svg { animation: none; } }
+/* Phones: two and a bit cards per row, so the next one peeks in and the row reads as scrollable. */
+@media (max-width: 560px) { .rec-row li { width: 40%; } }
 @media (max-width: 560px) {
   .follow-row { grid-template-columns: 3.25rem minmax(0, 1fr); }
   .follow-when { grid-column: 2; justify-content: space-between; }
+  .follow-when { flex-wrap: wrap; gap: .5rem; }
+  .follow-when .count-chip, .follow-when .count-hot, .follow-when .count-done { flex: none; white-space: nowrap; }
+  .shelf-compact { flex: 1 1 12rem; min-width: 0; }
+  .shelf-compact .shelf-select { flex: 1; min-width: 0; }
+  .shelf-compact .shelf-select select { width: 100%; }
 }
 
 /* ---- Named-platform arrivals (Movie of the Night) */
@@ -897,6 +944,8 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 
   .home-link, .page-back { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .ott-chip { height: 2.75rem; }
+  .shelf-compact .shelf-fav { width: 44px; height: 44px; }
+  .shelf-compact .shelf-select { min-height: 44px; }
   .wk-more summary { display: flex; align-items: center; min-height: 2.25rem; margin-bottom: -.5rem; font-size: .72rem; }
   .poster-date, .avail-text, .poster-badge, .schedule-date small { font-size: .72rem; }
   .wk-meta, .wk-date small { font-size: .72rem; }

@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test --test-concurrency=1 tests/foundation.test.ts tests/ingestion.test.ts tests/verification.test.ts tests/public.test.ts tests/seo.test.ts tests/catalog.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/foundation.test.ts tests/ingestion.test.ts tests/verification.test.ts tests/public.test.ts tests/seo.test.ts tests/catalog.test.ts tests/taste.test.ts",
     "verify": "tsx scripts/verify.ts",
     "discover": "node --env-file-if-exists=.env.local --import tsx scripts/discover.ts",
     "ingest": "tsx scripts/ingest.ts"
