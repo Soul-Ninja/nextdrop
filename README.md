@@ -158,6 +158,10 @@ The project follows a few non-negotiable rules ([`AGENTS.md`](AGENTS.md)):
 - **Resolve conflicting sources by authority for that claim,** not by majority or recency.
 - **Zero login.** The watchlist stays on the visitor's device.
 
+## License
+
+The code is released under the [MIT License](LICENSE). It covers this project's code only: film and series data, images and artwork come from TMDB, JustWatch and Movie of the Night under their own terms, and belong to their respective owners.
+
 ## Credits
 
 Data and images from [TMDB](https://www.themoviedb.org). Streaming availability from [JustWatch](https://www.justwatch.com). Upcoming streaming availability information provided by [Streaming Availability API by Movie of the Night](https://www.movieofthenight.com/about/api). Artwork © respective owners.

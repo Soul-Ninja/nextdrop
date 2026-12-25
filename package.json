@@ -1,6 +1,7 @@
 {
   "name": "nextdrop",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "pilot": "tsx scripts/pilot.ts",
     "audit:pilot": "tsx scripts/audit-pilot.ts",
