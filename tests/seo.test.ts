@@ -94,12 +94,15 @@ test("every page carries link-preview tags: a title's artwork when it has one, t
   assert.equal(film.openGraph?.title, "Fight Club (1999)");
 });
 
-test("homepages outside India go to the per-visit route; India and inner pages are left alone", async () => {
+test("homepages and platforms pages outside India go to the per-visit route; India and inner pages are left alone", async () => {
   const { NextRequest } = await import("next/server");
   const { proxy } = await import("../src/proxy");
   const target = (path: string) => proxy(new NextRequest("https://example.test" + path)).headers.get("x-middleware-rewrite");
   assert.equal(target("/us"), "https://example.test/us/now");
   assert.equal(target("/gb"), "https://example.test/gb/now");
+  assert.equal(target("/us/platforms"), "https://example.test/us/now/platforms");
   assert.equal(target("/in"), null);
+  assert.equal(target("/in/platforms"), null);
   assert.equal(target("/us/trending"), null);
+  assert.equal(target("/us/platforms/8"), null);
 });
