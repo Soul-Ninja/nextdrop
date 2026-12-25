@@ -15,7 +15,8 @@ import { publicMetadata, radarPath, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>};
 // Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
-export const revalidate = 300;
+// 30 minutes: each rebuild is ~30 ISR write units, so every 5 minutes would use the free plan's month on its own.
+export const revalidate = 1800;
 
 export async function generateMetadata({params}:Props) {
   const region = regionCode((await params).region);
