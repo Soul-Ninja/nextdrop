@@ -8,6 +8,7 @@ import type { Upcoming } from "@/lib/sources/upcoming";
 import type { ReleaseInfo } from "@/lib/public/release";
 import { ReleaseCountdown } from "./countdown";
 import { FollowButton } from "./follow";
+import { TrailerButton } from "./trailer";
 
 const ROTATE_MS = 14_000;
 const art = (size:string, path:string) => "https://image.tmdb.org/t/p/"+size+path;
@@ -28,11 +29,12 @@ export function Hero({films,today,region,windowLabel,zone="Asia/Kolkata"}:{films
   const country = names.of(region) ?? region;
   const [index,setIndex] = useState(0);
   const [held,setHeld] = useState(false);
+  const [playing,setPlaying] = useState(false);
   const [moved,setMoved] = useState(false);
   const [status,setStatus] = useState("");
   const reduced = useReducedMotion();
   const count = films.length;
-  const rotating = count > 1 && !reduced && !held;
+  const rotating = count > 1 && !reduced && !held && !playing;
 
   useEffect(()=>{
     if (!rotating) return;
@@ -85,9 +87,8 @@ export function Hero({films,today,region,windowLabel,zone="Asia/Kolkata"}:{films
         </p>
         {film.overview && <p className="marquee-overview">{film.overview}</p>}
         <div className="marquee-actions">
-          {film.trailer && <a className="pill pill-red" href={"https://www.youtube.com/watch?v="+film.trailer} target="_blank"
-            rel="noopener noreferrer" aria-label={"Watch the official "+film.title+" trailer on YouTube (opens in new tab)"}>
-            <Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
+          {film.trailer && <TrailerButton className="pill pill-red" videoKey={film.trailer} onOpenChange={setPlaying} title={film.title + " trailer"}>
+            <Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</TrailerButton>}
           <Link prefetch={false} className="pill pill-line" href={"/"+region.toLowerCase()+"/movie/"+film.id}>Explore <ArrowRight size={17} aria-hidden="true"/></Link>
           <FollowButton item={{type: "movie", id: film.id, title: film.title, poster: film.poster, region, release}}/>
         </div>

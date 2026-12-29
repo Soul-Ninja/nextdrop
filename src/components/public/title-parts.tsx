@@ -4,6 +4,7 @@ import { ArrowUpRight, Clapperboard, MonitorPlay, Play, Ticket, Tv } from "lucid
 import type { Card, Video, WatchOptions } from "@/lib/sources/catalog";
 import { formatRelease, type ReleaseInfo } from "@/lib/public/release";
 import { MOTN_ABOUT } from "@/lib/sources/motn";
+import { TrailerButton } from "./trailer";
 
 export const art = (size: string, path: string) => "https://image.tmdb.org/t/p/" + size + path;
 const year = (value?: string | null) => value?.slice(0, 4) ?? "";
@@ -130,13 +131,12 @@ function shift(date: string, days: number) {
 export function VideoGrid({videos}: {videos: Video[]}) {
   if (!videos.length) return null;
   return <ul className="video-grid">{videos.map(video => <li key={video.key}>
-    <a href={"https://www.youtube.com/watch?v=" + video.key} target="_blank" rel="noopener noreferrer" className="video-card"
-      aria-label={`${video.name || video.type} on YouTube (opens in new tab)`}>
-      <span className="video-thumb"><Image src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`} alt="" fill unoptimized sizes="20rem"/>
-        <span className="video-play" aria-hidden="true"><Play size={18} fill="currentColor"/></span></span>
+    <TrailerButton videoKey={video.key} title={video.name || video.type} className="video-card">
+      <span className="video-thumb"><Image src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`} alt="" fill unoptimized sizes="(max-width: 640px) 100vw, 36rem"/>
+        <span className="video-play" aria-hidden="true"><Play size={24} fill="currentColor"/></span></span>
       <span className="video-name">{video.name || video.type}</span>
       <span className="video-type">{video.type}</span>
-    </a>
+    </TrailerButton>
   </li>)}</ul>;
 }
 

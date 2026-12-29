@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Play } from "lucide-react";
+import { TrailerButton } from "@/components/public/trailer";
 import { z } from "zod";
 import { ReleaseCountdown } from "@/components/public/countdown";
 import { FollowButton } from "@/components/public/follow";
@@ -92,8 +93,7 @@ export default async function MoviePage(props: Props) {
           {movie.tagline && <p className="title-tagline">{movie.tagline}</p>}
           {movie.overview && <p className="title-overview">{movie.overview}</p>}
           <div className="title-actions">
-            {video && <a className="pill pill-red" href={"https://www.youtube.com/watch?v=" + video.key} target="_blank" rel="noopener noreferrer"
-              aria-label={`Watch the ${movie.title} trailer on YouTube (opens in new tab)`}><Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
+            {video && <TrailerButton className="pill pill-red" videoKey={video.key} title={`${movie.title} trailer`}><Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</TrailerButton>}
             <FollowButton item={{type: "movie", id: movie.id, title: movie.title, poster: movie.poster_path, region: code, release: headline}}/>
           </div>
         </div>
