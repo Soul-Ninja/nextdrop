@@ -67,10 +67,10 @@ export default async function Ott({params, searchParams}: Props) {
     {when === "platforms" ? (!cards ? <p className="detail-empty">Scheduled arrivals could not be loaded. Try again in a moment.</p>
         : cards.length ? <DatedGroups rows={cards} slug={region} today={today} zone={zone}/>
         : <p className="detail-empty">No scheduled arrivals listed for this {type ? "service and type" : "service"} in {country}.</p>)
-      : provider ? (!onPlatform ? <p className="detail-empty">Titles could not be loaded from TMDB. Try again in a moment.</p>
+      : provider ? (!onPlatform ? <p className="detail-empty">Titles could not be loaded. Try again in a moment.</p>
         : onPlatform.recent.length ? <ResultGrid items={onPlatform.recent} slug={region}/>
         : <p className="detail-empty">No recent titles listed on {provider.name} in {country}.</p>)
-      : !rows ? <p className="detail-empty">Digital dates could not be loaded from TMDB. Try again in a moment.</p>
+      : !rows ? <p className="detail-empty">Digital dates could not be loaded. Try again in a moment.</p>
       : !rows.length ? <p className="detail-empty">No digital dates listed for {country}{genre ? " in this genre" : ""}.</p>
       : when === "dates" ? <DatedGroups rows={rows} slug={region} today={today} zone={zone}/>
       : <RecentRow rows={rows} slug={region} country={country} grid/>}

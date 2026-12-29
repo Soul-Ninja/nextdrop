@@ -65,12 +65,11 @@ export default async function PlatformPage(props: Props) {
           : coming.length ? <DigitalStrip rows={coming} slug={region} today={today} zone={zone}/>
           : <p className="detail-empty">No upcoming arrivals announced for {name} in {country} yet.</p>}
       </Section>
-      {!titles ? <p className="detail-empty">Titles could not be loaded from TMDB. Try again in a moment.</p> : <>
+      {!titles ? <p className="detail-empty">Titles could not be loaded. Try again in a moment.</p> : <>
         {titles.movies.length > 0 && <Section id="movies" title={`Popular movies on ${name} now`}><PosterRow items={titles.movies} slug={region} label={`Popular movies on ${name}`}/></Section>}
         {titles.series.length > 0 && <Section id="series" title={`Popular series on ${name} now`}><PosterRow items={titles.series} slug={region} label={`Popular series on ${name}`}/></Section>}
         {titles.recent.length > 0 && <Section id="new" title="Recently released"><PosterRow items={titles.recent} slug={region} label={`Recent on ${name}`}/></Section>}
         {!titles.recent.length && !titles.movies.length && !titles.series.length && <p className="detail-empty">No titles listed for this platform in {country}.</p>}
-        <p className="detail-muted">Popular is TMDB&apos;s current popularity ranking among titles on {name} in {country}. Release dates are first releases, not the date a title joined {name}.</p>
       </>}
     </div>
   </main>;

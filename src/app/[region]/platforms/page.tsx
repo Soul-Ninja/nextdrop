@@ -28,7 +28,7 @@ export default async function Platforms({params}: Props) {
       <h1 className="summary">Platforms</h1>
       <p className="mt-4 text-muted-foreground">Streaming services in {country}. Pick one to see its popular and recent titles.</p>
     </div>
-    {list === null ? <p className="detail-empty">Platforms could not be loaded from TMDB. Try again in a moment.</p>
+    {list === null ? <p className="detail-empty">Platforms could not be loaded. Try again in a moment.</p>
       : list.length ? <PlatformTiles items={list} slug={region}/> : <p className="detail-empty">No streaming services are listed for {country}.</p>}
   </main>;
 }

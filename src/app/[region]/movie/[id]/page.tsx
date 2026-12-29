@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { z } from "zod";
 import { ReleaseCountdown } from "@/components/public/countdown";
 import { FollowButton } from "@/components/public/follow";
@@ -47,7 +47,7 @@ export default async function MoviePage(props: Props) {
   if (!movie) return <main id="main" className="site-frame inner-page">
     <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <h1 className="mt-6 text-3xl">Movie details are unavailable</h1>
-    <p className="mt-2 text-muted-foreground">TMDB could not be reached. Try again in a moment.</p>
+    <p className="mt-2 text-muted-foreground">Details could not be loaded. Try again in a moment.</p>
   </main>;
 
   const zone = calendarZone(code);
@@ -83,7 +83,7 @@ export default async function MoviePage(props: Props) {
           <p className="title-kind">Movie{movie.status && movie.status !== "Released" ? " · " + movie.status : ""}</p>
           <h1 className="title-name">{movie.title}</h1>
           {movie.original_title && movie.original_title !== movie.title && <p className="title-original">{movie.original_title}</p>}
-          <p className="title-meta">{meta.join("  ·  ")}{movie.vote_count >= 20 && <span className="title-rating">★ {movie.vote_average.toFixed(1)} <small>TMDB · {movie.vote_count.toLocaleString("en-IN")} votes</small></span>}</p>
+          <p className="title-meta">{meta.join("  ·  ")}{movie.vote_count >= 20 && <span className="title-rating">★ {movie.vote_average.toFixed(1)} <small>{movie.vote_count.toLocaleString("en-IN")} votes</small></span>}</p>
           {headline && <div className="title-release">
             <ReleaseCountdown info={headline} today={today} zone={zone}/>
             <p className="title-date">{headline.kind === "streaming" ? `Streaming on ${headline.provider}` : kindLabel[headline.kind]} · {where} · <time dateTime={headline.date ?? undefined}>{formatRelease(headline)}</time>
@@ -95,7 +95,6 @@ export default async function MoviePage(props: Props) {
             {video && <a className="pill pill-red" href={"https://www.youtube.com/watch?v=" + video.key} target="_blank" rel="noopener noreferrer"
               aria-label={`Watch the ${movie.title} trailer on YouTube (opens in new tab)`}><Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
             <FollowButton item={{type: "movie", id: movie.id, title: movie.title, poster: movie.poster_path, region: code, release: headline}}/>
-            <a className="pill pill-line" href={`https://www.themoviedb.org/movie/${movie.id}`} target="_blank" rel="noopener noreferrer">TMDB <ArrowUpRight size={16} aria-hidden="true"/></a>
           </div>
         </div>
       </div>

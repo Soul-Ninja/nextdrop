@@ -39,7 +39,7 @@ export default async function Theatres({params, searchParams}: Props) {
           ...lists.movie.map(g => ({href: link({genre: g.id}), label: g.name, on: genre === g.id}))]}/>}
       </div>
     </ListHead>
-    {!rows ? <p className="detail-empty">Cinema dates could not be loaded from TMDB. Try again in a moment.</p>
+    {!rows ? <p className="detail-empty">Cinema dates could not be loaded. Try again in a moment.</p>
       : !rows.length ? <p className="detail-empty">No cinema dates listed for {country}{genre ? " in this genre" : ""}.</p>
       : when === "soon" ? <Schedule rows={rows} slug={region} today={today} zone={zone}/>
       : <RecentRow rows={rows} slug={region} country={country} grid/>}

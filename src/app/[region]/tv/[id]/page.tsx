@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { z } from "zod";
 import { ReleaseCountdown } from "@/components/public/countdown";
 import { FollowButton } from "@/components/public/follow";
@@ -45,7 +45,7 @@ export default async function SeriesPage(props: Props) {
   if (!show) return <main id="main" className="site-frame inner-page">
     <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <h1 className="mt-6 text-3xl">Series details are unavailable</h1>
-    <p className="mt-2 text-muted-foreground">TMDB could not be reached. Try again in a moment.</p>
+    <p className="mt-2 text-muted-foreground">Details could not be loaded. Try again in a moment.</p>
   </main>;
 
   const zone = calendarZone(code);
@@ -87,7 +87,7 @@ export default async function SeriesPage(props: Props) {
           <p className="title-kind">Series{show.status ? " · " + show.status : ""}{show.networks[0] ? " · " + show.networks.map(n => n.name).slice(0, 2).join(", ") : ""}</p>
           <h1 className="title-name">{show.name}</h1>
           {show.original_name && show.original_name !== show.name && <p className="title-original">{show.original_name}</p>}
-          <p className="title-meta">{meta.join("  ·  ")}{show.vote_count >= 20 && <span className="title-rating">★ {show.vote_average.toFixed(1)} <small>TMDB · {show.vote_count.toLocaleString("en-IN")} votes</small></span>}</p>
+          <p className="title-meta">{meta.join("  ·  ")}{show.vote_count >= 20 && <span className="title-rating">★ {show.vote_average.toFixed(1)} <small>{show.vote_count.toLocaleString("en-IN")} votes</small></span>}</p>
           {headline && <div className="title-release">
             <ReleaseCountdown info={headline} today={today} zone={zone}/>
             <p className="title-date">{headline.kind === "streaming" ? `Streaming on ${headline.provider}` : headline === next ? `Next episode · ${next.label}` : headline.label} · <time dateTime={headline.date ?? undefined}>{formatRelease(headline)}</time>
@@ -98,7 +98,6 @@ export default async function SeriesPage(props: Props) {
             {video && <a className="pill pill-red" href={"https://www.youtube.com/watch?v=" + video.key} target="_blank" rel="noopener noreferrer"
               aria-label={`Watch the ${show.name} trailer on YouTube (opens in new tab)`}><Play size={16} fill="currentColor" aria-hidden="true"/> Watch trailer</a>}
             <FollowButton item={{type: "tv", id: show.id, title: show.name, poster: show.poster_path, region: code, release: headline}}/>
-            <a className="pill pill-line" href={`https://www.themoviedb.org/tv/${show.id}`} target="_blank" rel="noopener noreferrer">TMDB <ArrowUpRight size={16} aria-hidden="true"/></a>
           </div>
         </div>
       </div>

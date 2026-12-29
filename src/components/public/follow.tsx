@@ -184,7 +184,7 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
         <Dropdown label="Sort" align="right" value={sort} onChange={next => { setSort(next as Sort); setPage(1); }}
           options={[{value: "date", label: "Release date"}, {value: "added", label: "Recently added"}, {value: "title", label: "Title"}]}/></div>
     </div>
-    <p className="follow-status" role="status">{failed ? "Could not refresh dates from TMDB. Showing the dates saved when you followed each title."
+    <p className="follow-status" role="status">{failed ? "Could not refresh dates. Showing the dates saved when you followed each title."
       : fresh ? `${sorted.length} ${sorted.length === 1 ? "title" : "titles"}${pages > 1 ? ` · page ${current} of ${pages}` : ""} · dates refreshed just now`
       : "Checking for date changes…"}</p>
     {!sorted.length ? <p className="detail-empty follow-empty">{shelf === "top" ? "No Top picks yet. Tap the heart on anything you love; Top picks shape your recommendations most."

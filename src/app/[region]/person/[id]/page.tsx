@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { z } from "zod";
 import { art, PosterRow, Section } from "@/components/public/title-parts";
 import type { Card } from "@/lib/sources/catalog";
@@ -44,7 +43,7 @@ export default async function PersonPage(props: Props) {
   if (!who) return <main id="main" className="site-frame inner-page">
     <Link prefetch={false} className="page-back underline" href={"/" + region}>Back to discover</Link>
     <h1 className="mt-6 text-3xl">Profile is unavailable</h1>
-    <p className="mt-2 text-muted-foreground">TMDB could not be reached. Try again in a moment.</p>
+    <p className="mt-2 text-muted-foreground">Details could not be loaded. Try again in a moment.</p>
   </main>;
 
   const today = todayIn(calendarZone(code));
@@ -84,9 +83,6 @@ export default async function PersonPage(props: Props) {
           ].filter(Boolean).join("  ·  ")}</p>
           {who.biography && <details className="person-bio"><summary><span className="title-overview">{who.biography.split("\n")[0]}</span></summary>
             {who.biography.split("\n").slice(1).filter(Boolean).map((para, i) => <p key={i} className="title-overview">{para}</p>)}</details>}
-          <div className="title-actions">
-            <a className="pill pill-line" href={`https://www.themoviedb.org/person/${who.id}`} target="_blank" rel="noopener noreferrer">TMDB profile <ArrowUpRight size={16} aria-hidden="true"/></a>
-          </div>
         </div>
       </div>
     </article>

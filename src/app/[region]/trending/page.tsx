@@ -35,7 +35,7 @@ export default async function Trending({params, searchParams}: Props) {
           {href: link({window: "week"}), label: "This week", on: window === "week"}]}/>
       </div>
     </ListHead>
-    {!found ? <p className="detail-empty">Trending titles could not be loaded from TMDB. Try again in a moment.</p>
+    {!found ? <p className="detail-empty">Trending titles could not be loaded. Try again in a moment.</p>
       : titles.length ? <>
         {lead.length > 0 && <TrendLead items={lead} slug={region}/>}
         <ResultGrid items={titles.slice(lead.length)} slug={region} ranked={(page - 1) * 20 + 1 + lead.length}/>
