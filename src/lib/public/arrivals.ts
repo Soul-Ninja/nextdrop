@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { arrivalRelease, upcomingArrivals, type Arrival } from "../sources/motn";
+import { arrivalRelease, motnServiceIn, upcomingArrivals, type Arrival } from "../sources/motn";
 import { cached } from "./cache";
 import { calendarZone } from "./calendar";
 
@@ -9,6 +9,8 @@ import { calendarZone } from "./calendar";
 // instance), read in at most six pages, and skipped for ten minutes on this instance after a failure.
 // shortcut: India only, with the services MOTN schedules there; add a country here once its quota cost is known.
 const CATALOGS: Record<string, string[]> = {IN: ["netflix", "prime", "apple", "mubi"]};
+// The Movie of the Night service behind a TMDB platform name, if this country's catalog list tracks it.
+export const motnService = (region: string, providerName: string) => motnServiceIn(CATALOGS[region] ?? [], providerName);
 const PAGES = 6;
 let pausedUntil = 0;
 

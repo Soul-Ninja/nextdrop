@@ -75,3 +75,12 @@ export function arrivalRelease(a: Arrival, region: string, checkedAt: string): R
   return {kind: "streaming", region, date: a.date, at: null, precision: "day", confidence: "listed", provider: a.serviceName,
     label: optionLabel[a.option], source: {name: MOTN_SOURCE, url: a.link ?? MOTN_ABOUT}, checkedAt};
 }
+
+// TMDB and Movie of the Night name the same service differently ("Amazon Prime Video" / "Prime Video"); compare a
+// plain key without case, spaces, "Amazon" or an ads tier, and match only services in the given catalog list.
+const MOTN_BY_KEY: Record<string, string> = {netflix: "netflix", primevideo: "prime", appletv: "apple", appletvplus: "apple", mubi: "mubi"};
+export const serviceKey = (name: string) => name.toLowerCase().replace(/amazon|with ads/g, "").replace(/[^a-z0-9]/g, "");
+export function motnServiceIn(catalogs: string[], providerName: string) {
+  const id = MOTN_BY_KEY[serviceKey(providerName)];
+  return id && catalogs.includes(id) ? id : null;
+}

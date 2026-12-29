@@ -240,3 +240,15 @@ test("a director listed past 200 crew entries is still found (TMDB lists crew in
   assert.ok(film);
   assert.deepEqual(keyCrew(film.credits.crew).map(c => c.name), ["Chris Director"]);
 });
+
+test("a TMDB platform name finds its Movie of the Night service only where that catalog is tracked", async () => {
+  const { motnServiceIn } = await import("../src/lib/sources/motn");
+  const india = ["netflix", "prime", "apple", "mubi"];
+  assert.equal(motnServiceIn(india, "Netflix"), "netflix");
+  assert.equal(motnServiceIn(india, "Amazon Prime Video"), "prime");
+  assert.equal(motnServiceIn(india, "Amazon Prime Video with Ads"), "prime");
+  assert.equal(motnServiceIn(india, "Apple TV"), "apple");
+  assert.equal(motnServiceIn(india, "MUBI"), "mubi");
+  assert.equal(motnServiceIn(india, "JioHotstar"), null);
+  assert.equal(motnServiceIn([], "Netflix"), null);
+});
