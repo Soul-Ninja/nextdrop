@@ -1047,3 +1047,14 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .skel-poster { aspect-ratio: 2 / 3; border-radius: 22px; }
 @keyframes skel-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* ---- Privacy: a readable column of short sections */
+.privacy { display: grid; gap: 2rem; max-width: 68ch; margin-top: 1.5rem; }
+.privacy h2 { font-weight: 800; font-size: 1.35rem; line-height: 1.15; text-wrap: balance; text-transform: uppercase; letter-spacing: -.005em; margin-bottom: .6rem; }
+.privacy p, .privacy li { color: var(--dim); line-height: 1.6; }
+.privacy p + p { margin-top: .7rem; }
+.privacy ul { display: grid; gap: .55rem; margin-bottom: .7rem; padding-left: 1.1rem; list-style: disc; }
+.privacy strong { color: var(--text); }
+.privacy a { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
+.privacy a:hover { color: var(--red-hi); }
+.privacy code { padding: .05rem .35rem; border-radius: 6px; background: var(--raised); color: var(--text); font-size: .9em; }
