@@ -3,7 +3,6 @@ import { genres, isPerson, pagedFeed, type FeedCard, type PersonHit } from "../s
 import { cached, tmdbToken } from "./cache";
 import { browseKinds, discoverParams, narrow, searchRequest, type Filters } from "./filters";
 import { normalize, rankSuggestions } from "./suggest";
-import { findParams, type Find } from "./find";
 
 // Trending, search and filtered browse for the full-list pages. Each page of results is cached per query.
 const day = 24 * 3600 * 1000;
@@ -66,9 +65,3 @@ export async function suggestions(typed: string) {
     complete: settled.every(result => result.status === "fulfilled")};
 }
 
-// One page of Find results, cached per query like the other browse lists.
-export async function findPage(f: Find, region: string, today: string): Promise<Results> {
-  const params = findParams(f, region, today);
-  const found = await cached(`find:${f.type}:${new URLSearchParams(params)}`, () => pagedFeed(tmdbToken(), "/discover/" + f.type, params));
-  return {...found, items: tag(found.items, f.type)};
-}

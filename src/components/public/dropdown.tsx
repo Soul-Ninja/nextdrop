@@ -9,12 +9,10 @@ export type Option = {value: string; label: string; danger?: boolean};
 type Props = {
   options: Option[]; label: string; triggerClass?: string; align?: "left" | "right";
   name?: string; defaultValue?: string; value?: string; onChange?: (value: string) => void;
-  /** Submit the enclosing form when the choice changes (filters that apply at once). */
-  submit?: boolean;
 };
 
 const hydrated = () => () => {};
-export function Dropdown({options, label, triggerClass = "control", align = "left", name, defaultValue, value, onChange, submit}: Props) {
+export function Dropdown({options, label, triggerClass = "control", align = "left", name, defaultValue, value, onChange}: Props) {
   const ready = useSyncExternalStore(hydrated, () => true, () => false);
   const [own, setOwn] = useState(defaultValue ?? options[0]?.value ?? "");
   const current = value ?? own;
@@ -49,8 +47,6 @@ export function Dropdown({options, label, triggerClass = "control", align = "lef
     if (value === undefined) setOwn(next);
     close();
     if (next !== current) onChange?.(next);
-    // After the render that writes the new value into the hidden input.
-    if (submit && next !== current) setTimeout(() => root.current?.closest("form")?.requestSubmit(), 0);
   };
 
   useEffect(() => {
