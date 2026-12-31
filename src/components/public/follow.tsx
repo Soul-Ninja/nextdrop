@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, ChevronLeft, ChevronRight, Heart } from "lucide-react";
+import { Bookmark, BookmarkCheck, BookmarkPlus, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { formatRelease, kindLabel, type ReleaseInfo } from "@/lib/public/release";
 import { ReleaseCountdown } from "./countdown";
 import { Dropdown, type Option } from "./dropdown";
@@ -79,6 +79,19 @@ export function FollowButton({item}: {item: Omit<Followed, "savedAt" | "status" 
     </span>}
     {error && <p role="status" className="detail-muted">This browser could not save your watchlist.</p>}
   </>;
+}
+
+// A small save button for poster cards: adds to "Plan to watch", or removes when already saved.
+export function SaveToggle({item}: {item: Omit<Followed, "savedAt" | "status" | "fav" | "movedAt">}) {
+  const rows = useFollowed();
+  const saved = rows.some(row => sameTitle(row, item) && row.region === item.region);
+  const [failed, setFailed] = useState(false);
+  return <button type="button" className="save-toggle" aria-pressed={saved} data-failed={failed || undefined}
+    aria-label={saved ? `Remove ${item.title} from your watchlist` : `Save ${item.title} to your watchlist`}
+    title={failed ? "This browser could not save your watchlist" : saved ? "Saved · tap to remove" : "Save to watchlist"}
+    onClick={() => setFailed(!writeFollowed(placeTitle(rows, item, saved ? "remove" : {status: "plan"})))}>
+    {saved ? <BookmarkCheck size={18} aria-hidden="true" fill="currentColor"/> : <BookmarkPlus size={18} aria-hidden="true"/>}
+  </button>;
 }
 
 type Fresh = {type: "movie" | "tv"; id: number; cinema: ReleaseInfo | null; digital: ReleaseInfo | null; next: ReleaseInfo | null; arriving: ReleaseInfo | null;

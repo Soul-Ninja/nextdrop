@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isPerson, type FeedCard, type PersonHit } from "@/lib/sources/catalog";
 import { art } from "./title-parts";
+import { SaveToggle } from "./follow";
 
 // Shared pieces of the full-list pages (Trending, Theatres, OTT, Search).
 
@@ -45,6 +46,7 @@ export function ResultGrid({items, slug, ranked = 0}: {items: (FeedCard | Person
         <span className="poster-meta"><span className="poster-name">{name}</span>
           <span className="poster-date">{[year, item.vote_count >= 20 && item.vote_average ? "★ " + item.vote_average.toFixed(1) : ""].filter(Boolean).join(" · ")}</span></span>
       </Link>
+      <SaveToggle item={{type: tv ? "tv" : "movie", id: item.id, title: name, poster: item.poster_path ?? null, region: slug.toUpperCase(), release: null}}/>
     </li>;
   })}</ol>;
 }
@@ -83,11 +85,12 @@ export function Pager({page, pages, href}: {page: number; pages: number; href: (
 }
 
 // Builds a link to the same page with some query values changed; empty values are dropped and the page resets.
-export function linker(base: string, current: Record<string, string | number | null>) {
-  return (changes: Record<string, string | number | null>) => {
+export function linker(base: string, current: Record<string, string | number | string[] | null>) {
+  return (changes: Record<string, string | number | string[] | null>) => {
     const query = new URLSearchParams();
-    for (const [key, value] of Object.entries({...current, page: null, ...changes}))
-      if (value !== null && value !== "" && !(key === "page" && value === 1)) query.set(key, String(value));
+    for (const [key, value] of Object.entries<string | number | string[] | null>({...current, page: null, ...changes}))
+      if (Array.isArray(value)) for (const each of value) query.append(key, each);
+      else if (value !== null && value !== "" && !(key === "page" && value === 1)) query.set(key, String(value));
     const text = query.toString();
     return text ? `${base}?${text}` : base;
   };

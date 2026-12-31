@@ -1003,3 +1003,71 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   background: rgb(30 32 39 / .8); color: var(--text); cursor: pointer; }
 .player-close:hover { border-color: rgb(242 240 237 / .55); }
 @media (prefers-reduced-motion: reduce) { .player { transition: opacity .2s ease; } @starting-style { .player[open] { scale: 1; } } }
+
+/* ---- Header search suggestions: the region panel's surface, posters at a glance, the typed part bold */
+.suggest { position: absolute; z-index: 60; top: calc(100% + .5rem); right: 0; width: max(100%, min(25rem, calc(100vw - 1.5rem))); padding: .45rem;
+  border-radius: 20px; background: var(--raised); box-shadow: 0 24px 48px -12px rgb(0 0 0 / .75), 0 8px 16px -8px rgb(0 0 0 / .6);
+  transform-origin: top right; animation: region-in .18s cubic-bezier(.23, 1, .32, 1); }
+.suggest ul { display: grid; gap: 2px; max-height: min(30rem, 70vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.suggest-item, .suggest-all { display: flex; align-items: center; gap: .75rem; padding: .4rem .55rem; border-radius: 12px; color: var(--dim); text-decoration: none; }
+.suggest-item[aria-selected=true], .suggest-all[aria-selected=true] { background: var(--stage); color: var(--text); }
+.suggest-art { position: relative; flex: none; display: grid; place-items: center; width: 2.4rem; aspect-ratio: 2 / 3; border-radius: 7px; overflow: hidden;
+  background: var(--stage); color: var(--mute); font-weight: 800; }
+.suggest-item[data-kind=person] .suggest-art { width: 2.4rem; aspect-ratio: 1; border-radius: 50%; }
+.suggest-art img { object-fit: cover; }
+.suggest-copy { display: grid; min-width: 0; gap: .1rem; }
+.suggest-name { color: var(--text); font-weight: 600; font-size: .92rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-name mark { background: none; color: inherit; font-weight: 800; }
+.suggest-detail { font-size: .76rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-all { min-height: 2.75rem; margin-top: .2rem; font-weight: 700; font-size: .86rem; }
+.suggest-all svg:last-child { margin-left: auto; color: var(--mute); }
+.suggest-all[aria-selected=true] svg:last-child { color: var(--red-hi); }
+@media (max-width: 700px) { .suggest { left: 0; right: 0; width: auto; } .suggest-item { padding-block: .5rem; } }
+@media (prefers-reduced-motion: reduce) { .suggest { animation: none; } }
+/* The pill draws the search box's focus ring; the field inside it needs none of its own. */
+.head-search input:focus, .head-search input:focus-visible { outline: none; box-shadow: none; }
+
+/* ---- Save on poster cards: a quiet round button over the artwork; crimson once saved */
+.listing-grid > li { position: relative; }
+.save-toggle { position: absolute; z-index: 2; top: .55rem; right: .55rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  border: 1px solid rgb(242 240 237 / .22); background: rgb(11 12 16 / .72); color: var(--text); cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color .2s var(--ease), border-color .2s var(--ease), scale .16s cubic-bezier(.23, 1, .32, 1); }
+.save-toggle:hover { border-color: rgb(242 240 237 / .55); }
+.save-toggle:active { scale: .92; }
+.save-toggle[aria-pressed=true] { background: var(--red-fill); border-color: var(--red-fill); }
+.save-toggle[data-failed] { border-color: var(--red-hi); }
+@media (max-width: 560px) { .save-toggle { width: 2.75rem; height: 2.75rem; top: .4rem; right: .4rem; } }
+
+/* ---- Find: quick picks, then chips for the big choices and dropdowns for the fine ones */
+.find-intro { max-width: 62ch; color: var(--dim); }
+.find-shelves { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; margin: 1.1rem 0 1.6rem; padding-bottom: .2rem; }
+.find-shelves::-webkit-scrollbar { display: none; }
+.find-form { display: grid; gap: 1.35rem; }
+.find-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.find-set legend { margin-bottom: .55rem; padding: 0; }
+.find-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.find-chip { position: relative; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.6rem; padding: 0 1.05rem; border-radius: 999px;
+  border: 1px solid transparent; background: var(--stage); color: var(--dim); font-weight: 700; font-size: .86rem; cursor: pointer; user-select: none;
+  transition: color .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease); }
+.find-chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.find-chip:hover { color: var(--text); background: var(--raised); }
+.find-chip:has(input:checked) { color: var(--red-hi); background: rgb(229 72 77 / .14); border-color: rgb(229 72 77 / .45); }
+.find-chip:has(input:focus-visible) { outline: 2px solid var(--red-hi); outline-offset: 2px; }
+.find-platform { padding-left: .5rem; }
+.find-platform img { flex: none; border-radius: 6px; }
+.find-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: .9rem; align-items: end; }
+.find-more label { display: grid; gap: .35rem; min-width: 0; }
+.find-more .control { width: 100%; min-height: 2.75rem; padding-block: .3rem; }
+.find-submit { min-height: 2.75rem; }
+.find-reset { align-self: center; justify-self: start; color: var(--dim); font-weight: 700; font-size: .86rem; text-underline-offset: .25em; }
+.find-reset:hover { color: var(--text); text-decoration: underline; }
+.find-page .list-count { margin-top: 2rem; }
+@media (max-width: 700px) {
+  .primary-nav a[data-phone=hide] { display: none; }
+  .find-chip { min-height: 2.75rem; }
+}
+@media (max-width: 700px) {
+  .find-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .find-submit, .find-reset { grid-column: 1 / -1; }
+  .find-reset { justify-self: center; }
+}

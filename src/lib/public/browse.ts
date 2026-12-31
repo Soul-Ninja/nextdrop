@@ -2,6 +2,8 @@ import "server-only";
 import { genres, isPerson, pagedFeed, type FeedCard, type PersonHit } from "../sources/catalog";
 import { cached, tmdbToken } from "./cache";
 import { browseKinds, discoverParams, narrow, searchRequest, type Filters } from "./filters";
+import { normalize, rankSuggestions } from "./suggest";
+import { findParams, type Find } from "./find";
 
 // Trending, search and filtered browse for the full-list pages. Each page of results is cached per query.
 const day = 24 * 3600 * 1000;
@@ -45,4 +47,28 @@ export async function browse(f: Filters, region: string, today: string): Promise
   const items = pages.flatMap(page => tag(page.items, page.kind))
     .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
   return {items, pages: Math.max(0, ...pages.map(page => page.pages)), total: pages.reduce((sum, page) => sum + page.total, 0)};
+}
+
+// Search-as-you-type: the first page of TMDB's movie, series and people searches, kept an hour per typed text,
+// ranked together for a short list. Multi-search alone lets exact short words ("Aven") crowd out the
+// prefix matches people mean ("Avengers"); the three lists hold both.
+// Each list is cached on its own, so a failed one is retried on the next keystroke instead of kept for an hour.
+export async function suggestions(typed: string) {
+  const params = {query: typed, include_adult: "false", page: "1"};
+  const one = (path: string) => cached(`suggest:${path}:${normalize(typed)}`, () => pagedFeed(tmdbToken(), path, params), 3600 * 1000);
+  const settled = await Promise.allSettled([
+    one("/search/movie").then(found => tag(found.items, "movie")),
+    one("/search/tv").then(found => tag(found.items, "tv")),
+    one("/search/person").then(found => found.items),
+  ]);
+  if (settled.every(result => result.status === "rejected")) throw new Error("TMDB unavailable");
+  return {items: rankSuggestions(settled.flatMap(result => result.status === "fulfilled" ? result.value : []), typed),
+    complete: settled.every(result => result.status === "fulfilled")};
+}
+
+// One page of Find results, cached per query like the other browse lists.
+export async function findPage(f: Find, region: string, today: string): Promise<Results> {
+  const params = findParams(f, region, today);
+  const found = await cached(`find:${f.type}:${new URLSearchParams(params)}`, () => pagedFeed(tmdbToken(), "/discover/" + f.type, params));
+  return {...found, items: tag(found.items, f.type)};
 }

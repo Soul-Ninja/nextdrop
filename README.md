@@ -23,6 +23,8 @@ When will that film reach cinemas near you, and when can you stream it at home? 
 - **Cinema, digital and streaming kept apart.** A digital release on TMDB is not treated as "streaming on a subscription". Platforms are named only when a source names them.
 - **Every date labelled.** Each date shows its country and whether it is confirmed, listed but not verified, or estimated.
 - **What's coming this week, to theatres and to OTT,** with upcoming platform arrivals grouped by day and month.
+- **Find something to watch.** Pick a mood, a language, an era, a length and the platforms you have; save anything with one tap. Quick picks such as *Malayalam thrillers* or *Top rated under 100 min* are one click away.
+- **Search that suggests as you type,** ranked by what you typed first, then by what people watch.
 - **A personal library.** Save titles to *Plan to watch*, *Watching* or *Watched*, heart your *Top picks*, and get recommendations that explain themselves.
 - **Built for phones,** with a bottom tab bar, large tap targets and link previews that work in WhatsApp and other chat apps.
 
