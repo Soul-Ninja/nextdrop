@@ -1,4 +1,4 @@
-import { get } from "node:https";
+import { Agent, get } from "node:https";
 import { lookup } from "node:dns";
 import ipaddr from "ipaddr.js";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -11,6 +11,10 @@ export type Reply = { status: number; body: string; etag?: string; modified?: st
 
 // The only hosts this server reads: TMDB and Movie of the Night's Streaming Availability API.
 const ORIGINS = new Set(["https://api.themoviedb.org", "https://api.movieofthenight.com"]);
+
+// Connections to the two hosts are kept open and reused, so a page's TMDB calls skip a fresh TLS handshake each.
+// Every new socket still passes the address check below before it connects; reused ones passed it when opened.
+const pool = new Agent({ keepAlive: true, maxSockets: 32 });
 
 export function request(url: URL, headers: Record<string, string>): Promise<Reply> {
   if (!ORIGINS.has(url.origin) || url.username || url.password)
@@ -25,7 +29,7 @@ export function request(url: URL, headers: Record<string, string>): Promise<Repl
       ? resolve({ status, body: Buffer.concat(chunks).toString() }) : reject(error);
     // Validate the address actually used for this socket. HTTPS never follows redirects here.
     const req = get(url, {
-      headers, agent: false, family: 4, signal: AbortSignal.timeout(10000),
+      headers, agent: pool, family: 4, signal: AbortSignal.timeout(10000),
       lookup(host, _, done) {
         lookup(host, 4, (error, address, family) => {
           if (error) return done(error, address, family);

@@ -1038,3 +1038,12 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .save-toggle[data-failed] { border-color: var(--red-hi); }
 @media (max-width: 560px) { .save-toggle { width: 2.75rem; height: 2.75rem; top: .4rem; right: .4rem; } }
 
+
+/* ---- Loading skeleton: the page's shape in the stage colour, with a slow sheen */
+.skel { border-radius: 14px; background: linear-gradient(100deg, var(--stage) 40%, var(--raised) 50%, var(--stage) 60%) 0 0 / 300% 100%;
+  animation: skel-sheen 1.6s ease-in-out infinite; }
+.skel-title { width: min(28rem, 80%); height: clamp(2.6rem, 6vw, 4.6rem); margin-top: .5rem; }
+.skel-line { width: min(34rem, 92%); height: 1.1rem; margin-top: 1rem; border-radius: 999px; }
+.skel-poster { aspect-ratio: 2 / 3; border-radius: 22px; }
+@keyframes skel-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
