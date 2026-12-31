@@ -106,3 +106,18 @@ test("homepages and platforms pages outside India go to the per-visit route; Ind
   assert.equal(target("/us/trending"), null);
   assert.equal(target("/us/platforms/8"), null);
 });
+
+test("shared pages carry CDN caching on full loads only, never on in-app requests", async () => {
+  const {default: config} = await import("../next.config");
+  const rules = await config.headers!();
+  const rule = (path: string) => rules.find(r => new RegExp("^" + r.source
+    .replace(/:\w+\(([^)]+)\)/g, "($1)").replace(/\\\\/g, "\\") + "$").test(path));
+  for (const path of ["/in/movie/550", "/in/tv/1399", "/in/trending", "/in/ott", "/in/theatres", "/in/platforms/8"]) {
+    const found = rule(path);
+    assert.ok(found, path + " is cached");
+    assert.deepEqual(found.missing, [{type: "header", key: "rsc"}], path + " skips in-app requests");
+  }
+  assert.equal(rule("/in/search"), undefined, "search stays uncached");
+  assert.equal(rule("/in/watchlist"), undefined);
+  assert.match(rule("/in/trending")!.headers[0].value, /max-age=900/);
+});
