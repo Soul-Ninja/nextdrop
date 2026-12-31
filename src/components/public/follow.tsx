@@ -152,7 +152,7 @@ export function FollowedList({region, zone, today}: {region: string; zone: strin
     if (changed) writeFollowed(next);
   }, [fresh, all, region]);
 
-  if (!rows.length) return <p className="detail-empty follow-empty">Your library is empty. Use “Add to watchlist” on any movie or series page, then file it as Plan to watch, Watching or Watched, and heart your Top picks.</p>;
+  if (!rows.length) return <p className="detail-empty follow-empty">Your library is empty. Tap the bookmark on any poster in Search or Trending, or use “Add to watchlist” on a movie or series page. Then file each title as Plan to watch, Watching or Watched, and heart your Top picks.</p>;
 
   const isCinema = (row: Followed) => row.type === "movie" && !!(latest(row)?.cinema ?? (["theatrical", "limited"].includes(row.release?.kind ?? "") && row.release));
   const isOtt = (row: Followed) => row.type === "movie" && !!(latest(row)?.digital || latest(row)?.arriving || latest(row)?.streaming.length ||
