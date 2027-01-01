@@ -94,7 +94,7 @@ export default async function Radar({params}:Props) {
     </section>}
     {latest.length > 0 && <section className="home-section" aria-labelledby="updates">
       <Head id="updates" title="Latest updates"/>
-      <UpdateList rows={latest} posters={art} slug={slug}/>
+      <UpdateList rows={latest} posters={art} slug={slug} zone={zone}/>
     </section>}
     {streamers.length > 0 && <section className="home-section" aria-labelledby="platforms">
       <Head id="platforms" title="Explore by platform" link={{href: `/${slug}/platforms`, label: "All platforms"}}/>

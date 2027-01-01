@@ -48,13 +48,15 @@ export function WeekStrip({rows, posters, slug, from, today}: {rows: Release[]; 
   </>;
 }
 
-export function UpdateList({rows, posters, slug}: {rows: Update[]; posters: Map<number, string>; slug: string}) {
+export function UpdateList({rows, posters, slug, zone}: {rows: Update[]; posters: Map<number, string>; slug: string; zone: string}) {
+  // The day the change was published, in the country's own time zone, written like every other date.
+  const when = new Intl.DateTimeFormat("en-GB", {timeZone: zone, day: "numeric", month: "short", year: "numeric"});
   return <ul className="upd-list">{rows.map(row => <li key={row.update_id}>
     <Link prefetch={false} href={hrefOf(slug, row)} className="upd-card">
       <span className="upd-poster"><Poster row={row} posters={posters} size="3.2rem"/></span>
       <span className="upd-copy"><span className="upd-name">{row.title}</span>
         <span className="upd-meta">{kind(row)} · {statusLabel[row.status]} · {releaseDate(row)}</span>
-        <span className="upd-when">Updated {new Date(row.updated_at).toISOString().slice(0, 10)}</span></span>
+        <span className="upd-when">Updated {when.format(new Date(row.updated_at))}</span></span>
     </Link>
   </li>)}</ul>;
 }
