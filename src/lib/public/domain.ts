@@ -44,7 +44,7 @@ export function releaseDate(row: Release) {
   });
   if (!result.success) return "Date unknown";
   const value = result.data;
-  const format = (day: string, month = false) => new Intl.DateTimeFormat("en", {
+  const format = (day: string, month = false) => new Intl.DateTimeFormat("en-GB", {
     timeZone:"UTC", year:"numeric", month:"short", ...(month ? {} : {day:"numeric"}),
   }).format(new Date(day));
   switch (value.precision) {
@@ -54,6 +54,16 @@ export function releaseDate(row: Release) {
     case "day": return format(value.date_start);
     default: return "Date unknown";
   }
+}
+
+// A reviewed day that rests only on TMDB is out of date once TMDB's current list for that film, country and
+// release type no longer has it (TMDB moved the date after the last ingest). Other evidence, or no fresh read, keeps it.
+const tmdbKinds: Record<string, string[]> = {theatrical: ["theatrical", "limited"], digital_unspecified: ["digital"], physical: ["physical"]};
+export function movedOnTmdb(row: Release, current: {kind: string; region: string | null; date: string | null}[] | undefined) {
+  const kinds = tmdbKinds[row.release_type];
+  if (!current || !kinds || row.precision !== "day" || !row.date_start || !row.evidence_links.length
+    || !row.evidence_links.every(link => link.startsWith("https://www.themoviedb.org/"))) return false;
+  return !current.some(info => info.region === row.region && kinds.includes(info.kind) && info.date === row.date_start);
 }
 
 export function countdownTarget(row: Release) {

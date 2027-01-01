@@ -11,7 +11,7 @@ import { todayIn } from "@/lib/public/release";
 import { regionCode } from "@/lib/public/region";
 import { upcoming } from "@/lib/public/upcoming";
 import { releases, updates, regionalSeo } from "@/lib/public/read";
-import { countryNames } from "@/lib/public/domain";
+import { countryNames, movedOnTmdb, type Release } from "@/lib/public/domain";
 import { publicMetadata, radarPath, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>};
@@ -49,8 +49,13 @@ export default async function Radar({params}:Props) {
   ]);
   // Named-platform arrivals lead when Movie of the Night has them; otherwise TMDB's unnamed digital dates.
   const stream = arriving.length ? arriving : dated;
-  const art = await posters([...(board?.items ?? []), ...(news?.items ?? [])].flatMap(row => row.tmdb_id ? [Number(row.tmdb_id)] : []));
-  const windowLabel = [range.from,range.to].map(date=>new Intl.DateTimeFormat("en",{
+  const tmdb = await posters([...(board?.items ?? []), ...(news?.items ?? [])].flatMap(row => row.tmdb_id ? [Number(row.tmdb_id)] : []));
+  const art = tmdb.art;
+  // Drop reviewed rows whose only source, TMDB, has since moved the date, so they never contradict the title page.
+  const current = <T extends Release>(rows: T[] = []) => rows.filter(row => !movedOnTmdb(row, row.tmdb_id ? tmdb.dates.get(Number(row.tmdb_id)) : undefined));
+  const thisWeek = current(board?.items);
+  const latest = current(news?.items);
+  const windowLabel = [range.from,range.to].map(date=>new Intl.DateTimeFormat("en-GB",{
     timeZone:"UTC",day:"numeric",month:"short",year:"numeric",
   }).format(new Date(date))).join(" – ");
 
@@ -61,9 +66,9 @@ export default async function Radar({params}:Props) {
       <Head id="trending" title="Trending now" link={{href: `/${slug}/trending`, label: "View all"}}/>
       <TrendingRow items={hot} slug={slug}/>
     </section>}
-    {Boolean(board?.items.length) && <section className="home-section" aria-labelledby="weekly">
+    {thisWeek.length > 0 && <section className="home-section" aria-labelledby="weekly">
       <Head id="weekly" title="This week"/>
-      <WeekStrip rows={board!.items} posters={art} slug={slug} from={range.from} today={today}/>
+      <WeekStrip rows={thisWeek} posters={art} slug={slug} from={range.from} today={today}/>
     </section>}
     {cinema.length > 0 && <section className="home-section" aria-labelledby="theatres">
       <Head id="theatres" title="Coming to theatres" link={{href: `/${slug}/theatres`, label: "View all"}}/>
@@ -87,9 +92,9 @@ export default async function Radar({params}:Props) {
       <Head id="recent" title="Recently released"/>
       <RecentRow rows={fresh} slug={slug} country={country}/>
     </section>}
-    {Boolean(news?.items.length) && <section className="home-section" aria-labelledby="updates">
+    {latest.length > 0 && <section className="home-section" aria-labelledby="updates">
       <Head id="updates" title="Latest updates"/>
-      <UpdateList rows={news!.items} posters={art} slug={slug}/>
+      <UpdateList rows={latest} posters={art} slug={slug}/>
     </section>}
     {streamers.length > 0 && <section className="home-section" aria-labelledby="platforms">
       <Head id="platforms" title="Explore by platform" link={{href: `/${slug}/platforms`, label: "All platforms"}}/>

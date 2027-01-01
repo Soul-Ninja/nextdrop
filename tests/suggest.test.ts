@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { matchStrength, normalize, rankSuggestions } from "../src/lib/public/suggest";
+import { genresFor, matchStrength, normalize, rankSuggestions } from "../src/lib/public/suggest";
 
 test("typed text compares without accents, case or punctuation", () => {
   assert.equal(normalize("Amélie"), "amelie");
@@ -35,4 +35,12 @@ test("people are capped, duplicates dropped and titles without art sink", () => 
   assert.equal(ranked.filter(r => r.id === 9).length, 1);
   assert.equal(ranked.at(-1)!.id, 10);
   assert.equal(ranked.find(r => r.kind === "person")!.detail, "Acting · Film");
+});
+
+test("the genre list follows the chosen type", () => {
+  const movie = [{id: 28, name: "Action"}, {id: 18, name: "Drama"}];
+  const tv = [{id: 18, name: "Drama"}, {id: 10766, name: "Soap"}];
+  assert.deepEqual(genresFor("movie", movie, tv).map(g => g.name), ["Action", "Drama"]);
+  assert.deepEqual(genresFor("tv", movie, tv).map(g => g.name), ["Drama", "Soap"]);
+  assert.deepEqual(genresFor("all", movie, tv).map(g => g.name), ["Action", "Drama", "Soap"]);
 });

@@ -57,3 +57,10 @@ export function rankSuggestions(hits: Hit[], typed: string): Suggestion[] {
   }
   return out;
 }
+
+// Genres offered for a Type: series genres for Series, film genres for Movies and People, both for Everything.
+type Genre = {id: number; name: string};
+export function genresFor(type: "all" | "movie" | "tv" | "person", movie: Genre[], tv: Genre[]) {
+  if (type === "tv") return tv;
+  return type === "all" ? [...movie, ...tv.filter(g => !movie.some(m => m.id === g.id))] : movie;
+}

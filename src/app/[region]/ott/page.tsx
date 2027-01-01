@@ -9,6 +9,7 @@ import { regionCode } from "@/lib/public/region";
 import { todayIn } from "@/lib/public/release";
 import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
+const SHOWN = 40; // scheduled arrivals drawn per view, each needing a TMDB read
 type Props = {params: Promise<{region: string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
@@ -40,10 +41,11 @@ export default async function Ott({params, searchParams}: Props) {
   const provider = when === "new" ? streamers.find(p => String(p.id) === one(query.provider)) ?? null : null;
   const genre = provider || when === "platforms" ? null : lists?.movie.find(g => String(g.id) === one(query.genre))?.id ?? null;
   const link = linker(`/${region}/ott`, {when, genre, provider: provider?.id ?? null, service, type});
+  const listed = arriving.filter(a => (!service || a.service === service) && (!type || a.type === type)).length;
   const [rows, onPlatform, cards] = await Promise.all([
     when === "platforms" || provider ? null : digitalList(code, today, when === "new" ? "new" : "soon", genre).catch(() => null),
     provider ? onService(code, provider.id, today).catch(() => null) : null,
-    when === "platforms" ? arrivalCards(code, today, 40, service ?? undefined, type ?? undefined).catch(() => null) : null,
+    when === "platforms" ? arrivalCards(code, today, SHOWN, service ?? undefined, type ?? undefined).catch(() => null) : null,
   ]);
   const tabs = [...(arriving.length ? [{href: link({when: "platforms", genre: null, provider: null}), label: "Arriving on platforms", on: when === "platforms"}] : []),
     {href: link({when: "dates", provider: null, service: null, type: null}), label: "Digital release dates", on: when === "dates"},
@@ -65,7 +67,9 @@ export default async function Ott({params, searchParams}: Props) {
       </div>
     </ListHead>
     {when === "platforms" ? (!cards ? <p className="detail-empty">Scheduled arrivals could not be loaded. Try again in a moment.</p>
-        : cards.length ? <DatedGroups rows={cards} slug={region} today={today} zone={zone}/>
+        : cards.length ? <>
+          {listed > SHOWN && <p className="list-count" role="status">Showing the next {cards.length} of {listed} scheduled arrivals.{!service && (scheduled.length > 1 || kinds.size > 1) ? " Pick a service or type to narrow the list." : ""}</p>}
+          <DatedGroups rows={cards} slug={region} today={today} zone={zone}/></>
         : <p className="detail-empty">No scheduled arrivals listed for this {type ? "service and type" : "service"} in {country}.</p>)
       : provider ? (!onPlatform ? <p className="detail-empty">Titles could not be loaded. Try again in a moment.</p>
         : onPlatform.recent.length ? <ResultGrid items={onPlatform.recent} slug={region}/>

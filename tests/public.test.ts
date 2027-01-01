@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countdownTarget, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
+import { countdownTarget, movedOnTmdb, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
 import { popularUpcoming, upcomingFilm, upcomingRelease } from "../src/lib/sources/upcoming";
 import { regionCode } from "../src/lib/public/region";
 import { week } from "../src/lib/public/calendar";
@@ -143,4 +143,16 @@ test("route segments that are not country codes become 404s instead of crashing"
   assert.equal(regionCode("US"),"US");
   for (const segment of ["apple-touch-icon.png","zz","icon","x",""])
     assert.throws(()=>regionCode(segment),(error:{digest?:string})=>String(error.digest).includes("404"),segment);
+});
+
+test("a TMDB-only reviewed day is hidden once TMDB moves it, and only then", () => {
+  const row = {region: "IN", release_type: "theatrical", precision: "day", date_start: "2027-01-01",
+    evidence_links: ["https://www.themoviedb.org/movie/1300926/releases"]} as Release;
+  const moved = [{kind: "theatrical", region: "IN", date: "2027-01-08"}, {kind: "theatrical", region: "US", date: "2027-01-01"}];
+  assert.equal(movedOnTmdb(row, moved), true);
+  assert.equal(movedOnTmdb(row, [{kind: "limited", region: "IN", date: "2027-01-01"}]), false);
+  assert.equal(movedOnTmdb(row, undefined), false, "no fresh read keeps the last reviewed state");
+  assert.equal(movedOnTmdb({...row, evidence_links: [...row.evidence_links, "https://example.com/press"]}, moved), false, "other evidence keeps it");
+  assert.equal(movedOnTmdb({...row, release_type: "subscription"}, moved), false);
+  assert.equal(releaseDate({...row, status: "reported", date_end: null, exact_at: null} as Release), "1 Jan 2027");
 });

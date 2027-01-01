@@ -1,5 +1,6 @@
 import { ChevronDown, Search as SearchIcon, SlidersHorizontal } from "lucide-react";
 import { Dropdown } from "@/components/public/dropdown";
+import { TypeGenre } from "@/components/public/type-genre";
 import { ListHead, Pager, ResultGrid, linker } from "@/components/public/browse-parts";
 import { browse, genreOptions, search } from "@/lib/public/browse";
 import { calendarZone } from "@/lib/public/calendar";
@@ -27,8 +28,6 @@ export default async function SearchPage({params, searchParams}: Props) {
   const [lists, streamers] = await Promise.all([genreOptions().catch(() => null), services(code).catch(() => [])]);
   const provider = streamers.find(p => p.id === f.provider) ? f.provider : null;
   const filters = {...f, provider};
-  const genres = filters.type === "tv" ? lists?.tv ?? [] : [...(lists?.movie ?? []),
-    ...(filters.type === "all" ? (lists?.tv ?? []).filter(g => !lists?.movie.some(m => m.id === g.id)) : [])];
   const mode = filters.q ? "search" : browsing(filters) ? "browse" : "idle";
   const found = mode === "search" ? await search(filters, today).catch(() => null)
     : mode === "browse" ? await browse(filters, code, today).catch(() => null) : undefined;
@@ -50,12 +49,7 @@ export default async function SearchPage({params, searchParams}: Props) {
           <SlidersHorizontal aria-hidden="true" size={16}/>Filters{active > 0 && <b>{active}</b>}<ChevronDown aria-hidden="true" size={16} className="search-more-chev"/>
         </label>
         <div className="search-filters">
-          <label><span className="filter-label">Type</span>
-            <Dropdown name="type" label="Type" defaultValue={filters.type} options={[{value: "all", label: "Everything"}, {value: "movie", label: "Movies"},
-              {value: "tv", label: "Series"}, {value: "person", label: "People"}]}/></label>
-          <label><span className="filter-label">Genre</span>
-            <Dropdown name="genre" label="Genre" defaultValue={String(filters.genre ?? "")}
-              options={[{value: "", label: "Any genre"}, ...genres.map(g => ({value: String(g.id), label: g.name}))]}/></label>
+          <TypeGenre type={filters.type} genre={filters.genre} movie={lists?.movie ?? []} tv={lists?.tv ?? []}/>
           <label><span className="filter-label">Year</span>
             <Dropdown name="year" label="Year" defaultValue={String(filters.year ?? "")}
               options={[{value: "", label: "Any year"}, ...years.map(y => ({value: String(y), label: String(y)}))]}/></label>
@@ -80,7 +74,7 @@ export default async function SearchPage({params, searchParams}: Props) {
         <p className="list-count" role="status">{found.items.length
           ? mode === "search" ? `${found.total.toLocaleString("en-IN")} matches for “${filters.q}”${found.items.length < 20 && found.pages > 1 ? " · this page narrowed by your filters" : ""}`
             : `${found.total.toLocaleString("en-IN")} titles match`
-          : mode === "search" ? `No results for “${filters.q}” on this page${filters.genre || filters.year || filters.status !== "any" ? " with these filters" : ""}.` : "No titles match these filters."}</p>
+          : mode === "search" ? `No results for “${filters.q}”${filters.genre || filters.year || filters.status !== "any" ? (found.pages > 1 ? " on this page with these filters" : " with these filters") : ""}.` : "No titles match these filters."}</p>
         {found.items.length > 0 && <ResultGrid items={found.items} slug={region}/>}
         <Pager page={filters.page} pages={found.pages} href={p => link({page: p})}/>
       </>}
