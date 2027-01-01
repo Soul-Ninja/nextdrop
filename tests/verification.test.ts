@@ -40,6 +40,21 @@ test("stale availability cannot override dated evidence", () => {
   assert.equal(resolve([observation,official],observation.fetched_at).status,"streaming_now");
 });
 
+test("a newer reading of the same source page replaces its older date; other origins still conflict", () => {
+  const report = { id: "old", origin_key: "tmdb:movie:7:IN", source_id: "tmdb", evidence_id: "e1",
+    assertion_kind: "report", supersedes: null, authority: "report", precision: "day",
+    date_start: "2027-01-01", date_end: null, exact_at: null, fresh_until: null, fetched_at: new Date("2026-12-22") };
+  const moved = { ...report, id: "new", evidence_id: "e2", date_start: "2027-01-08", fetched_at: new Date("2027-01-02") };
+  const result = resolve([moved, report], new Date("2027-01-02"));
+  assert.equal(result.status, "reported");
+  assert.equal(result.selected?.date_start, "2027-01-08");
+  assert.ok(result.replaced.has("old"));
+  const press = { ...report, id: "press", origin_key: "wire:7", source_id: "wire", evidence_id: "e3" };
+  assert.equal(resolve([moved, report, press], new Date("2027-01-02")).status, "conflicting", "a separate origin is never outvoted by recency");
+  const sameReading = { ...moved, id: "limited", date_start: "2026-12-25" };
+  assert.equal(resolve([moved, sameReading], new Date("2027-01-02")).status, "conflicting", "one reading's own dates still conflict");
+});
+
 const url = process.env.NEXTDROP_TEST_DATABASE_URL;
 test("review, concurrent publication, syndication, correction and conflict history", { skip: !url }, async () => {
   const db = postgres(url!, { max: 4 });

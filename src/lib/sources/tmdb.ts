@@ -51,7 +51,9 @@ export function tmdb(sourceId: string, kind: string, ids: number[], token: strin
     return {
       nextCursor: nextCursor(),
       items: [{
-        source_id: sourceId, external_id: String(id), canonical_url: url.href,
+        // The public TMDB page people can open, as discovery stores it; the API address needs a token.
+        source_id: sourceId, external_id: String(id),
+        canonical_url: `https://www.themoviedb.org/movie/${id}/${providers ? "watch" : "releases"}`,
         origin_key: (providers ? "justwatch:" : "tmdb:") + "movie:" + id + ":IN",
         content_hash: createHash("sha256").update(excerpt).digest("hex"),
         permitted_excerpt: excerpt, published_at: null, updated_at: null,

@@ -62,7 +62,7 @@ const tmdbKinds: Record<string, string[]> = {theatrical: ["theatrical", "limited
 export function movedOnTmdb(row: Release, current: {kind: string; region: string | null; date: string | null}[] | undefined) {
   const kinds = tmdbKinds[row.release_type];
   if (!current || !kinds || row.precision !== "day" || !row.date_start || !row.evidence_links.length
-    || !row.evidence_links.every(link => link.startsWith("https://www.themoviedb.org/"))) return false;
+    || !row.evidence_links.every(link => /^https:\/\/(www|api)\.themoviedb\.org\//.test(link))) return false;
   return !current.some(info => info.region === row.region && kinds.includes(info.kind) && info.date === row.date_start);
 }
 

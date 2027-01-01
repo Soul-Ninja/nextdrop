@@ -19,6 +19,18 @@ export function resolve(rows: Claim[], now: Date) {
       original.origin_key === claim.origin_key && timingKey(original) === timingKey(claim)))
       replaced.add(claim.id);
   }
+  // A newer reading of the same source page replaces that page's older reading (TMDB moved its own date);
+  // different origins still weigh against each other. Claims from one reading never replace each other.
+  const latest = new Map<string, Claim>();
+  for (const c of rows) {
+    const key = c.source_id + "\u0000" + c.origin_key, prior = latest.get(key);
+    if (c.authority === "report" && (!prior || c.fetched_at > prior.fetched_at)) latest.set(key, c);
+  }
+  for (const c of rows) {
+    const newest = latest.get(c.source_id + "\u0000" + c.origin_key);
+    if (c.authority === "report" && !c.supersedes && newest && newest.evidence_id !== c.evidence_id
+      && newest.fetched_at > c.fetched_at) replaced.add(c.id);
+  }
   const active = rows.filter(c => !replaced.has(c.id));
   const live = active.filter(c => c.authority === "availability" && c.fresh_until &&
     c.fetched_at <= now && c.fresh_until > now);

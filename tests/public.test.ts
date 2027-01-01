@@ -154,5 +154,6 @@ test("a TMDB-only reviewed day is hidden once TMDB moves it, and only then", () 
   assert.equal(movedOnTmdb(row, undefined), false, "no fresh read keeps the last reviewed state");
   assert.equal(movedOnTmdb({...row, evidence_links: [...row.evidence_links, "https://example.com/press"]}, moved), false, "other evidence keeps it");
   assert.equal(movedOnTmdb({...row, release_type: "subscription"}, moved), false);
+  assert.equal(movedOnTmdb({...row, evidence_links: ["https://api.themoviedb.org/3/movie/1300926/release_dates"]}, moved), true);
   assert.equal(releaseDate({...row, status: "reported", date_end: null, exact_at: null} as Release), "1 Jan 2027");
 });

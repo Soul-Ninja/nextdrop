@@ -156,7 +156,7 @@ The project follows a few non-negotiable rules ([`AGENTS.md`](AGENTS.md)):
 
 - **Never invent a date, platform, source or availability claim.** Unknown is a valid answer.
 - **Keep theatrical, paid digital and subscription streaming separate.**
-- **Resolve conflicting sources by authority for that claim,** not by majority or recency.
+- **Resolve conflicting sources by authority for that claim,** not by majority or recency. The one exception is a single source correcting itself: a newer reading of the same source page (for example TMDB's India dates for one film) replaces that page's older reading. Readings from different sources still conflict.
 - **Zero login.** The watchlist stays on the visitor's device.
 
 ## License
