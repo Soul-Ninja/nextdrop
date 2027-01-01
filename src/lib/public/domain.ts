@@ -80,3 +80,9 @@ export function usableLink(value: string) {
     return ["http:","https:"].includes(url.protocol) && !url.username && !url.password;
   } catch { return false; }
 }
+
+// Evidence read through TMDB's API (token-only address) is shown as the public TMDB page for the same film.
+// Stored evidence is append-only, so the address is mapped for display rather than rewritten.
+export const publicLink = (value: string) =>
+  value.replace(/^https:\/\/api\.themoviedb\.org\/3\/movie\/(\d+)\/release_dates$/, "https://www.themoviedb.org/movie/$1/releases")
+    .replace(/^https:\/\/api\.themoviedb\.org\/3\/movie\/(\d+)\/watch\/providers$/, "https://www.themoviedb.org/movie/$1/watch");

@@ -1,6 +1,6 @@
 import "server-only";
 import postgres from "postgres";
-import { usableLink, type Release, type Title, type Update } from "./domain";
+import { publicLink, usableLink, type Release, type Title, type Update } from "./domain";
 import { calendarZone } from "./calendar";
 
 let connection: ReturnType<typeof postgres> | undefined;
@@ -18,7 +18,7 @@ function clean<T extends Release>(row: T): T {
   return {...row,
     exact_at: row.exact_at ? new Date(row.exact_at).toISOString() : null,
     last_verified_at: row.last_verified_at ? new Date(row.last_verified_at).toISOString() : null,
-    evidence_links: row.evidence_links.filter(usableLink),
+    evidence_links: [...new Set(row.evidence_links.filter(usableLink).map(publicLink))],
   };
 }
 

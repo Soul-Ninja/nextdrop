@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countdownTarget, movedOnTmdb, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
+import { countdownTarget, movedOnTmdb, publicLink, querySchema, releaseDate, releaseFilters, stages, type Release } from "../src/lib/public/domain";
 import { popularUpcoming, upcomingFilm, upcomingRelease } from "../src/lib/sources/upcoming";
 import { regionCode } from "../src/lib/public/region";
 import { week } from "../src/lib/public/calendar";
@@ -156,4 +156,11 @@ test("a TMDB-only reviewed day is hidden once TMDB moves it, and only then", () 
   assert.equal(movedOnTmdb({...row, release_type: "subscription"}, moved), false);
   assert.equal(movedOnTmdb({...row, evidence_links: ["https://api.themoviedb.org/3/movie/1300926/release_dates"]}, moved), true);
   assert.equal(releaseDate({...row, status: "reported", date_end: null, exact_at: null} as Release), "1 Jan 2027");
+});
+
+test("TMDB API evidence addresses are shown as the public TMDB page", () => {
+  assert.equal(publicLink("https://api.themoviedb.org/3/movie/1300926/release_dates"), "https://www.themoviedb.org/movie/1300926/releases");
+  assert.equal(publicLink("https://api.themoviedb.org/3/movie/7/watch/providers"), "https://www.themoviedb.org/movie/7/watch");
+  assert.equal(publicLink("https://www.themoviedb.org/movie/7/releases"), "https://www.themoviedb.org/movie/7/releases");
+  assert.equal(publicLink("https://api.themoviedb.org/3/movie/7/release_dates?x=1"), "https://api.themoviedb.org/3/movie/7/release_dates?x=1");
 });
