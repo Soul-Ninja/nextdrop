@@ -99,7 +99,7 @@ export function DatedGroups({rows, slug, today, zone}: {rows: Dated[]; slug: str
     groups.set(key, [...groups.get(key) ?? [], row]);
   }
   return <div className="date-groups">{[...groups].map(([label, list], i) => <section key={label} className="date-group" aria-labelledby={`dg-${i}`}>
-    <h2 id={`dg-${i}`} className="date-group-title">{label}<span>{list.length}<span className="sr-only"> titles</span></span></h2>
+    <h2 id={`dg-${i}`} className="date-group-title">{label}<span>{list.length}<span className="sr-only"> {list.length === 1 ? "title" : "titles"}</span></span></h2>
     <DigitalStrip rows={list} slug={slug} today={today} zone={zone} grid/>
   </section>)}</div>;
 }
