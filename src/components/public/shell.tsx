@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { ArrowUpRight, Star } from "lucide-react";
 import { PrimaryNav } from "./nav";
 import { HeaderSearch, RegionPicker } from "./header-tools";
 import { countryCodes } from "@/lib/domain/countries";
@@ -36,7 +36,7 @@ function GitHubMark() {
   </svg>;
 }
 
-// Footer: what the site covers, by section, genre and platform, then sources and the TMDB notice.
+// Footer: what the site covers, by section, genre and platform, a sister-project credit, then sources and the TMDB notice.
 // Genre links open upcoming movies of that genre in search (TMDB movie genre ids).
 const GENRES = [[28, "Action"], [35, "Comedy"], [18, "Drama"], [53, "Thriller"], [27, "Horror"], [10749, "Romance"]] as const;
 
@@ -57,6 +57,7 @@ export async function Footer({region}: {region: string}) {
         <p>Release dates for {country}, from cinemas to streaming, counted down in your own time zone. Listings refresh every few hours.</p>
         <a className="foot-star" href="https://github.com/Soul-Ninja/nextdrop" target="_blank" rel="noopener noreferrer">
           <GitHubMark/>Star on GitHub<Star size={15} aria-hidden="true"/><span className="sr-only"> (opens in a new tab)</span></a>
+        <p className="foot-maker">From the maker of <a href="https://nextsaga.vercel.app" target="_blank" rel="noopener">Nextsaga<ArrowUpRight size={13} aria-hidden="true"/><span className="sr-only"> (opens in a new tab)</span></a>, anime release dates in your time zone.</p>
       </div>
       {columns.map(([title, links]) => <nav key={title} className="foot-col" aria-label={title}>
         <h2>{title}</h2>

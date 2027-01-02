@@ -884,6 +884,13 @@ select option { background: var(--stage); color: var(--text); text-transform: no
   padding-block: clamp(2.5rem, 5vw, 4rem) 2.5rem; }
 .foot-brand { display: grid; align-content: start; gap: 1.1rem; }
 .foot-brand p { color: var(--dim); max-width: 34ch; line-height: 1.6; }
+/* Sister-project credit: quiet, under the GitHub button; the name is the only bright word. */
+.foot-brand p.foot-maker { font-size: .86rem; color: var(--mute); line-height: 1.5; }
+.foot-maker a { display: inline-flex; align-items: baseline; color: var(--text); font-weight: 600;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .22em; transition: color .2s var(--ease), text-decoration-color .2s var(--ease); }
+.foot-maker a svg { align-self: center; margin-left: .12rem; color: var(--dim); transition: color .2s var(--ease), transform .2s var(--ease); }
+.foot-maker a:hover { color: var(--red-hi); text-decoration-color: currentColor; }
+.foot-maker a:hover svg { color: currentColor; transform: translate(1px, -1px); }
 .foot-col h2 { font-weight: 700; font-size: .74rem; font-stretch: 75%; text-transform: uppercase; letter-spacing: .14em; color: var(--mute); margin-bottom: 1rem; }
 .foot-col ul { display: grid; gap: .65rem; }
 .foot-col a { color: var(--text); transition: color .2s var(--ease); }
@@ -909,11 +916,11 @@ select option { background: var(--stage); color: var(--text); text-transform: no
 .month-row::-webkit-scrollbar, .wk-strip::-webkit-scrollbar, .ott-filter::-webkit-scrollbar, .deck-cards::-webkit-scrollbar { display: none; }
 
 /* Keyboard focus on text links reads like the hover state (underline), not a box. Cards keep the ring. */
-.primary-nav a:focus-visible, .site-brand:focus-visible, .foot-col a:focus-visible, .foot-base a:focus-visible, .home-link:focus-visible {
+.primary-nav a:focus-visible, .site-brand:focus-visible, .foot-col a:focus-visible, .foot-base a:focus-visible, .foot-maker a:focus-visible, .home-link:focus-visible {
   outline: none; box-shadow: none; }
 .primary-nav a:focus-visible { color: var(--text); }
 .primary-nav a:focus-visible::after { transform: scaleX(1); background: var(--red-hi); }
-.site-brand:focus-visible, .foot-col a:focus-visible, .foot-base a:focus-visible, .home-link:focus-visible {
+.site-brand:focus-visible, .foot-col a:focus-visible, .foot-base a:focus-visible, .foot-maker a:focus-visible, .home-link:focus-visible {
   text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: .3em; }
 .foot-star { justify-self: start; display: inline-flex; align-items: center; gap: .55rem; height: 2.6rem; padding: 0 1rem; border-radius: 12px;
   background: var(--stage); color: var(--text); font-weight: 700; font-size: .9rem; transition: background-color .2s var(--ease), transform .16s var(--ease); }
