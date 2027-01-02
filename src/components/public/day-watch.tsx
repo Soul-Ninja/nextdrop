@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { todayIn } from "@/lib/public/release";
 
 // Cached pages carry the day they were built. When the visitor's calendar moves past it (midnight, or a tab left open),
-// fetch the page again. The cached copy can stay up to 30 minutes old (the homepage's revalidate), so retry each minute for 35.
+// fetch the page again. In-app refreshes skip the CDN cache, but retry each minute for 35 in case a server copy lags.
 export function DayWatch({today, zone}: {today: string; zone: string}) {
   const router = useRouter();
   const tries = useRef(0);

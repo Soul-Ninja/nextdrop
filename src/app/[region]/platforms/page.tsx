@@ -7,8 +7,9 @@ import { publicMetadata, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region: string}>};
 
-// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
-export const revalidate = 3600;
+// Rendered per request and cached by Vercel's CDN for an hour (next.config.ts), so traffic spikes never hit TMDB per visit.
+// Not ISR, which spends the free plan's monthly write allowance on every rebuild.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({params}: Props) {
   const {region} = await params;

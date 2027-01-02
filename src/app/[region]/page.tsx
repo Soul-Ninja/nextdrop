@@ -15,9 +15,10 @@ import { countryNames, movedOnTmdb, type Release } from "@/lib/public/domain";
 import { publicMetadata, radarPath, indexedRegion } from "@/lib/public/seo";
 
 type Props = {params: Promise<{region:string}>};
-// Served from the cache and rebuilt in the background at most this often, so traffic spikes never hit TMDB or the database per visit.
-// 30 minutes: each rebuild is ~30 ISR write units, so every 5 minutes would use the free plan's month on its own.
-export const revalidate = 1800;
+// Rendered per request and cached by Vercel's CDN for 15 minutes (next.config.ts), so traffic spikes never hit TMDB or
+// the database per visit. Not ISR: each rebuild cost ~30 ISR write units, and a steadily visited page rebuilt 48 times a
+// day would use up the free plan's 200K monthly writes. CDN caching writes nothing.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({params}:Props) {
   const region = regionCode((await params).region);
